@@ -38,6 +38,8 @@ export default async function ArticlePage({
         article={article}
         issueId={article.issue_id}
         issueNumber={issue.issue_number}
+        issueTitle={issue.title}
+        issueArticles={issue.articles}
       />
     </Suspense>
   );

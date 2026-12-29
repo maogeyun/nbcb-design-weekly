@@ -17,6 +17,11 @@ export interface ArticleAttachment {
   uploaded_at: string;
 }
 
+export interface ArticleKeyPoint {
+  title: string;
+  summary: string;
+}
+
 export interface Article {
   id: string;
   title: string;
@@ -33,6 +38,17 @@ export interface Article {
   intro_reviewed: boolean;
   click_count?: number;
   attachment?: ArticleAttachment | null;
+  /** 适合关注标签；缺省或为空时前台隐藏 */
+  focus_tags?: string[];
+  /** 详情顶部要点卡，最多 3 条；缺省或为空时前台隐藏 */
+  key_points?: ArticleKeyPoint[];
+  /** 关联 UED 技能 id；缺省或为空时前台隐藏 */
+  related_skill_ids?: string[];
+}
+
+export interface ReadingTheme {
+  title: string;
+  subtitle: string;
 }
 
 export interface WeeklyIssue {
@@ -43,6 +59,10 @@ export interface WeeklyIssue {
   status: IssueStatus;
   cover_summary?: string;
   article_ids: string[];
+  /** 本期阅读主线，最多 3 条；缺省或为空时前台隐藏 */
+  reading_themes?: ReadingTheme[];
+  /** 重点精读文章 id，最多 3 篇，第 1 篇为首推；缺省或为空时取当期前 3 篇 */
+  featured_article_ids?: string[];
 }
 
 export interface CategoryCounts {
@@ -62,9 +82,10 @@ export interface IssueDetail extends WeeklyIssue {
   category_counts: CategoryCounts;
 }
 
-/** 首页最新一期：摘要 + 前 3 篇预览文章 */
+/** 首页最新一期：摘要 + 前 3 篇预览文章；articles 为当期全部已发布文章 */
 export interface IssueHomePreview extends IssueSummary {
   preview_articles: Article[];
+  articles?: Article[];
 }
 
 export type SkillCategory =
@@ -82,6 +103,8 @@ export interface Skill {
   file_path?: string;
   package_path?: string;
   download_url?: string;
+  /** 可选技能推荐标记 */
+  featured?: boolean;
 }
 
 export interface SkillsData {

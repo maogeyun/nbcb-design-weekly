@@ -14,7 +14,6 @@ import { SkillCard } from '@/components/SkillCard';
 import { SkillDetailModal } from '@/components/SkillDetailModal';
 import { brandTokens } from '@/lib/tokens';
 import { searchPublicContent } from '@/lib/search-client';
-import { PageHeader } from '@/components/layout/PageHeader';
 
 const { Text, Paragraph } = Typography;
 
@@ -184,11 +183,11 @@ function SearchContent() {
   );
 
   return (
-    <Flex vertical>
-      <PageHeader
-        title="搜索"
-        description="搜索文章标题、引言、来源，或设计方法论 Skill"
-      />
+    <div className="v2-page">
+      <div>
+        <h1 className="v2-page-title">搜索</h1>
+        <p className="v2-page-desc">搜索文章标题、引言、来源，或设计方法论 Skill</p>
+      </div>
 
       <div
         className={
@@ -253,7 +252,7 @@ function SearchContent() {
         skillId={selectedSkillId}
         onClose={closeSkillDetail}
       />
-    </Flex>
+    </div>
   );
 }
 
@@ -261,10 +260,10 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <Flex vertical gap={20}>
-          <PageHeader title="搜索" />
+        <div className="v2-page">
+          <h1 className="v2-page-title">搜索</h1>
           <Skeleton active paragraph={{ rows: 2 }} />
-        </Flex>
+        </div>
       }
     >
       <SearchContent />

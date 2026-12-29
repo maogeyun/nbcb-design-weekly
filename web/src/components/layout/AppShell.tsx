@@ -1,51 +1,35 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { Flex, Layout } from 'antd';
-import { motion, useReducedMotion } from 'framer-motion';
-import {
-  BookOutlined,
-  FileSearchOutlined,
-  FolderOutlined,
-  InfoCircleOutlined,
-  ThunderboltOutlined,
-} from '@ant-design/icons';
+import { FormEvent, useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { SearchOutlined } from '@ant-design/icons';
 import { MobileTabBar } from './MobileTabBar';
 import { PageFooter } from './PageFooter';
 import { SiteBrandLogo } from './SiteBrandLogo';
 import { BreadcrumbBar } from './BreadcrumbBar';
 import { BreadcrumbProvider } from './BreadcrumbProvider';
-import { brandTokens } from '@/lib/tokens';
 import { fetchLatestIssueId } from '@/lib/public-data-client';
 import { resolveNavKey } from '@/lib/nav-active';
-
-const { Header, Content } = Layout;
+import { normalizePathname } from '@/lib/path';
+import '@/app/pc-public-v2.css';
 
 const NAV_ITEMS = [
-  { key: '/weekly/current', label: '最新周刊', icon: <BookOutlined /> },
-  { key: '/archive', label: '归档', icon: <FolderOutlined /> },
-  { key: '/search', label: '搜索', icon: <FileSearchOutlined /> },
-  { key: '/skills', label: '技能', icon: <ThunderboltOutlined /> },
-  { key: '/about', label: '关于', icon: <InfoCircleOutlined /> },
-];
+  { key: '/weekly/current', label: '最新周刊' },
+  { key: '/archive', label: '归档' },
+  { key: '/search', label: '搜索' },
+  { key: '/skills', label: '技能' },
+  { key: '/about', label: '关于' },
+] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const prefersReducedMotion = useReducedMotion();
-  const isAdmin = pathname.startsWith('/admin');
+  const router = useRouter();
+  const path = normalizePathname(pathname);
+  const isAdmin = path.startsWith('/admin');
 
   const [latestIssueId, setLatestIssueId] = useState<string | null>(null);
-
-  // Read any cached latestIssueId only on the client after hydration to avoid
-  // server/client mismatch from the useState initializer (typeof window branch).
-  useEffect(() => {
-    try {
-      const cached = localStorage.getItem('latestIssueId');
-      if (cached) setLatestIssueId(cached);
-    } catch {}
-  }, []);
+  const [headerQuery, setHeaderQuery] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +40,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           setLatestIssueId(id);
           try {
             localStorage.setItem('latestIssueId', id);
-          } catch {}
+          } catch {
+            // ignore quota / private mode
+          }
         }
       })
       .catch(() => {
@@ -72,133 +58,71 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const selectedKey = resolveNavKey(pathname, latestIssueId);
-  const isHome = pathname === '/';
+  const isHome = path === '/';
+
+  const handleHeaderSearch = (event: FormEvent) => {
+    event.preventDefault();
+    const q = headerQuery.trim();
+    router.push(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+  };
 
   return (
     <BreadcrumbProvider>
-      <Layout
-      style={{
-        minHeight: '100vh',
-        background: brandTokens.colorBgLayout,
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <Header
-        style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 100,
-          padding: '0 24px',
-          borderBottom: `1px solid ${brandTokens.colorBorder}`,
-          background: brandTokens.colorBgContainer,
-        }}
-      >
-        <Flex
-          align="center"
-          justify="space-between"
-          style={{ maxWidth: brandTokens.layoutMaxWidth, margin: '0 auto', height: '100%' }}
-        >
-          <Link
-            href="/"
-            aria-label="宁波银行设计周刊"
-            style={{ display: 'flex', alignItems: 'center', flexShrink: 0, textDecoration: 'none' }}
-            suppressHydrationWarning
-          >
-            <SiteBrandLogo />
-          </Link>
-          <nav
-            className="desktop-nav"
-            style={{
-              flex: 1,
-              display: 'none',
-              justifyContent: 'flex-end',
-              minWidth: 360,
-            }}
-            suppressHydrationWarning
-          >
-            <Flex align="center" gap={28}>
-              {NAV_ITEMS.map((item) => {
-                const isActive = item.key === selectedKey;
-                const href = item.key === '/weekly/current' ? '/' : item.key;
-                return (
-                  <Link
-                    key={item.key}
-                    href={href}
-                    style={{ textDecoration: 'none', color: 'inherit' }}
-                    suppressHydrationWarning
-                  >
-                    <motion.div
-                      whileHover={prefersReducedMotion ? {} : { y: -1 }}
-                      whileTap={prefersReducedMotion ? {} : { scale: 0.985 }}
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 420, damping: 28 }
-                      }
-                      style={{
-                        position: 'relative',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        padding: '2px 0 6px',
-                        fontSize: 14,
-                        lineHeight: '22px',
-                        color: isActive ? brandTokens.colorPrimary : brandTokens.colorText,
-                        fontWeight: isActive ? 500 : 400,
-                        cursor: 'pointer',
-                      }}
+      <div className="pc-public-shell">
+        <div className="pc-public-shell__blobs" aria-hidden>
+          <span className="pc-public-shell__blob pc-public-shell__blob--peach" />
+          <span className="pc-public-shell__blob pc-public-shell__blob--lilac" />
+          <span className="pc-public-shell__blob pc-public-shell__blob--mint" />
+          <span className="pc-public-shell__blob pc-public-shell__blob--sand" />
+        </div>
+        <div className="pc-public-shell__frame">
+          <div className="pc-public-header-wrap">
+            <header className="pc-public-header">
+              <Link
+                href="/"
+                aria-label="宁波银行设计周刊"
+                className="pc-public-header__brand"
+                suppressHydrationWarning
+              >
+                <SiteBrandLogo height={30} />
+              </Link>
+              <nav className="desktop-nav pc-public-header__nav" suppressHydrationWarning>
+                {NAV_ITEMS.map((item) => {
+                  const isActive = item.key === selectedKey;
+                  const href = item.key === '/weekly/current' ? '/' : item.key;
+                  return (
+                    <Link
+                      key={item.key}
+                      href={href}
+                      className={isActive ? 'pc-public-nav-link is-active' : 'pc-public-nav-link'}
+                      suppressHydrationWarning
                     >
-                      {item.icon}
-                      <span>{item.label}</span>
-                      {isActive && (
-                        <motion.div
-                          layoutId="desktop-nav-active"
-                          style={{
-                            position: 'absolute',
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            height: 2,
-                            background: brandTokens.colorPrimary,
-                            borderRadius: 1,
-                          }}
-                          transition={
-                            prefersReducedMotion
-                              ? { duration: 0 }
-                              : { type: 'spring', stiffness: 380, damping: 30 }
-                          }
-                        />
-                      )}
-                    </motion.div>
-                  </Link>
-                );
-              })}
-            </Flex>
-          </nav>
-        </Flex>
-      </Header>
-      <Content
-        className="app-main-content"
-        style={{
-          flex: 'none',
-          padding: isHome ? 0 : '24px 16px 40px',
-        }}
-      >
-        {isHome ? (
-          children
-        ) : (
-          <div style={{ maxWidth: brandTokens.contentMaxWidth, margin: '0 auto' }} suppressHydrationWarning>
-            <BreadcrumbBar />
-            {children}
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <form className="pc-public-header__search" onSubmit={handleHeaderSearch}>
+                <SearchOutlined />
+                <input
+                  value={headerQuery}
+                  onChange={(event) => setHeaderQuery(event.target.value)}
+                  placeholder="搜索文章或设计技能..."
+                  aria-label="搜索文章或设计技能"
+                />
+              </form>
+            </header>
           </div>
-        )}
-      </Content>
-      <div style={{ marginTop: 'auto', width: '100%' }}>
-        <PageFooter />
+          <main className="app-main-content pc-public-main">
+            <div className="pc-public-main__inner">
+              {!isHome && <BreadcrumbBar />}
+              {children}
+            </div>
+          </main>
+          <PageFooter />
+          <MobileTabBar selectedKey={selectedKey} />
+        </div>
       </div>
-      <MobileTabBar selectedKey={selectedKey} />
-    </Layout>
     </BreadcrumbProvider>
   );
 }
