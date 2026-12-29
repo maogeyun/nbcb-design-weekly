@@ -1,0 +1,87 @@
+1:"$Sreact.fragment"
+2:I[1025,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"AntdProvider"]
+3:I[684,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"PublicShell"]
+4:I[7121,[],""]
+5:I[4581,[],""]
+6:I[7145,["500","static/chunks/500-c99b8dfd3de17c86.js","345","static/chunks/app/not-found-f2a39b529a4aef8d.js"],"default"]
+8:I[484,[],"OutletBoundary"]
+9:"$Sreact.suspense"
+c:I[484,[],"ViewportBoundary"]
+e:I[484,[],"MetadataBoundary"]
+10:I[7123,[],"default",1]
+:HL["/_next/static/css/b48940108d98b38a.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","style"]
+0:{"P":null,"c":["","skills","persona",""],"q":"","i":false,"f":[[["",{"children":["skills",{"children":[["id","persona","d",null],{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",16],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/b48940108d98b38a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"zh-CN","children":[["$","head",null,{"children":[["$","meta",null,{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta",null,{"name":"apple-mobile-web-app-capable","content":"yes"}],["$","link",null,{"href":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","rel":"stylesheet"}]]}],["$","body",null,{"suppressHydrationWarning":true,"children":["$","$L2",null,{"children":["$","$L3",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$L6",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":["$L7",null,["$","$L8",null,{"children":["$","$9",null,{"name":"Next.MetadataOutlet","children":"$@a"}]}]]}],{},null,false,null]},null,false,"$@b"]},null,false,"$@b"]},null,false,null],["$","$1","h",{"children":[null,["$","$Lc",null,{"children":"$Ld"}],["$","div",null,{"hidden":true,"children":["$","$Le",null,{"children":["$","$9",null,{"name":"Next.Metadata","children":"$Lf"}]}]}],null]}],false]],"m":"$undefined","G":["$10",[]],"S":true,"h":null,"s":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"lYf_aalzSedtIvVDgrl-j"}
+11:[]
+b:"$W11"
+12:I[3843,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"BreadcrumbPageData"]
+13:I[386,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"SkillDetailClient"]
+14:Ta43,
+Persona 解决“用户是虚假共识”的问题：把抽象的“用户”具象成一个有名字、有目标、有痛点、可被引用的角色，让团队能用「陈梅会用这个吗？」做决策。
+
+## 适用场景（何时用）
+
+- 设计评审争论不休时，用 Persona 把讨论拉回用户视角
+- 新成员快速理解核心用户与决策逻辑
+- 功能优先级：这个功能服务哪个 Persona？
+- 文案与交互措辞：Persona 能否理解？是否有价值？
+- 作为用户旅程地图的主角（没有 Persona 的旅程容易失真）
+- 多产品线/多用户群定位与取舍
+
+## 好 Persona 的八个要素（1 页内）
+
+Persona 不是人口统计表，而是“行为与动机画像”。建议包含：
+
+- **名字 + 照片**（库存图即可，但要符合角色气质）
+- **背景**（2–3 句，和产品相关的工作/生活情境）
+- **逐字引用**（来自真实访谈的原话）
+- **行为目标**（用动词描述可检验目标）
+- **核心痛点/挫折**（现有方案如何失败）
+- **实际行为**（观察所得：怎么做、先看什么、用什么工具）
+- **使用情境**（设备/时间/环境）
+- （可选）**技术熟悉度/约束**（只在影响设计决策时写）
+
+不建议写：薪资、受教育程度、家庭状况（除非直接影响产品决策）。
+
+## 建立流程（研究型 Persona 优先）
+
+### 1) 确定研究目标与分层（1 天）
+
+- 对齐团队的 {segments_hypothesis}
+- 用“行为差异”分层，而不是人口统计
+- 输出：2–4 个用户群体假设（每个一条行为描述）
+
+提示：Persona 数量不宜超过 4 个。
+
+### 2) 访谈与观察（2–4 周）
+
+- 每个群体访谈 5–8 人（达到饱和：开始重复故事）
+- 重点问“行为与情境”，少问“评价”
+- 尽量在真实情境中观察
+
+### 3) 聚类与模式识别（约 1 天）
+
+- 用亲和图把引述/观察聚类
+- 寻找模式：共同目标、挫折、习惯、工具选择、决策逻辑
+- 输出：2–4 个清晰的行为聚类（Persona 雏形）
+
+### 4) 建立 Persona 文档（约 4 小时/个）
+
+控制 1 页内：每条信息都要能回答“这会如何影响设计决策？”
+
+### 5) 内化到团队日常（持续）
+
+- 把 Persona 贴到墙上/主页
+- 把名字带入日常语言：评审、规划、招募用户测试
+- 每 12 个月（或重大变化时）用新研究刷新
+
+## 质量自检（好 vs 坏）
+
+- **好**：行为驱动、带引用、有具体情境、能指导取舍
+- **坏**：人口统计填空、无引用、目标空泛（“提升效率”）、无法影响任何决策
+
+7:[["$","$L12",null,{"data":{"skillName":"用户画像","skillCategory":"user_analysis"}}],["$","$L13",null,{"skill":{"id":"persona","name":"用户画像","introduction":"基于用户研究构建 Persona（用户画像），用行为与动机对齐团队对“用户”的共同参照物。","category":"user_analysis","file_path":"persona.md"},"content":"$14","hasPackage":false,"related":[{"id":"empathy-map","name":"同理心地图","introduction":"将访谈/观察资料结构化为同理心地图（Says/Thinks/Does/Feels），归纳痛点与收益并标注待验证假设。","category":"user_analysis","file_path":"empathy-map.md"},{"id":"user-interview-five-questions","name":"用户访谈五问法","introduction":"用「访谈五问法」从背景到行为、动机、痛苦与理想状态递进追问，挖掘用户真实动机与价值期望。","category":"user_analysis","file_path":"user-interview-five-questions.md"},{"id":"contextual-inquiry","name":"情境调研","introduction":"在用户真实场景中观察与同步访谈，提炼隐性流程与行为洞察（情境调研 / Contextual Inquiry）。","category":"user_analysis","file_path":"contextual-inquiry.md"}],"prev":{"id":"pain-solution-matrix","name":"痛苦-解决方案矩阵","introduction":"用痛苦-解决方案矩阵把“痛点强度”与“现有解法完整度”配对，识别黄金机会区（高痛苦×低完整度）并指导优先级。","category":"solution_design","file_path":"pain-solution-matrix.md"},"next":{"id":"pestle","name":"PESTLE 分析","introduction":"用 PESTLE（政治/经济/社会/技术/法律/环境）系统扫描宏观外部变量，评估影响与确定性，并转化为产品机会与威胁及监控机制。","category":"requirements_analysis","file_path":"pestle.md"}}]]
+d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+15:I[6869,[],"IconMark"]
+a:null
+f:[["$","title","0",{"children":"宁波银行设计周刊"}],["$","meta","1",{"name":"description","content":"每周精选 UI 设计、设计经验与 AI 前沿"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?603d046c9a6fdfbb","type":"image/x-icon","sizes":"16x16"}],["$","$L15","3",{}]]

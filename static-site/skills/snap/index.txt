@@ -1,0 +1,52 @@
+1:"$Sreact.fragment"
+2:I[1025,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"AntdProvider"]
+3:I[684,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"PublicShell"]
+4:I[7121,[],""]
+5:I[4581,[],""]
+6:I[7145,["500","static/chunks/500-c99b8dfd3de17c86.js","345","static/chunks/app/not-found-f2a39b529a4aef8d.js"],"default"]
+8:I[484,[],"OutletBoundary"]
+9:"$Sreact.suspense"
+c:I[484,[],"ViewportBoundary"]
+e:I[484,[],"MetadataBoundary"]
+10:I[7123,[],"default",1]
+:HL["/_next/static/css/b48940108d98b38a.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","style"]
+0:{"P":null,"c":["","skills","snap",""],"q":"","i":false,"f":[[["",{"children":["skills",{"children":[["id","snap","d",null],{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",16],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/b48940108d98b38a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"zh-CN","children":[["$","head",null,{"children":[["$","meta",null,{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta",null,{"name":"apple-mobile-web-app-capable","content":"yes"}],["$","link",null,{"href":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","rel":"stylesheet"}]]}],["$","body",null,{"suppressHydrationWarning":true,"children":["$","$L2",null,{"children":["$","$L3",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$L6",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":["$L7",null,["$","$L8",null,{"children":["$","$9",null,{"name":"Next.MetadataOutlet","children":"$@a"}]}]]}],{},null,false,null]},null,false,"$@b"]},null,false,"$@b"]},null,false,null],["$","$1","h",{"children":[null,["$","$Lc",null,{"children":"$Ld"}],["$","div",null,{"hidden":true,"children":["$","$Le",null,{"children":["$","$9",null,{"name":"Next.Metadata","children":"$Lf"}]}]}],null]}],false]],"m":"$undefined","G":["$10",[]],"S":true,"h":null,"s":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"lYf_aalzSedtIvVDgrl-j"}
+11:[]
+b:"$W11"
+12:I[3843,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"BreadcrumbPageData"]
+13:I[386,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"SkillDetailClient"]
+14:T549,
+Make faster, higher-quality product or sales decisions using the SNAP framework: **Simple**, **iNvaluable**, **Aligned**, **Priority**. Use it to cut through complexity, compare options, and produce a clear recommendation.
+
+## Steps
+
+1. **List options**
+   - Enumerate the viable options to choose from (including “do nothing” when relevant).
+   - State constraints (time, budget, compliance, resourcing).
+
+2. **Score each option with SNAP**
+   - **Simple** — Easy to understand and implement; avoid unnecessary complexity.
+   - **iNvaluable** — Delivers exceptional value that justifies attention and resources.
+   - **Aligned** — Fits the customer’s / organization’s core objectives and beliefs.
+   - **Priority** — Urgent and important enough to act on now versus other work.
+
+3. **Pass/Fail gate**
+   - Mark each dimension as **Pass/Fail** with short justification.
+   - Advance only options that **pass all four** dimensions; call out risks and mitigations for borderline cases.
+
+4. **Recommend**
+   - Pick the top choice and provide a crisp rationale.
+   - If no option passes, recommend what must change for a viable option to pass.
+
+## Output Format
+
+Return a SNAP scorecard for each option with:
+- **Pass/Fail** per dimension (Simple/iNvaluable/Aligned/Priority)
+- **Overall recommendation**
+- **Rationale** for the top choice
+7:[["$","$L12",null,{"data":{"skillName":"SNAP 快速决策","skillCategory":"requirements_analysis"}}],["$","$L13",null,{"skill":{"id":"snap","name":"SNAP 快速决策","introduction":"Make faster product or sales decisions using SNAP criteria","category":"requirements_analysis","file_path":"snap.md"},"content":"$14","hasPackage":false,"related":[{"id":"jtbd","name":"Jobs to be Done","introduction":"用 Jobs-to-be-Done（任务驱动）视角识别用户真实「雇佣」产品完成的任务，重定义竞争与成功标准。","category":"requirements_analysis","file_path":"jtbd.md"},{"id":"five-why","name":"五个为什么","introduction":"用「五次为什么」沿因果链持续追问，找到可被系统性消除的根因（通常是流程/规则/责任缺失），避免反复救火。","category":"requirements_analysis","file_path":"five-why.md"},{"id":"systems-thinking","name":"系统思维","introduction":"用系统思维（反馈回路、存量/流量、延迟、杠杆点）诊断反复出现的问题，避免线性因果误判，并在高杠杆处设计干预。","category":"requirements_analysis","file_path":"systems-thinking.md"}],"prev":{"id":"six-thinking-hats","name":"六顶思考帽","introduction":"用六顶思考帽把不同思维模式“分时”使用，避免会议变辩论，提升决策与评审质量。","category":"requirements_analysis","file_path":"six-thinking-hats.md"},"next":{"id":"sprint","name":"Scrum Sprint","introduction":"用 Scrum Sprint（1–2 周时间盒）持续交付与反馈：计划→执行→评审→回顾，建立快速迭代与改进循环。","category":"solution_design","file_path":"sprint.md"}}]]
+d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+15:I[6869,[],"IconMark"]
+a:null
+f:[["$","title","0",{"children":"宁波银行设计周刊"}],["$","meta","1",{"name":"description","content":"每周精选 UI 设计、设计经验与 AI 前沿"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?603d046c9a6fdfbb","type":"image/x-icon","sizes":"16x16"}],["$","$L15","3",{}]]
