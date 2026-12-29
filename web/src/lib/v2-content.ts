@@ -95,6 +95,25 @@ function slugifyHeading(text: string, index: number): string {
   return slug ? `section-${slug}` : `section-${index + 1}`;
 }
 
+export function extractSkillHeadings(markdown: string): MarkdownHeading[] {
+  return extractMarkdownHeadings(markdown).filter(
+    (heading) => heading.level === 2 || heading.level === 3,
+  );
+}
+
+export function pickFeaturedSkills(skills: Skill[], limit = 3): Skill[] {
+  const featured = skills.filter((skill) => skill.featured === true);
+  if (featured.length >= limit) {
+    return featured.slice(0, limit);
+  }
+  if (featured.length === 0) {
+    return skills.slice(0, limit);
+  }
+  const featuredIds = new Set(featured.map((skill) => skill.id));
+  const rest = skills.filter((skill) => !featuredIds.has(skill.id));
+  return [...featured, ...rest].slice(0, limit);
+}
+
 export function extractMarkdownHeadings(markdown: string): MarkdownHeading[] {
   const headings: MarkdownHeading[] = [];
   const seen = new Map<string, number>();

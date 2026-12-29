@@ -5,15 +5,20 @@ import {
   ARCHIVE_CRUMB,
   HOME_CRUMB,
   SEARCH_CRUMB,
+  SKILLS_CRUMB,
   truncateBreadcrumbLabel,
   BREADCRUMB_LABEL_MAX_LENGTH,
   type BreadcrumbItem,
 } from '@/lib/breadcrumbs';
+import { SKILL_CATEGORY_LABELS } from '@/lib/constants';
+import type { SkillCategory } from '@/types';
 
 export interface BreadcrumbPageData {
   issueNumber?: number;
   issueId?: string;
   title?: string;
+  skillName?: string;
+  skillCategory?: SkillCategory;
 }
 
 export interface ResolveBreadcrumbsInput {
@@ -92,6 +97,21 @@ export function resolveBreadcrumbs({
     const issueNumber = pageData?.issueNumber;
     if (issueNumber == null) return null;
     return resolveWeeklyBreadcrumbs(ctx.from, issueNumber);
+  }
+
+  const skillMatch = path.match(/^\/skills\/([^/]+)$/);
+  if (skillMatch) {
+    const skillName = pageData?.skillName;
+    if (!skillName) return null;
+    const crumbs: BreadcrumbItem[] = [HOME_CRUMB, SKILLS_CRUMB];
+    if (pageData?.skillCategory) {
+      crumbs.push({ label: SKILL_CATEGORY_LABELS[pageData.skillCategory] });
+    }
+    crumbs.push({
+      label: truncateBreadcrumbLabel(skillName),
+      title: skillName.length > BREADCRUMB_LABEL_MAX_LENGTH ? skillName : undefined,
+    });
+    return crumbs;
   }
 
   const articleMatch = path.match(/^\/article\/([^/]+)$/);

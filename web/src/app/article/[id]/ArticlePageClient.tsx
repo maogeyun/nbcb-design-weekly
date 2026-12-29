@@ -221,7 +221,7 @@ export function ArticlePageClient({
               {relatedPreview.map((skill) => (
                 <Link
                   key={skill.id}
-                  href={`/skills?skill=${encodeURIComponent(skill.id)}`}
+                  href={`/skills/${encodeURIComponent(skill.id)}`}
                   className="v2-related-skill"
                 >
                   <strong>{skill.name}</strong>

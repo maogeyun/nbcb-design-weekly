@@ -33,6 +33,11 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // 技能详情是 PC 静态页；移动 UA 若改写到 /m/skills/[id] 会 404。
+  if (pathname.startsWith('/skills/') && pathname !== '/skills/') {
+    return NextResponse.next();
+  }
+
   if (request.cookies.get(PREFER_DESKTOP_COOKIE)?.value === '1') {
     return NextResponse.next();
   }

@@ -1,0 +1,87 @@
+1:"$Sreact.fragment"
+2:I[1025,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"AntdProvider"]
+3:I[684,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"PublicShell"]
+4:I[7121,[],""]
+5:I[4581,[],""]
+6:I[7145,["500","static/chunks/500-c99b8dfd3de17c86.js","345","static/chunks/app/not-found-f2a39b529a4aef8d.js"],"default"]
+8:I[484,[],"OutletBoundary"]
+9:"$Sreact.suspense"
+c:I[484,[],"ViewportBoundary"]
+e:I[484,[],"MetadataBoundary"]
+10:I[7123,[],"default",1]
+:HL["/_next/static/css/b48940108d98b38a.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","style"]
+0:{"P":null,"c":["","skills","diary-study",""],"q":"","i":false,"f":[[["",{"children":["skills",{"children":[["id","diary-study","d",null],{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",16],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/b48940108d98b38a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"zh-CN","children":[["$","head",null,{"children":[["$","meta",null,{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta",null,{"name":"apple-mobile-web-app-capable","content":"yes"}],["$","link",null,{"href":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","rel":"stylesheet"}]]}],["$","body",null,{"suppressHydrationWarning":true,"children":["$","$L2",null,{"children":["$","$L3",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$L6",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":["$L7",null,["$","$L8",null,{"children":["$","$9",null,{"name":"Next.MetadataOutlet","children":"$@a"}]}]]}],{},null,false,null]},null,false,"$@b"]},null,false,"$@b"]},null,false,null],["$","$1","h",{"children":[null,["$","$Lc",null,{"children":"$Ld"}],["$","div",null,{"hidden":true,"children":["$","$Le",null,{"children":["$","$9",null,{"name":"Next.Metadata","children":"$Lf"}]}]}],null]}],false]],"m":"$undefined","G":["$10",[]],"S":true,"h":null,"s":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"lYf_aalzSedtIvVDgrl-j"}
+11:[]
+b:"$W11"
+12:I[3843,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"BreadcrumbPageData"]
+13:I[386,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"SkillDetailClient"]
+14:Ta9a,
+日记研究用于研究“时间维度 + 真实情境”的问题：让用户在事件发生的当下记录体验，减少回忆偏差与霍桑效应，捕捉实验室与单次访谈永远看不到的真实模式。
+
+## 适用场景（何时用）
+
+- **理解日常习惯**：通勤/饮食/睡前刷手机等“说不清”的习惯性行为
+- **追踪情绪与满意度变化**：跨多天的情绪波动、接受度演变
+- **了解真实使用情境**：在哪里/和谁/什么状态下使用
+- **探索时间感知与记忆**：关键节点如何被记住或遗忘
+- **研究敏感私人领域**：健康/育儿/财务等私密话题（私下记录更坦诚）
+- **捕捉低频但关键事件**：一个月发生 1–2 次但影响决策的事件
+
+## 五阶段流程（建议 7–21 天）
+
+### 1) 定义记录任务与时间跨度
+
+- 明确 {research_question}
+- 选择记录机制：
+  - **每日记录**：适合追踪情绪/满意度变化
+  - **每事件记录**：适合捕捉特定行为触发与上下文
+- 设计结构化日志模板（少而精）
+
+### 2) 招募并培训参与者
+
+- **建议样本**：8–15 名目标用户
+- **培训**：30 分钟上手，统一“什么算一次记录”“怎么写才有用”
+
+### 3) 提供低摩擦记录工具
+
+可选：纸质日志 / 表单 / 专门 App（如 dscout）/ 语音备忘录 / 照片+文字。
+
+原则：**降低记录摩擦 > 工具高级感**。
+
+### 4) 中期访谈深化（第 3–5 天）
+
+- 检查记录质量与完成率
+- 对有趣条目追问“当时为什么/发生了什么/后果是什么”
+- 及时纠偏比结束后追访更有效
+
+### 5) 分析日记数据并输出洞察
+
+- 结合：
+  - **定量**：频次、时间段、设备/场景分布
+  - **定性**：情境描述、情绪用词、触发与阻碍
+- 输出：模式 → 机会点 → 后续验证计划
+
+## 让日记研究有效的 5 条原则
+
+1) **任务具体但不引导答案**：写“记录你放弃完成某个操作的时刻”，别写“今天用 App 感受如何”
+2) **24 小时内记录**：避免事后回忆重构
+3) **做中期访谈**：第 3–5 天介入，提升有效条目
+4) **定量+定性结合**：频次告诉你“发生了什么”，情境解释“为什么”
+5) **防日记疲劳**：一天 2–3 个核心点，胜过 10 个问题坚持 3 天
+
+## 交付模板（建议你输出这些）
+
+- **研究目标**：{research_question}
+- **样本与周期**：人数、{duration_days}、记录频率
+- **日志模板**：字段与示例
+- **关键模式**：Top 5（含证据）
+- **情境/情绪地图**：高频情境与情绪波动
+- **机会点**：按影响/频次排序
+- **下一步**：需要用访谈/情境调研验证的假设
+
+7:[["$","$L12",null,{"data":{"skillName":"日记研究","skillCategory":"user_analysis"}}],["$","$L13",null,{"skill":{"id":"diary-study","name":"日记研究","introduction":"通过日记研究让用户在真实生活中持续记录体验，捕捉跨天/周的情境、情绪与行为变化。","category":"user_analysis","file_path":"diary-study.md"},"content":"$14","hasPackage":false,"related":[{"id":"empathy-map","name":"同理心地图","introduction":"将访谈/观察资料结构化为同理心地图（Says/Thinks/Does/Feels），归纳痛点与收益并标注待验证假设。","category":"user_analysis","file_path":"empathy-map.md"},{"id":"user-interview-five-questions","name":"用户访谈五问法","introduction":"用「访谈五问法」从背景到行为、动机、痛苦与理想状态递进追问，挖掘用户真实动机与价值期望。","category":"user_analysis","file_path":"user-interview-five-questions.md"},{"id":"contextual-inquiry","name":"情境调研","introduction":"在用户真实场景中观察与同步访谈，提炼隐性流程与行为洞察（情境调研 / Contextual Inquiry）。","category":"user_analysis","file_path":"contextual-inquiry.md"}],"prev":{"id":"design-thinking","name":"设计思维","introduction":"用设计思维五步循环（共情→定义→创意→原型→测试）在问题不清晰时以人为中心探索并迭代学习。","category":"solution_design","file_path":"design-thinking.md"},"next":{"id":"double-diamond","name":"双钻模型","introduction":"用双钻模型把设计过程拆成两次“发散→收敛”：先找到正确问题（Discover/Define），再找到正确方案（Develop/Deliver）。","category":"solution_design","file_path":"double-diamond.md"}}]]
+d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+15:I[6869,[],"IconMark"]
+a:null
+f:[["$","title","0",{"children":"宁波银行设计周刊"}],["$","meta","1",{"name":"description","content":"每周精选 UI 设计、设计经验与 AI 前沿"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?603d046c9a6fdfbb","type":"image/x-icon","sizes":"16x16"}],["$","$L15","3",{}]]

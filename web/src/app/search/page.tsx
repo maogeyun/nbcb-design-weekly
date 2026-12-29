@@ -2,271 +2,323 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { Card, Empty, Flex, Input, Skeleton, Tabs, Typography } from 'antd';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { SearchOutlined } from '@ant-design/icons';
-import { motion, useReducedMotion } from 'framer-motion';
-import type { Article, Skill } from '@/types';
-import { CATEGORY_LABELS } from '@/lib/constants';
+import type { Skill } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
-import { CategoryTag } from '@/components/CategoryTag';
-import { SkillCard } from '@/components/SkillCard';
-import { SkillDetailModal } from '@/components/SkillDetailModal';
-import { brandTokens } from '@/lib/tokens';
-import { searchPublicContent } from '@/lib/search-client';
+import { fetchPublishedIssues, fetchSkillsList } from '@/lib/public-data-client';
+import { searchPublicContent, type SearchHit } from '@/lib/search-client';
+import { getSkillDownload } from '@/lib/skill-utils';
+import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
+import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
+import { HighlightText } from '@/components/v2/HighlightText';
 
-const { Text, Paragraph } = Typography;
+type SearchScope = 'all' | 'articles' | 'skills';
 
-type SearchTab = 'articles' | 'skills';
+const HOT_KEYWORDS = ['设计系统', '智能 UI', '摩擦设计', '同理心地图', '视觉验收'];
 
-interface SearchHit {
-  article: Article;
-  issue_number: number;
-  issue_id: string;
+function parseScope(raw: string | null): SearchScope {
+  if (raw === 'articles' || raw === 'skills') return raw;
+  return 'all';
 }
 
-interface SearchResults {
-  articles: SearchHit[];
-  skills: Skill[];
-}
-
-function pickDefaultTab(results: SearchResults): SearchTab {
-  if (results.articles.length > 0) return 'articles';
-  if (results.skills.length > 0) return 'skills';
-  return 'articles';
-}
-
-function ArticleResults({ articles }: { articles: SearchHit[] }) {
-  const prefersReducedMotion = useReducedMotion();
-
-  if (articles.length === 0) {
-    return <Empty description="未找到相关文章，试试其他关键词" />;
-  }
-
-  const baseShadow = '0 1px 2px rgba(0,0,0,0.04)';
-  const hoverShadow =
-    '0 8px 24px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06)';
-
-  return (
-    <Flex vertical gap={12}>
-      {articles.map(({ article, issue_number }) => (
-        <Link
-          key={article.id}
-          href={buildAppHref(`/article/${article.id}`, { from: 'search' })}
-          style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-        >
-          <motion.div
-            whileHover={
-              prefersReducedMotion ? {} : { y: -4, boxShadow: hoverShadow }
-            }
-            whileTap={
-              prefersReducedMotion ? {} : { scale: 0.997 }
-            }
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { type: 'spring', stiffness: 400, damping: 30 }
-            }
-            style={{
-              borderRadius: brandTokens.borderRadiusLG,
-              boxShadow: baseShadow,
-            }}
-          >
-            <Card
-              hoverable={false}
-              variant="borderless"
-              style={{
-                borderRadius: brandTokens.borderRadiusLG,
-                background: brandTokens.colorBgContainer,
-              }}
-            >
-              <Flex vertical gap={8}>
-                <Flex align="center" justify="space-between">
-                  <CategoryTag category={article.category} />
-                  <Text type="secondary">第 {issue_number} 期</Text>
-                </Flex>
-                <Text strong style={{ fontSize: 16 }}>
-                  {article.title}
-                </Text>
-                <Paragraph type="secondary" ellipsis={{ rows: 2 }} style={{ marginBottom: 0 }}>
-                  {article.introduction}
-                </Paragraph>
-                <Text type="secondary" style={{ fontSize: 13 }}>
-                  {article.source_name} · {CATEGORY_LABELS[article.category]}
-                </Text>
-              </Flex>
-            </Card>
-          </motion.div>
-        </Link>
-      ))}
-    </Flex>
-  );
-}
-
-function SkillResults({
-  skills,
-  onOpenSkill,
-}: {
-  skills: Skill[];
-  onOpenSkill: (id: string) => void;
-}) {
-  if (skills.length === 0) {
-    return <Empty description="未找到相关 Skill，试试其他关键词" />;
-  }
-
-  return (
-    <div className="skill-grid">
-      {skills.map((skill) => (
-        <SkillCard
-          key={skill.id}
-          skill={skill}
-          onClick={() => onOpenSkill(skill.id)}
-        />
-      ))}
-    </div>
-  );
+function buildSearchHref(query: string, scope: SearchScope): string {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set('q', query.trim());
+  if (scope !== 'all') params.set('scope', scope);
+  const text = params.toString();
+  return text ? `/search?${text}` : '/search';
 }
 
 function SearchContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') ?? '';
+  const scope = parseScope(searchParams.get('scope'));
   const [query, setQuery] = useState(initialQ);
-  const [results, setResults] = useState<SearchResults>({ articles: [], skills: [] });
-  const [activeTab, setActiveTab] = useState<SearchTab>('articles');
+  const [articles, setArticles] = useState<SearchHit[]>([]);
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [articleTotal, setArticleTotal] = useState(0);
+  const [skillTotal, setSkillTotal] = useState(0);
   const [searched, setSearched] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
-
-  const openSkillDetail = (skillId: string) => {
-    setSelectedSkillId(skillId);
-  };
-
-  const closeSkillDetail = () => {
-    setSelectedSkillId(null);
-  };
-
-  const doSearch = async (q: string) => {
-    setSelectedSkillId(null);
-    setLoading(true);
-    try {
-      const nextResults = await searchPublicContent(q);
-      setResults(nextResults);
-      setActiveTab(pickDefaultTab(nextResults));
-      setSearched(true);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [loading, setLoading] = useState(Boolean(initialQ.trim()));
+  const [showAllArticles, setShowAllArticles] = useState(false);
+  const [showAllSkills, setShowAllSkills] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setQuery(initialQ);
-    setSelectedSkillId(null);
-    if (initialQ) {
-      doSearch(initialQ);
-    } else {
-      setResults({ articles: [], skills: [] });
-      setActiveTab('articles');
-      setSearched(false);
+    Promise.all([fetchPublishedIssues(), fetchSkillsList()])
+      .then(([issues, skillList]) => {
+        const published = (issues ?? []).filter((issue) => issue.status === 'published');
+        setArticleTotal(published.reduce((sum, issue) => sum + issue.article_count, 0));
+        setSkillTotal((skillList ?? []).length);
+      })
+      .catch(() => {
+        setArticleTotal(0);
+        setSkillTotal(0);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!initialQ.trim()) {
+      return;
     }
+
+    let cancelled = false;
+    searchPublicContent(initialQ)
+      .then((results) => {
+        if (cancelled) return;
+        setArticles(results.articles);
+        setSkills(results.skills);
+        setSearched(true);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setArticles([]);
+        setSkills([]);
+        setSearched(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [initialQ]);
 
-  const { articles, skills } = results;
-  const hasResults = articles.length > 0 || skills.length > 0;
+  const visibleArticles = useMemo(() => {
+    if (scope === 'skills') return [];
+    return showAllArticles ? articles : articles.slice(0, 4);
+  }, [articles, scope, showAllArticles]);
 
-  const tabItems = useMemo(
-    () => [
-      { key: 'articles', label: `文章 (${articles.length})` },
-      { key: 'skills', label: `技能 (${skills.length})` },
-    ],
-    [articles.length, skills.length],
-  );
+  const visibleSkills = useMemo(() => {
+    if (scope === 'articles') return [];
+    return showAllSkills ? skills : skills.slice(0, 3);
+  }, [skills, scope, showAllSkills]);
+
+  const submit = (nextQuery: string, nextScope = scope) => {
+    router.push(buildSearchHref(nextQuery, nextScope));
+  };
 
   return (
     <div className="v2-page">
-      <div>
-        <h1 className="v2-page-title">搜索</h1>
-        <p className="v2-page-desc">搜索文章标题、引言、来源，或设计方法论 Skill</p>
-      </div>
-
-      <div
-        className={
-          !loading && searched && hasResults
-            ? 'search-sticky-toolbar search-sticky-toolbar--with-results'
-            : 'search-sticky-toolbar'
-        }
-      >
-        <div className="search-sticky-toolbar__inner">
-          <Input.Search
-            placeholder="输入关键词"
-            enterButton={
-              <>
-                <SearchOutlined /> 搜索
-              </>
-            }
-            size="large"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onSearch={(v) => {
-              const url = new URL(window.location.href);
-              if (v) url.searchParams.set('q', v);
-              else url.searchParams.delete('q');
-              window.history.replaceState({}, '', url.toString());
-              setSelectedSkillId(null);
-              doSearch(v);
-            }}
-            loading={loading}
-          />
-          {!loading && searched && hasResults && (
-            <Tabs
-              className="search-page-tabs"
-              activeKey={activeTab}
-              items={tabItems}
-              onChange={(key) => setActiveTab(key as SearchTab)}
-            />
-          )}
+      <section className="v2-search-hero v2-glass-3">
+        <div className="v2-section-head">
+          <h1 className="v2-page-title">全站检索</h1>
+          <span className="v2-section-meta">
+            同步检索历期 {articleTotal} 篇精选文章与 {skillTotal} 项设计技能
+          </span>
         </div>
-      </div>
+        <form
+          className="v2-search-hero__form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit(query);
+          }}
+        >
+          <SearchOutlined />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="搜索文章、期号或设计技能..."
+            aria-label="搜索文章、期号或设计技能"
+          />
+          {query ? (
+            <button
+              type="button"
+              className="pc-public-header__search-clear"
+              aria-label="清空搜索"
+              onClick={() => {
+                setQuery('');
+                submit('');
+              }}
+            >
+              ×
+            </button>
+          ) : null}
+          <button type="submit" className="v2-btn v2-btn--primary">
+            搜索
+          </button>
+        </form>
+        <div className="v2-search-hot">
+          <span>热门检索：</span>
+          {HOT_KEYWORDS.map((keyword) => (
+            <button
+              type="button"
+              key={keyword}
+              className="v2-filter-pill"
+              onClick={() => submit(keyword)}
+            >
+              {keyword}
+            </button>
+          ))}
+        </div>
+        <div className="v2-toolbar" style={{ padding: 0, background: 'transparent', border: 0, boxShadow: 'none' }}>
+          <div className="v2-filter-row">
+            <button
+              type="button"
+              className={`v2-filter-pill${scope === 'all' ? ' is-active' : ''}`}
+              onClick={() => submit(initialQ, 'all')}
+            >
+              全部结果 {searched ? articles.length + skills.length : ''}
+            </button>
+            <button
+              type="button"
+              className={`v2-filter-pill${scope === 'articles' ? ' is-active' : ''}`}
+              onClick={() => submit(initialQ, 'articles')}
+            >
+              精选文章 {searched ? articles.length : ''}
+            </button>
+            <button
+              type="button"
+              className={`v2-filter-pill${scope === 'skills' ? ' is-active' : ''}`}
+              onClick={() => submit(initialQ, 'skills')}
+            >
+              设计技能 {searched ? skills.length : ''}
+            </button>
+          </div>
+          {initialQ ? (
+            <span className="v2-section-meta">
+              关键词「{initialQ}」· 按相关度排序
+            </span>
+          ) : null}
+        </div>
+      </section>
 
-      <div className="search-page-content">
-        {loading && <Skeleton active paragraph={{ rows: 4 }} />}
+      {loading ? <div className="v2-loading">正在检索…</div> : null}
 
-        {!loading && searched && !hasResults && (
-          <Empty description="未找到相关文章或 Skill，试试其他关键词" />
-        )}
+      {!loading && !searched ? (
+        <div className="v2-empty">输入关键词，检索已发布文章与设计技能</div>
+      ) : null}
 
-        {!loading && searched && hasResults && (
-          activeTab === 'articles' ? (
-            <ArticleResults articles={articles} />
-          ) : (
-            <SkillResults
-              skills={skills}
-              onOpenSkill={openSkillDetail}
-            />
-          )
-        )}
-      </div>
+      {!loading && searched && articles.length === 0 && skills.length === 0 ? (
+        <div className="v2-empty">未找到相关文章或技能，试试其他关键词</div>
+      ) : null}
 
-      <SkillDetailModal
-        open={Boolean(selectedSkillId)}
-        skillId={selectedSkillId}
-        onClose={closeSkillDetail}
-      />
+      {!loading && searched && scope !== 'skills' && articles.length > 0 ? (
+        <section>
+          <div className="v2-section-head" style={{ marginBottom: 16 }}>
+            <h2 className="v2-section-title">
+              精选文章 <span className="v2-section-meta">共 {articles.length} 篇匹配</span>
+            </h2>
+            {articles.length > 4 && !showAllArticles ? (
+              <button
+                type="button"
+                className="v2-link-more"
+                style={{ background: 'none', border: 0, cursor: 'pointer' }}
+                onClick={() => setShowAllArticles(true)}
+              >
+                查看全部 {articles.length} 篇 →
+              </button>
+            ) : null}
+          </div>
+          <div className="v2-search-article-grid">
+            {visibleArticles.map(({ article, issue_number, issue_id }) => (
+              <Link
+                key={`${issue_id}-${article.id}`}
+                href={buildAppHref(`/article/${article.id}`, { from: 'search' })}
+                className="v2-article-card v2-glass-2"
+              >
+                <div className="v2-article-card__meta">
+                  <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+                    <V2CategoryChip category={article.category} />
+                    <span>第 {issue_number} 期</span>
+                  </span>
+                  <span>{article.published_at}</span>
+                </div>
+                <h3>
+                  <HighlightText text={article.title} query={initialQ} />
+                </h3>
+                <p>
+                  <HighlightText text={article.introduction} query={initialQ} />
+                </p>
+                <div className="v2-article-card__foot">
+                  <span>来源：{article.source_name}</span>
+                  <span className="v2-link-more">查看详情 →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {!loading && searched && scope !== 'articles' && skills.length > 0 ? (
+        <section>
+          <div className="v2-section-head" style={{ marginBottom: 16 }}>
+            <h2 className="v2-section-title">
+              匹配设计技能 <span className="v2-section-meta">共 {skills.length} 项匹配</span>
+            </h2>
+            {skills.length > 3 && !showAllSkills ? (
+              <button
+                type="button"
+                className="v2-link-more"
+                style={{ background: 'none', border: 0, cursor: 'pointer' }}
+                onClick={() => setShowAllSkills(true)}
+              >
+                查看全部 {skills.length} 项 →
+              </button>
+            ) : null}
+          </div>
+          <div className="v2-skill-grid">
+            {visibleSkills.map((skill) => {
+              const download = getSkillDownload(skill);
+              return (
+                <article className="v2-skill-card v2-glass-2" key={skill.id}>
+                  <div className="v2-skill-card__meta">
+                    <V2SkillCategoryChip category={skill.category} />
+                    <span>{skill.file_path ?? skill.id}</span>
+                  </div>
+                  <h3>
+                    <Link href={`/skills/${skill.id}`}>
+                      <HighlightText text={skill.name} query={initialQ} />
+                    </Link>
+                  </h3>
+                  <p>
+                    <HighlightText text={skill.introduction} query={initialQ} />
+                  </p>
+                  <div className="v2-skill-card__foot">
+                    <Link href={`/skills/${skill.id}`} className="v2-link-more">
+                      查看详情 →
+                    </Link>
+                    {download ? (
+                      <a
+                        className="v2-btn v2-btn--ghost v2-btn--small"
+                        href={download.href}
+                        download={download.filename}
+                        target={download.external ? '_blank' : undefined}
+                        rel={download.external ? 'noopener noreferrer' : undefined}
+                      >
+                        下载 Skill
+                      </a>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {!loading && searched && (articles.length > 0 || skills.length > 0) ? (
+        <p className="v2-section-meta" style={{ textAlign: 'center' }}>
+          已展示全部相关结果 · 支持同时检索历期 {articleTotal} 篇精选文章与 {skillTotal} 项设计技能
+        </p>
+      ) : null}
     </div>
   );
+}
+
+function SearchPageInner() {
+  const searchParams = useSearchParams();
+  const q = searchParams.get('q') ?? '';
+  const scope = searchParams.get('scope') ?? 'all';
+  return <SearchContent key={`${q}::${scope}`} />;
 }
 
 export default function SearchPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="v2-page">
-          <h1 className="v2-page-title">搜索</h1>
-          <Skeleton active paragraph={{ rows: 2 }} />
-        </div>
-      }
-    >
-      <SearchContent />
+    <Suspense fallback={<div className="v2-loading">正在加载检索…</div>}>
+      <SearchPageInner />
     </Suspense>
   );
 }

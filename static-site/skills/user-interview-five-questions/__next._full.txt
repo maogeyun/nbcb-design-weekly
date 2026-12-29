@@ -1,0 +1,132 @@
+1:"$Sreact.fragment"
+2:I[1025,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"AntdProvider"]
+3:I[684,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"PublicShell"]
+4:I[7121,[],""]
+5:I[4581,[],""]
+6:I[7145,["500","static/chunks/500-c99b8dfd3de17c86.js","345","static/chunks/app/not-found-f2a39b529a4aef8d.js"],"default"]
+8:I[484,[],"OutletBoundary"]
+9:"$Sreact.suspense"
+c:I[484,[],"ViewportBoundary"]
+e:I[484,[],"MetadataBoundary"]
+10:I[7123,[],"default",1]
+:HL["/_next/static/css/b48940108d98b38a.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","style"]
+0:{"P":null,"c":["","skills","user-interview-five-questions",""],"q":"","i":false,"f":[[["",{"children":["skills",{"children":[["id","user-interview-five-questions","d",null],{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",16],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/b48940108d98b38a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"zh-CN","children":[["$","head",null,{"children":[["$","meta",null,{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta",null,{"name":"apple-mobile-web-app-capable","content":"yes"}],["$","link",null,{"href":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","rel":"stylesheet"}]]}],["$","body",null,{"suppressHydrationWarning":true,"children":["$","$L2",null,{"children":["$","$L3",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$L6",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":["$L7",null,["$","$L8",null,{"children":["$","$9",null,{"name":"Next.MetadataOutlet","children":"$@a"}]}]]}],{},null,false,null]},null,false,"$@b"]},null,false,"$@b"]},null,false,null],["$","$1","h",{"children":[null,["$","$Lc",null,{"children":"$Ld"}],["$","div",null,{"hidden":true,"children":["$","$Le",null,{"children":["$","$9",null,{"name":"Next.Metadata","children":"$Lf"}]}]}],null]}],false]],"m":"$undefined","G":["$10",[]],"S":true,"h":null,"s":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"lYf_aalzSedtIvVDgrl-j"}
+11:[]
+b:"$W11"
+12:I[3843,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"BreadcrumbPageData"]
+13:I[386,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"SkillDetailClient"]
+14:Te83,
+好的访谈不是问卷调查。访谈五问法是一套“由浅入深”的追问节奏：从安全的背景开始，逐步进入具体行为、深层动机、核心痛苦，最后到达最有价值的理想状态描述。
+
+## 适用场景（何时用）
+
+- **产品立项前**：写 PRD 之前先做 5 次以上深访，验证方向
+- **功能上线后评估**：补足指标无法解释的质性洞察
+- **流失访谈**：还原离开的真实原因
+- **竞品切换访谈**：理解“为什么换”“拿什么比”
+- **国际化调研**：进入新市场前理解文化与行为背景
+- **服务失败分析**：复盘客诉/事故，找系统性根因
+
+## 五层问题漏斗（框架结构）
+
+### Q1 了解用户背景（Context & Background）
+
+目的：建立信任、降低防备、了解日常情境与身份。
+
+示例：
+
+- 「能聊聊你平时在 {topic} 上的工作方式/习惯吗？」
+
+### Q2 描述具体行为（Specific Behavior）
+
+目的：聚焦“最近一次”，避免泛泛而谈。
+
+示例：
+
+- 「上一次你需要处理 {topic} 时，具体是怎么做的？」
+
+### Q3 探索行动动机（Underlying Motivation）
+
+目的：追问“为什么”，找到真实驱动力与判断规则。
+
+示例：
+
+- 「为什么这对你很重要？你当时最希望达到什么效果？」
+
+### Q4 聚焦痛苦来源（Core Pain Points）
+
+目的：定位最耗时/最沮丧/最焦虑的具体环节。
+
+示例：
+
+- 「这个过程中哪里最让你头疼？有没有某个时刻让你特别崩溃？」
+
+### Q5 描绘理想状态（Ideal Outcome）
+
+目的：让用户描述“完美解决方案后的世界”，直达核心价值期望。
+
+示例：
+
+- 「如果这个问题被完美解决了，你的工作/生活会有什么不同？」
+
+提示：最有价值的洞察常出现在 **Q4 → Q5** 的转折处。
+
+## 五步执行流程（可直接照做）
+
+### 1) Q1：打开对话
+
+- 用开放问题让用户放松
+- 先听故事，不急着追问动机
+
+### 2) Q2：锁定“最近一次”
+
+- 反复把叙述拉回“那一次”
+- 追问细节：当时在哪、用什么工具、先做什么、后做什么
+
+### 3) Q3：至少追问三层“为什么”
+
+- 不接受第一层理由作为结论
+- 找到更深一层的价值/风险/身份/关系动因
+
+### 4) Q4：让用户说出真实情绪
+
+- 询问最沮丧/最浪费时间/最焦虑的点
+- 让用户描述具体时刻与后果，而非抽象评价
+
+### 5) Q5：引导用户描述理想状态（描述，不评价）
+
+- 问“如果被完美解决，会发生什么不同”
+- 记录用户的“结果语言”，它常对应核心任务与价值主张
+
+## 访谈技巧（做与不做）
+
+### ✅ 这样做
+
+- 追问而非引导：「然后呢？为什么？能更具体吗？」
+- 沉默是金：用户沉默时等 5 秒，常会说出更真实的话
+- 问行为不问意见：「你上次怎么做的？」而非「你会怎么做？」
+- 录音并逐字转录（在获得授权前提下）
+
+### ❌ 避免这些
+
+- 问「你会用这个功能吗？」（用户几乎总说会）
+- 一次问多个问题，让用户不知道答哪个
+- 提前透露你的产品方案，污染用户叙述
+- 在 Q1–Q2 就急于追问动机（信任未建立会得到套话）
+
+## 交付模板（建议你输出这些）
+
+- **受访者画像**：{user_profile}
+- **主题与关键场景**：{topic}
+- **Q2 行为故事（逐步）**：时间线 + 工具/信息来源 + 分支
+- **Q3 动机链**：为什么1 → 为什么2 → 为什么3
+- **Q4 痛点清单**：痛点 + 发生条件 + 后果
+- **Q5 理想结果**：用户用“结果语言”描述的世界
+- **下一步**：需要用同理心地图/JTBD/亲和图承接的方向
+
+7:[["$","$L12",null,{"data":{"skillName":"用户访谈五问法","skillCategory":"user_analysis"}}],["$","$L13",null,{"skill":{"id":"user-interview-five-questions","name":"用户访谈五问法","introduction":"用「访谈五问法」从背景到行为、动机、痛苦与理想状态递进追问，挖掘用户真实动机与价值期望。","category":"user_analysis","file_path":"user-interview-five-questions.md"},"content":"$14","hasPackage":false,"related":[{"id":"empathy-map","name":"同理心地图","introduction":"将访谈/观察资料结构化为同理心地图（Says/Thinks/Does/Feels），归纳痛点与收益并标注待验证假设。","category":"user_analysis","file_path":"empathy-map.md"},{"id":"contextual-inquiry","name":"情境调研","introduction":"在用户真实场景中观察与同步访谈，提炼隐性流程与行为洞察（情境调研 / Contextual Inquiry）。","category":"user_analysis","file_path":"contextual-inquiry.md"},{"id":"diary-study","name":"日记研究","introduction":"通过日记研究让用户在真实生活中持续记录体验，捕捉跨天/周的情境、情绪与行为变化。","category":"user_analysis","file_path":"diary-study.md"}],"prev":"$7:1:props:related:0","next":{"id":"jtbd","name":"Jobs to be Done","introduction":"用 Jobs-to-be-Done（任务驱动）视角识别用户真实「雇佣」产品完成的任务，重定义竞争与成功标准。","category":"requirements_analysis","file_path":"jtbd.md"}}]]
+d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+15:I[6869,[],"IconMark"]
+a:null
+f:[["$","title","0",{"children":"宁波银行设计周刊"}],["$","meta","1",{"name":"description","content":"每周精选 UI 设计、设计经验与 AI 前沿"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?603d046c9a6fdfbb","type":"image/x-icon","sizes":"16x16"}],["$","$L15","3",{}]]

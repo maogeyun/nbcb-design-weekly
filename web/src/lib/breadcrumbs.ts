@@ -9,6 +9,8 @@ export const HOME_CRUMB: BreadcrumbItem = { label: '首页', href: '/' };
 
 export const ARCHIVE_CRUMB: BreadcrumbItem = { label: '归档', href: '/archive' };
 
+export const SKILLS_CRUMB: BreadcrumbItem = { label: '设计技能库', href: '/skills' };
+
 export const SEARCH_CRUMB: BreadcrumbItem = { label: '搜索', href: '/search' };
 
 const BREADCRUMB_LABEL_MAX = 30;

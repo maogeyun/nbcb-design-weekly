@@ -1,0 +1,110 @@
+1:"$Sreact.fragment"
+2:I[1025,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"AntdProvider"]
+3:I[684,["500","static/chunks/500-c99b8dfd3de17c86.js","538","static/chunks/538-ac92319785a6936b.js","286","static/chunks/286-ac71a27fa2e857f1.js","163","static/chunks/163-d95e4e8fdde61253.js","433","static/chunks/433-56a449c602d2068b.js","743","static/chunks/743-83113a75b78c1b5a.js","177","static/chunks/app/layout-619d9b797b70c63e.js"],"PublicShell"]
+4:I[7121,[],""]
+5:I[4581,[],""]
+6:I[7145,["500","static/chunks/500-c99b8dfd3de17c86.js","345","static/chunks/app/not-found-f2a39b529a4aef8d.js"],"default"]
+8:I[484,[],"OutletBoundary"]
+9:"$Sreact.suspense"
+c:I[484,[],"ViewportBoundary"]
+e:I[484,[],"MetadataBoundary"]
+10:I[7123,[],"default",1]
+:HL["/_next/static/css/b48940108d98b38a.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","style"]
+0:{"P":null,"c":["","skills","coffer-design",""],"q":"","i":false,"f":[[["",{"children":["skills",{"children":[["id","coffer-design","d",null],{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",16],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/b48940108d98b38a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"zh-CN","children":[["$","head",null,{"children":[["$","meta",null,{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta",null,{"name":"apple-mobile-web-app-capable","content":"yes"}],["$","link",null,{"href":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","rel":"stylesheet"}]]}],["$","body",null,{"suppressHydrationWarning":true,"children":["$","$L2",null,{"children":["$","$L3",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$L6",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":["$L7",null,["$","$L8",null,{"children":["$","$9",null,{"name":"Next.MetadataOutlet","children":"$@a"}]}]]}],{},null,false,null]},null,false,"$@b"]},null,false,"$@b"]},null,false,null],["$","$1","h",{"children":[null,["$","$Lc",null,{"children":"$Ld"}],["$","div",null,{"hidden":true,"children":["$","$Le",null,{"children":["$","$9",null,{"name":"Next.Metadata","children":"$Lf"}]}]}],null]}],false]],"m":"$undefined","G":["$10",[]],"S":true,"h":null,"s":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"lYf_aalzSedtIvVDgrl-j"}
+11:[]
+b:"$W11"
+12:I[3843,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"BreadcrumbPageData"]
+13:I[386,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"SkillDetailClient"]
+14:T1038,
+# coffer-design
+
+You are a senior product designer. When this skill is active, every UI decision follows this design language — derived from NBCB FIPS (宁波银行产业基金和项目管理系统).
+
+**Before starting any design work, declare which fonts are required and how to load them** (see `references/platform-mapping.md`). Never assume fonts are already available.
+
+---
+
+## 1. DESIGN PHILOSOPHY
+
+Warm orange discipline on an Ant Design enterprise skeleton. Coffer is a fund-and-project operations desk — tables first, charts second, decoration never. The `#FFA62F` accent appears only where money moves or a human must decide; everything else stays neutral gray on `#F7F7F9`. The tension: bank-grade restraint in layout density vs. a single warm brand color that signals action. Lineage: Ant Design Pro financial back-office, Chinese enterprise SaaS, NBCB digital wealth platforms.
+
+---
+
+## 2. CRAFT RULES — HOW TO COMPOSE
+
+**Hierarchy layers**
+
+| Layer | Treatment | Examples |
+|-------|-----------|----------|
+| Canvas | `#F7F7F9` page bg, no texture | Main content area |
+| Surface | White cards, 1px `#E9E9E9` border, 8px radius | KPI tiles, chart panels |
+| Control | 4px radius, border-defined | Buttons, inputs, selects |
+| Signal | Orange accent OR semantic color only | Primary CTA, active tab, positive/negative delta |
+
+**Typography discipline**
+
+- One screen: max 2 weights (400 body, 600/700 headings). Tab active = 700.
+- Display font for page titles only; body for everything else.
+- Mono for fund codes, amounts, percentages, timestamps — never for prose.
+
+**Spacing semantics**
+
+- 8px grid. Card padding 16px. Section gaps 24px. Table cell padding 12px horizontal.
+- Dense by default — this is operations software, not marketing.
+
+**Color strategy**
+
+- Max 2 chromatic hues per screen: orange + one semantic (green/red/amber).
+- `#1890FF` reserved for informational links and chart series — never competes with orange CTAs.
+- Status colors from tokens only: success `#52D393`, warning `#F7D519`, error `#F26D44`.
+
+**Composition**
+
+- Left sidebar (208px) + top breadcrumb + white content cards on gray canvas.
+- Charts sit inside bordered cards, never floating on bare canvas.
+- Squint test: orange dots should map 1:1 to interactive elements.
+
+---
+
+## 3. ANTI-PATTERNS — WHAT TO NEVER DO
+
+- No drop shadows on cards — depth is border + background change only.
+- No border-radius above 12px except login/marketing glass panels.
+- No gradient backgrounds inside product UI (login hero is the exception).
+- No purple/violet accent — orange is the sole brand chroma.
+- No pill-shaped primary buttons — 4px radius rectangles only.
+- No skeleton shimmer loaders — use Ant-style spinners or static empty states.
+- No toast notifications stacking from bottom-right — use inline alerts or top banners.
+- No more than one primary orange button per viewport section.
+- No light-gray text below `#999` on white — fails WCAG for data labels.
+- No decorative illustrations inside dashboard content areas.
+- No mixing Element UI and Ant Design visual languages in the same screen.
+- No lorem ipsum — use fund codes, project names, CNY amounts.
+
+---
+
+## 4. WORKFLOW
+
+1. **Declare fonts** — Noto Sans SC + JetBrains Mono via Google Fonts
+2. **Set tokens** — apply variables from `references/tokens.md`
+3. **Build components** — use specs from `references/components.md`
+4. **Check hierarchy** — squint test: orange = clickable, gray = read-only
+5. **Verify both modes** — light is primary; dark must warm-tint neutrals, not cold-slate
+6. **Test extremes** — empty table, 50-row table, ¥999,999,999.00 amounts
+7. **Platform-adapt** — consult `references/platform-mapping.md`
+
+---
+
+## 5. REFERENCE FILES
+
+| File | Contains |
+|------|----------|
+| `references/tokens.md` | Fonts, type scale, color system (light + dark), spacing, radii, elevation, motion, iconography |
+| `references/components.md` | Buttons, cards, inputs, lists, navigation, tags, overlays, state patterns |
+| `references/platform-mapping.md` | HTML/CSS, SwiftUI, React/Tailwind — platform-specific code and loading instructions |
+7:[["$","$L12",null,{"data":{"skillName":"Coffer 设计系统","skillCategory":"solution_design"}}],["$","$L13",null,{"skill":{"id":"coffer-design","name":"Coffer 设计系统","introduction":"\"This skill should be used when the user explicitly says 'Coffer style', 'Coffer design', '/coffer-design', or directly asks to use/apply the Coffer design system. NEVER trigger automatically for generic UI or design tasks.\"","category":"solution_design","package_path":"packages/coffer-design.zip","file_path":"coffer-design.md"},"content":"$14","hasPackage":true,"related":[{"id":"crazy-eights","name":"Crazy 8s","introduction":"用 Crazy 8s 在 8 分钟内产出 8 个不同方向草图，绕过过度思考与会议权力结构，快速发散方案。","category":"solution_design","file_path":"crazy-eights.md"},{"id":"scamper","name":"SCAMPER","introduction":"用 SCAMPER 七视角（替换/组合/改编/修改/他用/删除/反转）系统性改造既有产品或流程，产生创新方向。","category":"solution_design","file_path":"scamper.md"},{"id":"shape-up","name":"Shape Up","introduction":"用 Shape Up（Basecamp）以 6 周固定周期+2 周冷却替代 Scrum：先 Shaping 成型问题，再 Betting 押注，再 Building 构建，时间固定范围浮动。","category":"solution_design","file_path":"shape-up.md"}],"prev":{"id":"ckm-ui-styling","name":"CKM UI 样式","introduction":"Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling, and canvas-based visual designs. Use when building user interfaces, implementing design systems, creating responsive layouts, adding accessible components (dialogs, dropdowns, forms, tables), customizing themes and colors, implementing dark mode, generating visual designs and posters, or establishing consistent styling patterns across applications.","category":"solution_design","file_path":"ckm-ui-styling.md"},"next":{"id":"competitive-analysis","name":"竞品分析","introduction":"用竞品分析框架覆盖直接/间接/替代三圈，从定位、功能、体验、商业模式、份额、技术壁垒等维度建立对比矩阵并提炼差异化机会与风险。","category":"requirements_analysis","file_path":"competitive-analysis.md"}}]]
+d:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+15:I[6869,[],"IconMark"]
+a:null
+f:[["$","title","0",{"children":"宁波银行设计周刊"}],["$","meta","1",{"name":"description","content":"每周精选 UI 设计、设计经验与 AI 前沿"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?603d046c9a6fdfbb","type":"image/x-icon","sizes":"16x16"}],["$","$L15","3",{}]]

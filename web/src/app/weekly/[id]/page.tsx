@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getStaticIssueParams } from '@/lib/static-params';
-import { getIssueById } from '@/lib/store';
+import { getIssueById, getPublishedIssues } from '@/lib/store';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { WeeklyPageClient } from './WeeklyPageClient';
 
@@ -20,12 +20,27 @@ export default async function WeeklyPage({
     notFound();
   }
 
+  const published = getPublishedIssues()
+    .filter((item) => item.status === 'published')
+    .sort((a, b) => a.issue_number - b.issue_number);
+  const index = published.findIndex((item) => item.id === issue.id);
+  const prevIssue = index > 0 ? published[index - 1] : null;
+  const nextIssue =
+    index >= 0 && index < published.length - 1 ? published[index + 1] : null;
+  const articleTotal = published.reduce((sum, item) => sum + item.article_count, 0);
+
   return (
     <Suspense>
       <BreadcrumbPageData
         data={{ issueNumber: issue.issue_number, issueId: issue.id }}
       />
-      <WeeklyPageClient issue={issue} />
+      <WeeklyPageClient
+        issue={issue}
+        prevIssue={prevIssue}
+        nextIssue={nextIssue}
+        publishedCount={published.length}
+        articleTotal={articleTotal}
+      />
     </Suspense>
   );
 }

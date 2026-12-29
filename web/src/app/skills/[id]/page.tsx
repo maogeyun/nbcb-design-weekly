@@ -1,0 +1,52 @@
+import { notFound } from 'next/navigation';
+import { getSkillWithContent, getSkills } from '@/lib/skills-store';
+import { getStaticSkillParams } from '@/lib/static-params';
+import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
+import { SkillDetailClient } from './SkillDetailClient';
+
+export function generateStaticParams() {
+  return getStaticSkillParams();
+}
+
+export default async function SkillDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  if (!id || id === 'packages') {
+    notFound();
+  }
+
+  const detail = getSkillWithContent(id);
+  if (!detail) {
+    notFound();
+  }
+
+  const skills = getSkills().filter((skill) => skill.id !== 'packages');
+  const index = skills.findIndex((skill) => skill.id === id);
+  const prev = index > 0 ? skills[index - 1] : null;
+  const next = index >= 0 && index < skills.length - 1 ? skills[index + 1] : null;
+  const related = skills
+    .filter((skill) => skill.category === detail.skill.category && skill.id !== id)
+    .slice(0, 3);
+
+  return (
+    <>
+      <BreadcrumbPageData
+        data={{
+          skillName: detail.skill.name,
+          skillCategory: detail.skill.category,
+        }}
+      />
+      <SkillDetailClient
+        skill={detail.skill}
+        content={detail.content}
+        hasPackage={detail.has_package}
+        related={related}
+        prev={prev}
+        next={next}
+      />
+    </>
+  );
+}

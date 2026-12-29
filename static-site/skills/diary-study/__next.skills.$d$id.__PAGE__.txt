@@ -1,0 +1,71 @@
+1:"$Sreact.fragment"
+2:I[3843,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"BreadcrumbPageData"]
+3:I[386,["500","static/chunks/500-c99b8dfd3de17c86.js","454","static/chunks/454-6b9c0747e834d9ab.js","809","static/chunks/app/skills/%5Bid%5D/page-bf59c8d80a0c4dd6.js"],"SkillDetailClient"]
+5:I[484,[],"OutletBoundary"]
+6:"$Sreact.suspense"
+4:Ta9a,
+日记研究用于研究“时间维度 + 真实情境”的问题：让用户在事件发生的当下记录体验，减少回忆偏差与霍桑效应，捕捉实验室与单次访谈永远看不到的真实模式。
+
+## 适用场景（何时用）
+
+- **理解日常习惯**：通勤/饮食/睡前刷手机等“说不清”的习惯性行为
+- **追踪情绪与满意度变化**：跨多天的情绪波动、接受度演变
+- **了解真实使用情境**：在哪里/和谁/什么状态下使用
+- **探索时间感知与记忆**：关键节点如何被记住或遗忘
+- **研究敏感私人领域**：健康/育儿/财务等私密话题（私下记录更坦诚）
+- **捕捉低频但关键事件**：一个月发生 1–2 次但影响决策的事件
+
+## 五阶段流程（建议 7–21 天）
+
+### 1) 定义记录任务与时间跨度
+
+- 明确 {research_question}
+- 选择记录机制：
+  - **每日记录**：适合追踪情绪/满意度变化
+  - **每事件记录**：适合捕捉特定行为触发与上下文
+- 设计结构化日志模板（少而精）
+
+### 2) 招募并培训参与者
+
+- **建议样本**：8–15 名目标用户
+- **培训**：30 分钟上手，统一“什么算一次记录”“怎么写才有用”
+
+### 3) 提供低摩擦记录工具
+
+可选：纸质日志 / 表单 / 专门 App（如 dscout）/ 语音备忘录 / 照片+文字。
+
+原则：**降低记录摩擦 > 工具高级感**。
+
+### 4) 中期访谈深化（第 3–5 天）
+
+- 检查记录质量与完成率
+- 对有趣条目追问“当时为什么/发生了什么/后果是什么”
+- 及时纠偏比结束后追访更有效
+
+### 5) 分析日记数据并输出洞察
+
+- 结合：
+  - **定量**：频次、时间段、设备/场景分布
+  - **定性**：情境描述、情绪用词、触发与阻碍
+- 输出：模式 → 机会点 → 后续验证计划
+
+## 让日记研究有效的 5 条原则
+
+1) **任务具体但不引导答案**：写“记录你放弃完成某个操作的时刻”，别写“今天用 App 感受如何”
+2) **24 小时内记录**：避免事后回忆重构
+3) **做中期访谈**：第 3–5 天介入，提升有效条目
+4) **定量+定性结合**：频次告诉你“发生了什么”，情境解释“为什么”
+5) **防日记疲劳**：一天 2–3 个核心点，胜过 10 个问题坚持 3 天
+
+## 交付模板（建议你输出这些）
+
+- **研究目标**：{research_question}
+- **样本与周期**：人数、{duration_days}、记录频率
+- **日志模板**：字段与示例
+- **关键模式**：Top 5（含证据）
+- **情境/情绪地图**：高频情境与情绪波动
+- **机会点**：按影响/频次排序
+- **下一步**：需要用访谈/情境调研验证的假设
+
+0:{"rsc":["$","$1","c",{"children":[[["$","$L2",null,{"data":{"skillName":"日记研究","skillCategory":"user_analysis"}}],["$","$L3",null,{"skill":{"id":"diary-study","name":"日记研究","introduction":"通过日记研究让用户在真实生活中持续记录体验，捕捉跨天/周的情境、情绪与行为变化。","category":"user_analysis","file_path":"diary-study.md"},"content":"$4","hasPackage":false,"related":[{"id":"empathy-map","name":"同理心地图","introduction":"将访谈/观察资料结构化为同理心地图（Says/Thinks/Does/Feels），归纳痛点与收益并标注待验证假设。","category":"user_analysis","file_path":"empathy-map.md"},{"id":"user-interview-five-questions","name":"用户访谈五问法","introduction":"用「访谈五问法」从背景到行为、动机、痛苦与理想状态递进追问，挖掘用户真实动机与价值期望。","category":"user_analysis","file_path":"user-interview-five-questions.md"},{"id":"contextual-inquiry","name":"情境调研","introduction":"在用户真实场景中观察与同步访谈，提炼隐性流程与行为洞察（情境调研 / Contextual Inquiry）。","category":"user_analysis","file_path":"contextual-inquiry.md"}],"prev":{"id":"design-thinking","name":"设计思维","introduction":"用设计思维五步循环（共情→定义→创意→原型→测试）在问题不清晰时以人为中心探索并迭代学习。","category":"solution_design","file_path":"design-thinking.md"},"next":{"id":"double-diamond","name":"双钻模型","introduction":"用双钻模型把设计过程拆成两次“发散→收敛”：先找到正确问题（Discover/Define），再找到正确方案（Develop/Deliver）。","category":"solution_design","file_path":"double-diamond.md"}}]],null,["$","$L5",null,{"children":["$","$6",null,{"name":"Next.MetadataOutlet","children":"$@7"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"lYf_aalzSedtIvVDgrl-j"}
+7:null
