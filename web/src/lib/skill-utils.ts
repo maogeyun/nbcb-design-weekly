@@ -1,5 +1,10 @@
 import type { Skill, SkillCategory } from '@/types';
-import { SKILL_CATEGORY_LABELS, SKILL_CATEGORY_ORDER } from '@/lib/constants';
+import { SKILL_CATEGORY_ORDER } from '@/lib/constants';
+import {
+  compareRankThenIndex,
+  matchRank,
+  skillSearchFields,
+} from '@/lib/search-match';
 
 const SKILL_CATEGORY_SET = new Set<string>(SKILL_CATEGORY_ORDER);
 
@@ -21,14 +26,18 @@ export function filterSkillsByCategory(
 }
 
 export function filterSkillsByKeyword(skills: Skill[], keyword: string): Skill[] {
-  const q = keyword.trim().toLowerCase();
+  const q = keyword.trim();
   if (!q) return [];
 
-  return skills.filter((skill) => {
-    const haystack =
-      `${skill.name} ${skill.id} ${skill.introduction} ${SKILL_CATEGORY_LABELS[skill.category]}`.toLowerCase();
-    return haystack.includes(q);
-  });
+  return skills
+    .map((skill, index) => ({
+      skill,
+      rank: matchRank(skillSearchFields(skill), q),
+      index,
+    }))
+    .filter((item) => item.rank > 0)
+    .sort((a, b) => compareRankThenIndex(a.rank, b.rank, a.index, b.index))
+    .map((item) => item.skill);
 }
 
 export interface SkillDownload {

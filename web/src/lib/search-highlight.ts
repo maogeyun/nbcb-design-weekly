@@ -1,10 +1,21 @@
+import {
+  escapeRegExp,
+  isAsciiWordQuery,
+  queryTokens,
+} from '@/lib/search-match';
+
 export interface HighlightPart {
   text: string;
   hit: boolean;
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function buildHighlightPattern(query: string): RegExp {
+  const needle = query.trim();
+  if (isAsciiWordQuery(needle)) {
+    const tokens = queryTokens(needle).map(escapeRegExp);
+    return new RegExp(`\\b(?:${tokens.join('|')})\\b`, 'ig');
+  }
+  return new RegExp(escapeRegExp(needle), 'ig');
 }
 
 /** 纯文本切分关键词，供 React 节点安全渲染，避免 HTML 注入。 */
@@ -14,7 +25,7 @@ export function splitHighlight(text: string, query: string): HighlightPart[] {
   if (!source) return [];
   if (!needle) return [{ text: source, hit: false }];
 
-  const pattern = new RegExp(escapeRegExp(needle), 'ig');
+  const pattern = buildHighlightPattern(needle);
   const parts: HighlightPart[] = [];
   let lastIndex = 0;
   let match = pattern.exec(source);

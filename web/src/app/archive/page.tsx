@@ -11,6 +11,20 @@ import { formatIssueLabel, padIssueNumber } from '@/lib/v2-content';
 
 type ArchiveFilter = 'all' | 'year' | ArticleCategory;
 
+function isCategoryFilter(filter: ArchiveFilter): filter is ArticleCategory {
+  return filter !== 'all' && filter !== 'year';
+}
+
+function issueCategoryCount(issue: IssueSummary, category: ArticleCategory): number {
+  return issue.category_counts[category] ?? 0;
+}
+
+function formatCategoryBits(issue: IssueSummary): string {
+  return CATEGORY_ORDER.filter((key) => issueCategoryCount(issue, key) > 0)
+    .map((key) => `${CATEGORY_LABELS[key]} ${issueCategoryCount(issue, key)}`)
+    .join(' · ');
+}
+
 export default function ArchivePage() {
   const [issues, setIssues] = useState<IssueSummary[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
@@ -48,11 +62,7 @@ export default function ArchivePage() {
       if (filter === 'year' && years[0] && !issue.publish_date.startsWith(years[0])) {
         return false;
       }
-      if (
-        filter !== 'all' &&
-        filter !== 'year' &&
-        issue.category_counts[filter] <= 0
-      ) {
+      if (isCategoryFilter(filter) && issueCategoryCount(issue, filter) <= 0) {
         return false;
       }
       if (!keyword) return true;
@@ -67,6 +77,13 @@ export default function ArchivePage() {
       return haystack.includes(keyword);
     });
   }, [published, filter, query, years]);
+
+  const visibleArticleCount = useMemo(() => {
+    if (isCategoryFilter(filter)) {
+      return visible.reduce((sum, issue) => sum + issueCategoryCount(issue, filter), 0);
+    }
+    return visible.reduce((sum, issue) => sum + issue.article_count, 0);
+  }, [visible, filter]);
 
   const showLatestFeature = Boolean(latest && filter === 'all' && !query.trim());
   const grouped = useMemo(() => {
@@ -84,6 +101,17 @@ export default function ArchivePage() {
   if (loading) {
     return <div className="v2-loading">正在加载归档…</div>;
   }
+
+  const yearCountLabel = (yearIssues: IssueSummary[]) => {
+    if (isCategoryFilter(filter)) {
+      const count = yearIssues.reduce(
+        (sum, issue) => sum + issueCategoryCount(issue, filter),
+        0,
+      );
+      return `共 ${yearIssues.length} 期 · ${count} 篇${CATEGORY_LABELS[filter]}`;
+    }
+    return `共 ${yearIssues.length} 期 · ${yearIssues.reduce((sum, issue) => sum + issue.article_count, 0)} 篇文章`;
+  };
 
   return (
     <div className="v2-page">
@@ -162,11 +190,8 @@ export default function ArchivePage() {
             <h2>
               {formatIssueLabel(latest)}{' '}
               <span className="v2-section-meta">
-                {latest.publish_date} · {latest.article_count} 篇文章（
-                {CATEGORY_LABELS.ui_design} {latest.category_counts.ui_design} /{' '}
-                {CATEGORY_LABELS.design_experience}{' '}
-                {latest.category_counts.design_experience} / {CATEGORY_LABELS.ai_frontier}{' '}
-                {latest.category_counts.ai_frontier}）
+                {latest.publish_date} · {latest.article_count} 篇文章
+                {formatCategoryBits(latest) ? `（${formatCategoryBits(latest)}）` : ''}
               </span>
             </h2>
             {latest.cover_summary?.trim() ? <p>{latest.cover_summary.trim()}</p> : null}
@@ -182,14 +207,14 @@ export default function ArchivePage() {
           <section key={year}>
             <h2 className="v2-year-label">
               {year}
-              <span>
-                共 {yearIssues.length} 期 ·{' '}
-                {yearIssues.reduce((sum, issue) => sum + issue.article_count, 0)} 篇文章
-              </span>
+              <span>{yearCountLabel(yearIssues)}</span>
             </h2>
             <div className="v2-issue-list">
               {yearIssues.map((issue) => {
                 const isLatest = latest?.id === issue.id;
+                const categoryCount = isCategoryFilter(filter)
+                  ? issueCategoryCount(issue, filter)
+                  : issue.article_count;
                 return (
                   <Link
                     key={issue.id}
@@ -205,18 +230,19 @@ export default function ArchivePage() {
                       <h3>
                         {formatIssueLabel(issue)}{' '}
                         <span className="v2-section-meta">
-                          {issue.publish_date} · {CATEGORY_LABELS.ui_design}{' '}
-                          {issue.category_counts.ui_design} ·{' '}
-                          {CATEGORY_LABELS.design_experience}{' '}
-                          {issue.category_counts.design_experience} ·{' '}
-                          {CATEGORY_LABELS.ai_frontier} {issue.category_counts.ai_frontier}
+                          {issue.publish_date}
+                          {formatCategoryBits(issue) ? ` · ${formatCategoryBits(issue)}` : ''}
                         </span>
                       </h3>
                       {issue.cover_summary?.trim() ? (
                         <p>{issue.cover_summary.trim()}</p>
                       ) : null}
                     </div>
-                    <span className="v2-section-meta">{issue.article_count} 篇 →</span>
+                    <span className="v2-section-meta">
+                      {isCategoryFilter(filter)
+                        ? `${categoryCount} 篇${CATEGORY_LABELS[filter]} →`
+                        : `${issue.article_count} 篇 →`}
+                    </span>
                   </Link>
                 );
               })}
@@ -227,7 +253,9 @@ export default function ArchivePage() {
 
       {published.length > 0 ? (
         <p className="v2-section-meta" style={{ textAlign: 'center' }}>
-          已显示全部 {visible.length} 期归档
+          {isCategoryFilter(filter)
+            ? `已显示 ${visible.length} 期 · ${visibleArticleCount} 篇${CATEGORY_LABELS[filter]}`
+            : `已显示全部 ${visible.length} 期归档`}
         </p>
       ) : null}
     </div>

@@ -1,6 +1,9 @@
+'use client';
+
 import { Button } from 'antd';
 import { DownloadOutlined } from '@ant-design/icons';
 import type { ArticleAttachment } from '@/types';
+import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 
 interface ArticleAttachmentDownloadProps {
   attachment: ArticleAttachment;
@@ -13,6 +16,7 @@ export function ArticleAttachmentDownload({
   size = 'small',
   block = false,
 }: ArticleAttachmentDownloadProps) {
+  const { showToast } = usePublicToast();
   return (
     <Button
       size={size}
@@ -21,6 +25,7 @@ export function ArticleAttachmentDownload({
       href={attachment.url}
       download={attachment.original_name}
       target="_blank"
+      onClick={() => showToast(downloadToastLabel(attachment.original_name))}
     >
       下载附件
     </Button>

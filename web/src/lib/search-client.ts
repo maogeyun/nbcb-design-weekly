@@ -1,6 +1,11 @@
 import type { Article, Skill } from '@/types';
 import { filterSkillsByKeyword } from '@/lib/skill-utils';
 import { isStaticExportMode } from '@/lib/public-data-client';
+import {
+  articleSearchFields,
+  compareRankThenIndex,
+  matchRank,
+} from '@/lib/search-match';
 
 export interface SearchHit {
   article: Article;
@@ -20,18 +25,22 @@ interface SearchIndex {
 
 let cachedIndex: SearchIndex | null = null;
 
-function searchPublishedArticles(index: SearchIndex, query: string): SearchHit[] {
-  const q = query.trim().toLowerCase();
+export function searchPublishedArticles(index: SearchIndex, query: string): SearchHit[] {
+  const q = query.trim();
   if (!q) return [];
 
-  return index.articles.filter(({ article }) => {
-    const haystack =
-      `${article.title} ${article.introduction} ${article.source_name}`.toLowerCase();
-    return haystack.includes(q);
-  });
+  return index.articles
+    .map((hit, indexInList) => ({
+      hit,
+      rank: matchRank(articleSearchFields(hit.article), q),
+      indexInList,
+    }))
+    .filter((item) => item.rank > 0)
+    .sort((a, b) => compareRankThenIndex(a.rank, b.rank, a.indexInList, b.indexInList))
+    .map((item) => item.hit);
 }
 
-async function loadSearchIndex(): Promise<SearchIndex> {
+export async function loadPublicSearchIndex(): Promise<SearchIndex> {
   if (cachedIndex) return cachedIndex;
 
   if (isStaticExportMode()) {
@@ -53,18 +62,21 @@ async function loadSearchIndex(): Promise<SearchIndex> {
 }
 
 export async function searchPublicContent(query: string): Promise<SearchResults> {
-  if (!isStaticExportMode()) {
-    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-    if (!res.ok) {
-      throw new Error('Search failed');
-    }
-    const json = await res.json();
-    return (json.data ?? { articles: [], skills: [] }) as SearchResults;
-  }
-
-  const index = await loadSearchIndex();
+  const index = await loadPublicSearchIndex();
   return {
     articles: searchPublishedArticles(index, query),
     skills: filterSkillsByKeyword(index.skills, query),
+  };
+}
+
+export function previewPublicContent(
+  index: SearchIndex,
+  query: string,
+  articleLimit = 4,
+  skillLimit = 4,
+): SearchResults {
+  return {
+    articles: searchPublishedArticles(index, query).slice(0, articleLimit),
+    skills: filterSkillsByKeyword(index.skills, query).slice(0, skillLimit),
   };
 }

@@ -1,8 +1,7 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { SearchOutlined } from '@ant-design/icons';
 import type { Skill, SkillCategory } from '@/types';
 import { SKILL_CATEGORY_LABELS, SKILL_CATEGORY_ORDER } from '@/lib/constants';
@@ -14,24 +13,47 @@ import {
 } from '@/lib/skill-utils';
 import { fetchSkillsList } from '@/lib/public-data-client';
 import { pickFeaturedSkills } from '@/lib/v2-content';
+import {
+  getServerSearchSnapshot,
+  getWindowSearchSnapshot,
+  readWindowSearchParams,
+  replaceWindowSearch,
+  subscribeWindowSearch,
+} from '@/lib/url-state';
 import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
+import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 
 const PAGE_SIZE = 9;
+const SKILLS_LIST_STATE_KEY = 'nbcb-skills-list-state';
+
+interface SkillsListState {
+  visibleCount: number;
+  scrollY: number;
+  category?: string;
+  q?: string;
+}
 
 function skillFileLabel(skill: Skill): string {
   return skill.file_path ?? skill.package_path?.split('/').pop() ?? skill.id;
 }
 
-function buildSkillsHref(category?: SkillCategory, keyword?: string): string {
-  const params = new URLSearchParams();
-  if (category) params.set('category', category);
-  if (keyword?.trim()) params.set('q', keyword.trim());
-  const query = params.toString();
-  return query ? `/skills?${query}` : '/skills';
+function persistSkillsListState(state: SkillsListState) {
+  try {
+    sessionStorage.setItem(SKILLS_LIST_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore quota / private mode
+  }
 }
 
-function SkillGlassCard({ skill }: { skill: Skill }) {
+function SkillGlassCard({
+  skill,
+  onOpenDetail,
+}: {
+  skill: Skill;
+  onOpenDetail: () => void;
+}) {
   const download = getSkillDownload(skill);
+  const { showToast } = usePublicToast();
   return (
     <article className="v2-skill-card v2-glass-2">
       <div className="v2-skill-card__meta">
@@ -39,11 +61,13 @@ function SkillGlassCard({ skill }: { skill: Skill }) {
         <span>{skillFileLabel(skill)}</span>
       </div>
       <h3>
-        <Link href={`/skills/${skill.id}`}>{skill.name}</Link>
+        <Link href={`/skills/${skill.id}`} onClick={onOpenDetail}>
+          {skill.name}
+        </Link>
       </h3>
       <p>{skill.introduction}</p>
       <div className="v2-skill-card__foot">
-        <Link href={`/skills/${skill.id}`} className="v2-link-more">
+        <Link href={`/skills/${skill.id}`} className="v2-link-more" onClick={onOpenDetail}>
           查看详情 →
         </Link>
         {download ? (
@@ -53,6 +77,7 @@ function SkillGlassCard({ skill }: { skill: Skill }) {
             download={download.filename}
             target={download.external ? '_blank' : undefined}
             rel={download.external ? 'noopener noreferrer' : undefined}
+            onClick={() => showToast(downloadToastLabel(download.filename))}
           >
             下载 Skill
           </a>
@@ -62,31 +87,37 @@ function SkillGlassCard({ skill }: { skill: Skill }) {
   );
 }
 
-function SkillsContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const rawCategory = searchParams.get('category');
-  const category = parseSkillCategory(rawCategory);
-  const keywordFromUrl = searchParams.get('q') ?? '';
-
+export default function SkillsPage() {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
-  const [draftKeyword, setDraftKeyword] = useState(keywordFromUrl);
-  const [seenKeyword, setSeenKeyword] = useState(keywordFromUrl);
+  const search = useSyncExternalStore(
+    subscribeWindowSearch,
+    getWindowSearchSnapshot,
+    getServerSearchSnapshot,
+  );
+  const urlParams = useMemo(() => new URLSearchParams(search.startsWith('?') ? search.slice(1) : search), [search]);
+  const rawCategory = urlParams.get('category');
+  const category = parseSkillCategory(rawCategory);
+  const draftKeyword = urlParams.get('q') ?? '';
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const restoredRef = useRef(false);
+  const skipFilterResetRef = useRef(true);
   const filterKey = `${category ?? 'all'}::${draftKeyword}`;
-  const [pager, setPager] = useState({ key: filterKey, count: PAGE_SIZE });
-  const visibleCount = pager.key === filterKey ? pager.count : PAGE_SIZE;
 
-  if (keywordFromUrl !== seenKeyword) {
-    setSeenKeyword(keywordFromUrl);
-    setDraftKeyword(keywordFromUrl);
-  }
+  const syncUrl = (nextCategory?: SkillCategory, nextKeyword = draftKeyword) => {
+    const params = new URLSearchParams();
+    if (nextCategory) params.set('category', nextCategory);
+    if (nextKeyword.trim()) params.set('q', nextKeyword.trim());
+    replaceWindowSearch(params);
+  };
 
   useEffect(() => {
     if (rawCategory && !category) {
-      router.replace(buildSkillsHref(undefined, draftKeyword));
+      const next = new URLSearchParams();
+      if (draftKeyword.trim()) next.set('q', draftKeyword.trim());
+      replaceWindowSearch(next);
     }
-  }, [rawCategory, category, router, draftKeyword]);
+  }, [rawCategory, category, draftKeyword]);
 
   useEffect(() => {
     fetchSkillsList()
@@ -96,6 +127,40 @@ function SkillsContent() {
       })
       .catch(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (skipFilterResetRef.current) {
+      skipFilterResetRef.current = false;
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      setVisibleCount(PAGE_SIZE);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [filterKey]);
+
+  useEffect(() => {
+    if (loading || restoredRef.current) return;
+    restoredRef.current = true;
+    try {
+      const raw = sessionStorage.getItem(SKILLS_LIST_STATE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as SkillsListState;
+      const params = readWindowSearchParams();
+      const currentCategory = parseSkillCategory(params.get('category')) ?? '';
+      const currentKeyword = params.get('q') ?? '';
+      if ((saved.category ?? '') !== currentCategory) return;
+      if ((saved.q ?? '') !== currentKeyword) return;
+      window.requestAnimationFrame(() => {
+        if (saved.visibleCount > PAGE_SIZE) {
+          setVisibleCount(saved.visibleCount);
+        }
+        window.scrollTo(0, saved.scrollY || 0);
+      });
+    } catch {
+      // ignore malformed cache
+    }
+  }, [loading]);
 
   const keywordFilteredSkills = useMemo(() => {
     if (!draftKeyword.trim()) return skills;
@@ -123,6 +188,15 @@ function SkillsContent() {
   const remaining = Math.max(filtered.length - visible.length, 0);
   const stageCount = SKILL_CATEGORY_ORDER.length;
   const markdownCount = skills.filter((skill) => Boolean(skill.file_path)).length;
+
+  const saveListState = () => {
+    persistSkillsListState({
+      visibleCount,
+      scrollY: window.scrollY,
+      category,
+      q: draftKeyword,
+    });
+  };
 
   if (loading) {
     return <div className="v2-loading">正在加载技能库…</div>;
@@ -168,18 +242,20 @@ function SkillsContent() {
           </div>
           <div className="v2-skill-grid">
             {featured.map((skill) => (
-              <SkillGlassCard key={skill.id} skill={skill} />
+              <SkillGlassCard key={skill.id} skill={skill} onOpenDetail={saveListState} />
             ))}
           </div>
         </section>
       ) : null}
 
-      <div className="v2-toolbar v2-glass-2">
+      <div className="v2-toolbar v2-toolbar--sticky v2-glass-2">
         <div className="v2-filter-row">
           <button
             type="button"
             className={`v2-filter-pill${!category ? ' is-active' : ''}`}
-            onClick={() => router.replace(buildSkillsHref(undefined, draftKeyword))}
+            onClick={() => {
+              syncUrl(undefined, draftKeyword);
+            }}
           >
             全部 {tabCounts.all ?? 0}
           </button>
@@ -188,7 +264,9 @@ function SkillsContent() {
               type="button"
               key={item}
               className={`v2-filter-pill${category === item ? ' is-active' : ''}`}
-              onClick={() => router.replace(buildSkillsHref(item, draftKeyword))}
+              onClick={() => {
+                syncUrl(item, draftKeyword);
+              }}
             >
               {SKILL_CATEGORY_LABELS[item]} {tabCounts[item] ?? 0}
             </button>
@@ -199,9 +277,7 @@ function SkillsContent() {
           <input
             value={draftKeyword}
             onChange={(event) => {
-              const value = event.target.value;
-              setDraftKeyword(value);
-              router.replace(buildSkillsHref(category, value));
+              syncUrl(category, event.target.value);
             }}
             placeholder="按关键词筛选技能名称或场景..."
           />
@@ -215,10 +291,10 @@ function SkillsContent() {
             : `暂无${category ? SKILL_CATEGORY_LABELS[category] : ''}技能`}
         </div>
       ) : (
-        <>
+        <div className="v2-filter-fade" key={filterKey}>
           <div className="v2-skill-grid">
             {visible.map((skill) => (
-              <SkillGlassCard key={skill.id} skill={skill} />
+              <SkillGlassCard key={skill.id} skill={skill} onOpenDetail={saveListState} />
             ))}
           </div>
           <div className="v2-skill-more v2-glass-2">
@@ -229,9 +305,7 @@ function SkillsContent() {
               <button
                 type="button"
                 className="v2-btn v2-btn--ghost"
-                onClick={() =>
-                  setPager({ key: filterKey, count: visibleCount + PAGE_SIZE })
-                }
+                onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)}
               >
                 加载更多技能（剩余 {remaining} 项）
               </button>
@@ -239,16 +313,8 @@ function SkillsContent() {
               <span className="v2-section-meta">已展示全部匹配技能</span>
             )}
           </div>
-        </>
+        </div>
       )}
     </div>
-  );
-}
-
-export default function SkillsPage() {
-  return (
-    <Suspense fallback={<div className="v2-loading">正在加载技能库…</div>}>
-      <SkillsContent />
-    </Suspense>
   );
 }
