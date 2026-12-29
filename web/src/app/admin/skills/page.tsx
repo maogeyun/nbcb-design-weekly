@@ -9,6 +9,7 @@ import {
   Popconfirm,
   Select,
   Space,
+  Switch,
   Table,
   Typography,
 } from 'antd';
@@ -77,6 +78,24 @@ export default function AdminSkillsPage() {
   const openEdit = (id: string) => {
     setEditingId(id);
     setEditorOpen(true);
+  };
+
+  const toggleFeatured = async (skill: Skill, featured: boolean) => {
+    const res = await fetch(`/api/admin/skills/${skill.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ featured }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      message.error(json.error ?? '更新推荐状态失败');
+      return;
+    }
+    setData((current) =>
+      current.map((item) =>
+        item.id === skill.id ? { ...item, featured: featured || undefined } : item,
+      ),
+    );
   };
 
   const handleDelete = async (id: string) => {
@@ -155,6 +174,16 @@ export default function AdminSkillsPage() {
             title: '文件',
             width: 140,
             render: (_, record) => getFileStatusLabel(record),
+          },
+          {
+            title: '首页推荐',
+            width: 100,
+            render: (_, record) => (
+              <Switch
+                checked={Boolean(record.featured)}
+                onChange={(checked) => toggleFeatured(record, checked)}
+              />
+            ),
           },
           {
             title: '操作',

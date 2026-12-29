@@ -23,10 +23,20 @@ import {
   ArrowUpOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import type { Article, ArticleCategory, IssueDetail } from '@/types';
+import type { Article, ArticleCategory, IssueDetail, ReadingTheme, Skill } from '@/types';
 import { CATEGORY_LABELS } from '@/lib/constants';
+import {
+  FEATURED_ARTICLE_LIMIT,
+  READING_THEME_LIMIT,
+  sanitizeFeaturedArticleIds,
+  sanitizeFocusTags,
+  sanitizeKeyPoints,
+  sanitizeReadingThemes,
+  sanitizeRelatedSkillIds,
+} from '@/lib/optional-fields';
 import { CandidatePickerModal } from '@/components/admin/CandidatePickerModal';
 import { ArticleAttachmentEditor } from '@/components/admin/ArticleAttachmentEditor';
+import { ArticleV2FieldsEditor } from '@/components/admin/ArticleV2FieldsEditor';
 import { IntroductionEditor } from '@/components/admin/IntroductionEditor';
 
 const { Title, Text, Link: TextLink } = Typography;
@@ -57,6 +67,7 @@ export default function AdminIssueEditPage() {
   } | null>(null);
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
   const [savingArticle, setSavingArticle] = useState(false);
+  const [skills, setSkills] = useState<Skill[]>([]);
 
   const loadIssue = useCallback(async () => {
     const res = await fetch(`/api/admin/issues/${issueId}`);
@@ -75,22 +86,89 @@ export default function AdminIssueEditPage() {
     setCandidates(json.data ?? []);
   };
 
+  const loadSkills = async () => {
+    const res = await fetch('/api/admin/skills');
+    if (res.status === 401) {
+      window.location.href = '/admin/login';
+      return;
+    }
+    const json = await res.json();
+    setSkills(json.data ?? []);
+  };
+
   useEffect(() => {
     loadIssue();
   }, [loadIssue]);
 
   const saveIssueMeta = async () => {
     if (!issue) return;
-    await fetch(`/api/admin/issues/${issueId}`, {
+    const reading_themes = sanitizeReadingThemes(issue.reading_themes) ?? [];
+    const featured_article_ids =
+      sanitizeFeaturedArticleIds(
+        issue.featured_article_ids,
+        issue.articles.map((article) => article.id),
+      ) ?? [];
+    const res = await fetch(`/api/admin/issues/${issueId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         title: issue.title,
         publish_date: issue.publish_date,
         cover_summary: issue.cover_summary,
+        reading_themes,
+        featured_article_ids,
       }),
     });
+    const json = await res.json();
+    if (!res.ok) {
+      message.error(json.error ?? '保存失败');
+      return;
+    }
+    await loadIssue();
     message.success('周刊信息已保存');
+  };
+
+  const readingThemes = issue?.reading_themes ?? [];
+  const featuredIds = issue?.featured_article_ids ?? [];
+
+  const updateReadingTheme = (
+    index: number,
+    patch: Partial<ReadingTheme>,
+  ) => {
+    if (!issue) return;
+    const next = readingThemes.map((theme, i) =>
+      i === index ? { ...theme, ...patch } : theme,
+    );
+    setIssue({ ...issue, reading_themes: next });
+  };
+
+  const toggleFeaturedArticle = (articleId: string, checked: boolean) => {
+    if (!issue) return;
+    if (checked) {
+      if (featuredIds.includes(articleId)) return;
+      if (featuredIds.length >= FEATURED_ARTICLE_LIMIT) {
+        message.warning(`最多选择 ${FEATURED_ARTICLE_LIMIT} 篇重点精读`);
+        return;
+      }
+      setIssue({
+        ...issue,
+        featured_article_ids: [...featuredIds, articleId],
+      });
+      return;
+    }
+    setIssue({
+      ...issue,
+      featured_article_ids: featuredIds.filter((id) => id !== articleId),
+    });
+  };
+
+  const moveFeaturedArticle = (index: number, direction: -1 | 1) => {
+    if (!issue) return;
+    const next = [...featuredIds];
+    const target = index + direction;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    setIssue({ ...issue, featured_article_ids: next });
   };
 
   const addArticle = async (articleId: string) => {
@@ -220,6 +298,13 @@ export default function AdminIssueEditPage() {
           category: editingArticle.category,
           introduction: editingArticle.introduction,
           intro_reviewed: editingArticle.intro_reviewed,
+          focus_tags: sanitizeFocusTags(editingArticle.focus_tags) ?? [],
+          key_points: sanitizeKeyPoints(editingArticle.key_points) ?? [],
+          related_skill_ids:
+            sanitizeRelatedSkillIds(
+              editingArticle.related_skill_ids,
+              skills.map((skill) => skill.id),
+            ) ?? [],
         }),
       });
       if (res.ok) {
@@ -269,6 +354,115 @@ export default function AdminIssueEditPage() {
           }
           placeholder="本期导语"
         />
+        <div>
+          <Text type="secondary">本期阅读主线（最多 {READING_THEME_LIMIT} 条）</Text>
+          <Space
+            orientation="vertical"
+            size="small"
+            style={{ width: '100%', marginTop: 8 }}
+          >
+            {readingThemes.map((theme, index) => (
+              <Space
+                key={`reading-theme-${index}`}
+                orientation="vertical"
+                size={4}
+                style={{ width: '100%' }}
+              >
+                <Input
+                  value={theme.title}
+                  placeholder={`主线 ${index + 1} 标题`}
+                  onChange={(e) =>
+                    updateReadingTheme(index, { title: e.target.value })
+                  }
+                />
+                <Input
+                  value={theme.subtitle}
+                  placeholder="主线副标题"
+                  onChange={(e) =>
+                    updateReadingTheme(index, { subtitle: e.target.value })
+                  }
+                />
+                <Button
+                  size="small"
+                  danger
+                  onClick={() =>
+                    setIssue({
+                      ...issue,
+                      reading_themes: readingThemes.filter((_, i) => i !== index),
+                    })
+                  }
+                >
+                  删除主线
+                </Button>
+              </Space>
+            ))}
+            {readingThemes.length < READING_THEME_LIMIT && (
+              <Button
+                icon={<PlusOutlined />}
+                onClick={() =>
+                  setIssue({
+                    ...issue,
+                    reading_themes: [
+                      ...readingThemes,
+                      { title: '', subtitle: '' },
+                    ],
+                  })
+                }
+              >
+                新增阅读主线
+              </Button>
+            )}
+          </Space>
+        </div>
+        <div>
+          <Text type="secondary">
+            当期重点精读（最多 {FEATURED_ARTICLE_LIMIT} 篇，第 1 篇为首推）
+          </Text>
+          <Space
+            orientation="vertical"
+            size="small"
+            style={{ width: '100%', marginTop: 8 }}
+          >
+            {issue.articles.map((article) => (
+              <Checkbox
+                key={article.id}
+                checked={featuredIds.includes(article.id)}
+                onChange={(e) =>
+                  toggleFeaturedArticle(article.id, e.target.checked)
+                }
+              >
+                {article.title}
+              </Checkbox>
+            ))}
+            {featuredIds.length > 0 && (
+              <Space orientation="vertical" size="small" style={{ width: '100%' }}>
+                {featuredIds.map((articleId, index) => {
+                  const article = issue.articles.find((item) => item.id === articleId);
+                  return (
+                    <Space key={articleId}>
+                      <Text>
+                        {index === 0 ? '首推' : `第 ${index + 1} 篇`}：
+                        {article?.title ?? articleId}
+                      </Text>
+                      <Button
+                        size="small"
+                        icon={<ArrowUpOutlined />}
+                        disabled={index === 0}
+                        onClick={() => moveFeaturedArticle(index, -1)}
+                      />
+                      <Button
+                        size="small"
+                        icon={<ArrowDownOutlined />}
+                        disabled={index === featuredIds.length - 1}
+                        onClick={() => moveFeaturedArticle(index, 1)}
+                      />
+                    </Space>
+                  );
+                })}
+              </Space>
+            )}
+          </Space>
+        </div>
         <Button onClick={saveIssueMeta}>保存周刊信息</Button>
       </Space>
 
@@ -362,7 +556,13 @@ export default function AdminIssueEditPage() {
             width: 160,
             render: (_, r) => (
               <Space>
-                <Button size="small" onClick={() => setEditingArticle({ ...r })}>
+                <Button
+                  size="small"
+                  onClick={() => {
+                    void loadSkills();
+                    setEditingArticle({ ...r });
+                  }}
+                >
                   编辑
                 </Button>
                 <Popconfirm
@@ -537,6 +737,17 @@ export default function AdminIssueEditPage() {
                 setEditingArticle({
                   ...editingArticle,
                   introduction,
+                })
+              }
+            />
+
+            <ArticleV2FieldsEditor
+              article={editingArticle}
+              skills={skills}
+              onChange={(patch) =>
+                setEditingArticle({
+                  ...editingArticle,
+                  ...patch,
                 })
               }
             />

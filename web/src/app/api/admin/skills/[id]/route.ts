@@ -6,6 +6,7 @@ import {
   getSkillWithContent,
   updateSkill,
 } from '@/lib/skills-store';
+import { removeRelatedSkillIdFromArticles } from '@/lib/store';
 import type { SkillCategory } from '@/types';
 
 export async function GET(
@@ -51,6 +52,7 @@ export async function PATCH(
     category: body.category as SkillCategory | undefined,
     download_url: body.download_url,
     content: body.content,
+    featured: body.featured,
   });
 
   if (!result) {
@@ -76,6 +78,7 @@ export async function DELETE(
   if (!ok) {
     return NextResponse.json({ error: '技能不存在' }, { status: 404 });
   }
+  removeRelatedSkillIdFromArticles(id);
 
   return NextResponse.json({ data: { id } });
 }

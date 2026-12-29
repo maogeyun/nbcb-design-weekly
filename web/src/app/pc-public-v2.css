@@ -822,6 +822,18 @@
   margin: 0 0 1em;
 }
 
+.v2-read-body blockquote {
+  margin: 1em 0;
+  padding: 8px 16px;
+  border-left: 3px solid var(--v2-primary-border);
+  color: var(--v2-text-secondary);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.v2-read-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
 .v2-meta-list {
   display: flex;
   flex-direction: column;

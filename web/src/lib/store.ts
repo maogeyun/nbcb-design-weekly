@@ -14,6 +14,15 @@ import {
 } from './constants';
 import { fetchAllRssFeeds, normalizeArticleUrl } from './rss-crawler';
 import { removeArticleAttachmentFiles } from './article-attachments';
+import { getSkills } from './skills-store';
+import {
+  pruneFeaturedArticleIds,
+  sanitizeFeaturedArticleIds,
+  sanitizeFocusTags,
+  sanitizeKeyPoints,
+  sanitizeReadingThemes,
+  sanitizeRelatedSkillIds,
+} from './optional-fields';
 import type { FeedFetchResult } from './rss-crawler';
 import type {
   Article,
@@ -75,6 +84,58 @@ function nextId(prefix: string): string {
     .filter((n) => !Number.isNaN(n));
   const max = nums.length ? Math.max(...nums) : 0;
   return `${prefix}${max + 1}`;
+}
+
+function applyOptionalField<T>(
+  target: object,
+  key: string,
+  value: T | undefined,
+): void {
+  const record = target as Record<string, unknown>;
+  if (value === undefined) {
+    delete record[key];
+  } else {
+    record[key] = value;
+  }
+}
+
+function pruneIssueFeaturedArticles(issue: WeeklyIssue): void {
+  applyOptionalField(
+    issue,
+    'featured_article_ids',
+    pruneFeaturedArticleIds(issue.featured_article_ids, issue.article_ids),
+  );
+}
+
+function pruneFeaturedArticleIdFromIssues(articleId: string): void {
+  for (const issue of data.issues) {
+    if (!issue.featured_article_ids?.includes(articleId)) continue;
+    applyOptionalField(
+      issue,
+      'featured_article_ids',
+      pruneFeaturedArticleIds(
+        issue.featured_article_ids,
+        issue.article_ids.filter((id) => id !== articleId),
+      ),
+    );
+  }
+}
+
+export function removeRelatedSkillIdFromArticles(skillId: string): void {
+  let changed = false;
+  for (const article of data.articles) {
+    if (!article.related_skill_ids?.includes(skillId)) continue;
+    applyOptionalField(
+      article,
+      'related_skill_ids',
+      sanitizeRelatedSkillIds(
+        article.related_skill_ids.filter((id) => id !== skillId),
+        getSkills().map((skill) => skill.id),
+      ),
+    );
+    changed = true;
+  }
+  if (changed) persist();
 }
 
 export function getLatestPublishedIssue(): IssueSummary | null {
@@ -206,6 +267,9 @@ export function updateArticle(
       | 'introduction'
       | 'intro_reviewed'
       | 'status'
+      | 'focus_tags'
+      | 'key_points'
+      | 'related_skill_ids'
     >
   >,
 ): Article | null {
@@ -230,7 +294,36 @@ export function updateArticle(
     }
   }
 
-  Object.assign(article, next);
+  const { focus_tags, key_points, related_skill_ids } = next;
+  if (next.title !== undefined) article.title = next.title;
+  if (next.original_url !== undefined) article.original_url = next.original_url;
+  if (next.source_name !== undefined) article.source_name = next.source_name;
+  if (next.published_at !== undefined) article.published_at = next.published_at;
+  if (next.language !== undefined) article.language = next.language;
+  if (next.category !== undefined) article.category = next.category;
+  if (next.introduction !== undefined) article.introduction = next.introduction;
+  if (next.intro_reviewed !== undefined) {
+    article.intro_reviewed = next.intro_reviewed;
+  }
+  if (next.status !== undefined) article.status = next.status;
+
+  if ('focus_tags' in patch) {
+    applyOptionalField(article, 'focus_tags', sanitizeFocusTags(focus_tags));
+  }
+  if ('key_points' in patch) {
+    applyOptionalField(article, 'key_points', sanitizeKeyPoints(key_points));
+  }
+  if ('related_skill_ids' in patch) {
+    applyOptionalField(
+      article,
+      'related_skill_ids',
+      sanitizeRelatedSkillIds(
+        related_skill_ids,
+        getSkills().map((skill) => skill.id),
+      ),
+    );
+  }
+
   persist();
   return article;
 }
@@ -268,11 +361,40 @@ export function createIssue(): WeeklyIssue {
 
 export function updateIssue(
   id: string,
-  patch: Partial<Pick<WeeklyIssue, 'title' | 'publish_date' | 'cover_summary'>>,
+  patch: Partial<
+    Pick<
+      WeeklyIssue,
+      | 'title'
+      | 'publish_date'
+      | 'cover_summary'
+      | 'reading_themes'
+      | 'featured_article_ids'
+    >
+  >,
 ): WeeklyIssue | null {
   const issue = data.issues.find((i) => i.id === id);
   if (!issue) return null;
-  Object.assign(issue, patch);
+
+  if (patch.title !== undefined) issue.title = patch.title;
+  if (patch.publish_date !== undefined) issue.publish_date = patch.publish_date;
+  if (patch.cover_summary !== undefined) {
+    issue.cover_summary = patch.cover_summary;
+  }
+  if ('reading_themes' in patch) {
+    applyOptionalField(
+      issue,
+      'reading_themes',
+      sanitizeReadingThemes(patch.reading_themes),
+    );
+  }
+  if ('featured_article_ids' in patch) {
+    applyOptionalField(
+      issue,
+      'featured_article_ids',
+      sanitizeFeaturedArticleIds(patch.featured_article_ids, issue.article_ids),
+    );
+  }
+
   persist();
   return issue;
 }
@@ -359,6 +481,7 @@ export function removeArticleFromIssue(
   const article = data.articles.find((a) => a.id === articleId);
   if (!issue || !article) return false;
   issue.article_ids = issue.article_ids.filter((id) => id !== articleId);
+  pruneIssueFeaturedArticles(issue);
   if (article.status === 'selected') {
     article.status = 'candidate';
     delete article.issue_id;
@@ -380,6 +503,7 @@ export function reorderIssueArticles(
   if (!issue) return false;
   if (articleIds.length !== issue.article_ids.length) return false;
   issue.article_ids = articleIds;
+  pruneIssueFeaturedArticles(issue);
   articleIds.forEach((id, idx) => {
     const a = data.articles.find((x) => x.id === id);
     if (a) a.sort_order = idx + 1;
@@ -429,6 +553,7 @@ export function deleteCandidate(articleId: string): boolean {
   if (article.status !== 'candidate') return false;
   removeArticleAttachmentFiles(articleId);
   data.articles.splice(index, 1);
+  pruneFeaturedArticleIdFromIssues(articleId);
   persist();
   return true;
 }

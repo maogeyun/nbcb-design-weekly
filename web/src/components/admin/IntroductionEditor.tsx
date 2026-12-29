@@ -84,6 +84,9 @@ export function IntroductionEditor({
             ? ' · 超出建议长度'
             : ''}
       </Text>
+      <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
+        支持 ## 小标题 自动生成详情左侧目录，支持 &gt; 引用块
+      </Text>
     </div>
   );
 }

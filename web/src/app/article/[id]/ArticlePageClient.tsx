@@ -74,6 +74,10 @@ export function ArticlePageClient({
       weeklyFrom,
     });
 
+  const issueHref = buildAppHref(`/weekly/${issueId}`, {
+    from: weeklyFrom === 'archive' ? 'archive' : 'home',
+  });
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -229,26 +233,27 @@ export function ArticlePageClient({
         </aside>
       </div>
 
-      {(prev || next) && (
-        <div className="v2-pager">
-          {prev ? (
-            <Link href={articleHref(prev)} className="v2-glass-2">
-              <span>← 返回上一篇</span>
-              <strong>{prev.title}</strong>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link href={articleHref(next)} className="v2-glass-2" style={{ textAlign: 'right' }}>
-              <span>下一篇 →</span>
-              <strong>{next.title}</strong>
-            </Link>
-          ) : (
-            <span />
-          )}
-        </div>
-      )}
+      <div className="v2-pager">
+        {prev ? (
+          <Link href={articleHref(prev)} className="v2-glass-2">
+            <span>← 返回上一篇</span>
+            <strong>{prev.title}</strong>
+          </Link>
+        ) : (
+          <Link href={issueHref} className="v2-glass-2">
+            <span>← 返回第 {issueNumber} 期</span>
+            <strong>{issueTitle}</strong>
+          </Link>
+        )}
+        {next ? (
+          <Link href={articleHref(next)} className="v2-glass-2" style={{ textAlign: 'right' }}>
+            <span>下一篇 →</span>
+            <strong>{next.title}</strong>
+          </Link>
+        ) : (
+          <span />
+        )}
+      </div>
 
       {relatedReading.length > 0 ? (
         <section>
@@ -269,16 +274,13 @@ export function ArticlePageClient({
         </section>
       ) : null}
 
-      <div>
-        <Link
-          href={buildAppHref(`/weekly/${issueId}`, {
-            from: weeklyFrom === 'archive' ? 'archive' : 'home',
-          })}
-          className="v2-btn v2-btn--ghost"
-        >
-          返回第 {issueNumber} 期
-        </Link>
-      </div>
+      {prev ? (
+        <div>
+          <Link href={issueHref} className="v2-btn v2-btn--ghost">
+            返回第 {issueNumber} 期
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 }
