@@ -75,7 +75,10 @@ function HeaderSearchForm({
   onClear: () => void;
 }) {
   return (
-    <form className="pc-public-header__search" onSubmit={onSubmit}>
+    <form
+      className={value ? 'pc-public-header__search is-filled' : 'pc-public-header__search'}
+      onSubmit={onSubmit}
+    >
       <SearchOutlined />
       <input
         ref={inputRef}
