@@ -17,9 +17,15 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 import { SearchOutlined } from '@ant-design/icons';
-import type { Article, ArticleCategory } from '@/types';
+import type { Article, ArticleCategory, Skill } from '@/types';
 import { CATEGORY_LABELS } from '@/lib/constants';
+import {
+  sanitizeFocusTags,
+  sanitizeKeyPoints,
+  sanitizeRelatedSkillIds,
+} from '@/lib/optional-fields';
 import { ArticleAttachmentEditor } from '@/components/admin/ArticleAttachmentEditor';
+import { ArticleV2FieldsEditor } from '@/components/admin/ArticleV2FieldsEditor';
 import { IntroductionEditor } from '@/components/admin/IntroductionEditor';
 import {
   DEFAULT_CANDIDATE_FILTERS,
@@ -63,6 +69,7 @@ export default function AdminCandidatesPage() {
   );
   const [isNewDraft, setIsNewDraft] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [skills, setSkills] = useState<Skill[]>([]);
 
   const sources = useMemo(() => getCandidateSources(data), [data]);
 
@@ -121,6 +128,16 @@ export default function AdminCandidatesPage() {
     setLoading(false);
   };
 
+  const loadSkills = async () => {
+    const res = await fetch('/api/admin/skills');
+    if (res.status === 401) {
+      window.location.href = '/admin/login';
+      return;
+    }
+    const json = await res.json();
+    setSkills(json.data ?? []);
+  };
+
   useEffect(() => {
     load();
   }, []);
@@ -147,6 +164,7 @@ export default function AdminCandidatesPage() {
         message.error(json.error ?? '创建失败');
         return;
       }
+      void loadSkills();
       setEditing(json.data);
       setIsNewDraft(true);
       message.info('请填写文章详情后保存');
@@ -180,6 +198,13 @@ export default function AdminCandidatesPage() {
           category: editing.category,
           introduction: editing.introduction,
           intro_reviewed: editing.intro_reviewed,
+          focus_tags: sanitizeFocusTags(editing.focus_tags) ?? [],
+          key_points: sanitizeKeyPoints(editing.key_points) ?? [],
+          related_skill_ids:
+            sanitizeRelatedSkillIds(
+              editing.related_skill_ids,
+              skills.map((skill) => skill.id),
+            ) ?? [],
         }),
       });
       if (res.ok) {
@@ -394,6 +419,7 @@ export default function AdminCandidatesPage() {
             render: (_, r) => (
               <Button size="small" onClick={() => {
                 setIsNewDraft(false);
+                void loadSkills();
                 setEditing({ ...r });
               }}>
                 编辑
@@ -546,6 +572,12 @@ export default function AdminCandidatesPage() {
               onChange={(introduction) =>
                 setEditing({ ...editing, introduction })
               }
+            />
+
+            <ArticleV2FieldsEditor
+              article={editing}
+              skills={skills}
+              onChange={(patch) => setEditing({ ...editing, ...patch })}
             />
 
             <Checkbox

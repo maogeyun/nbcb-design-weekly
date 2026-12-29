@@ -33,6 +33,7 @@ export interface CreateSkillInput {
   file_path?: string;
   download_url?: string;
   content?: string;
+  featured?: boolean;
 }
 
 export interface UpdateSkillInput {
@@ -41,6 +42,7 @@ export interface UpdateSkillInput {
   category?: SkillCategory;
   download_url?: string;
   content?: string;
+  featured?: boolean;
 }
 
 export function loadSkillsData(): SkillsData {
@@ -148,6 +150,9 @@ export function createSkill(input: CreateSkillInput): Skill | { error: string } 
     file_path: download_url ? undefined : file_path,
     download_url,
   };
+  if (input.featured) {
+    skill.featured = true;
+  }
 
   if (skill.file_path) {
     writeSkillFile(skill, input.content ?? '');
@@ -185,6 +190,9 @@ export function updateSkill(
       ? normalizeDownloadUrl(patch.download_url)
       : current.download_url;
 
+  const featured =
+    patch.featured !== undefined ? Boolean(patch.featured) : Boolean(current.featured);
+
   const updated: Skill = {
     ...current,
     name: patch.name !== undefined ? patch.name.trim() : current.name,
@@ -196,8 +204,20 @@ export function updateSkill(
     download_url,
     file_path: download_url ? undefined : current.file_path ?? `${id}.md`,
   };
+  if (featured) {
+    updated.featured = true;
+  } else {
+    delete updated.featured;
+  }
 
-  if (updated.file_path) {
+  const shouldRewriteFile =
+    patch.content !== undefined ||
+    patch.name !== undefined ||
+    patch.introduction !== undefined ||
+    patch.category !== undefined ||
+    patch.download_url !== undefined;
+
+  if (updated.file_path && shouldRewriteFile) {
     const content =
       patch.content !== undefined
         ? patch.content

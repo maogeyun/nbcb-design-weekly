@@ -10,6 +10,7 @@ import {
   Input,
   Select,
   Space,
+  Switch,
   Typography,
   Upload,
 } from 'antd';
@@ -36,6 +37,7 @@ export interface SkillFormValues {
   category: SkillCategory;
   download_url?: string;
   content: string;
+  featured?: boolean;
 }
 
 interface SkillEditorProps {
@@ -52,6 +54,7 @@ const defaultValues: SkillFormValues = {
   category: 'requirements_analysis',
   download_url: '',
   content: '',
+  featured: false,
 };
 
 function formatFileSize(bytes: number): string {
@@ -118,6 +121,7 @@ export function SkillEditor({
           category: skill.category,
           download_url: skill.download_url ?? '',
           content: skill.content ?? '',
+          featured: Boolean(skill.featured),
         });
         if (skill.has_package && skill.package_path) {
           setPackageInfo({
@@ -255,6 +259,7 @@ export function SkillEditor({
         category: values.category,
         download_url: values.download_url,
         content: values.content,
+        featured: Boolean(values.featured),
       };
 
       const url = isCreate
@@ -392,6 +397,10 @@ export function SkillEditor({
 
         <Form.Item name="download_url" label="外链文档（可选）">
           <Input placeholder="https://..." />
+        </Form.Item>
+
+        <Form.Item name="featured" label="首页推荐" valuePropName="checked">
+          <Switch />
         </Form.Item>
 
         <Divider />

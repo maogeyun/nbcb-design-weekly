@@ -24,6 +24,7 @@ export async function POST(request: Request) {
     file_path: body.file_path,
     download_url: body.download_url,
     content: body.content,
+    featured: body.featured,
   });
 
   if ('error' in result) {

@@ -137,6 +137,13 @@ export function padIssueNumber(issueNumber: number): string {
 
 export function pickHomeSkillChips(skills: Skill[], limit = 5): Skill[] {
   const featured = skills.filter((skill) => skill.featured);
-  const source = featured.length > 0 ? featured : skills;
-  return source.slice(0, limit);
+  if (featured.length === 0) {
+    return skills.slice(0, limit);
+  }
+  if (featured.length >= limit) {
+    return featured.slice(0, limit);
+  }
+  const featuredIds = new Set(featured.map((skill) => skill.id));
+  const rest = skills.filter((skill) => !featuredIds.has(skill.id));
+  return [...featured, ...rest].slice(0, limit);
 }
