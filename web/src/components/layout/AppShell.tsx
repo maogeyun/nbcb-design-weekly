@@ -19,6 +19,7 @@ import { BreadcrumbBar } from './BreadcrumbBar';
 import { BreadcrumbProvider } from './BreadcrumbProvider';
 import { brandTokens } from '@/lib/tokens';
 import { fetchLatestIssueId } from '@/lib/public-data-client';
+import { resolveNavKey } from '@/lib/nav-active';
 
 const { Header, Content } = Layout;
 
@@ -29,23 +30,6 @@ const NAV_ITEMS = [
   { key: '/skills', label: '技能', icon: <ThunderboltOutlined /> },
   { key: '/about', label: '关于', icon: <InfoCircleOutlined /> },
 ];
-
-function resolveSelectedKey(pathname: string, latestIssueId: string | null): string {
-  if (pathname === '/' || pathname === '/weekly/current') {
-    return '/weekly/current';
-  }
-  const weeklyMatch = pathname.match(/^\/weekly\/([^/?#]+)/);
-  if (weeklyMatch) {
-    const id = weeklyMatch[1];
-    if (latestIssueId && id === latestIssueId) {
-      return '/weekly/current';
-    }
-    return '';
-  }
-  if (pathname.startsWith('/search')) return '/search';
-  if (pathname.startsWith('/skills')) return '/skills';
-  return NAV_ITEMS.find((item) => pathname === item.key)?.key ?? '';
-}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -87,7 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  const selectedKey = resolveSelectedKey(pathname, latestIssueId);
+  const selectedKey = resolveNavKey(pathname, latestIssueId);
   const isHome = pathname === '/';
 
   return (
@@ -213,7 +197,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div style={{ marginTop: 'auto', width: '100%' }}>
         <PageFooter />
       </div>
-      <MobileTabBar latestIssueId={latestIssueId} />
+      <MobileTabBar selectedKey={selectedKey} />
     </Layout>
     </BreadcrumbProvider>
   );

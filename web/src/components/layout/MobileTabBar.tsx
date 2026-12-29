@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Flex, Typography } from 'antd';
 import {
   BookOutlined,
@@ -10,6 +10,7 @@ import {
   ThunderboltOutlined,
 } from '@ant-design/icons';
 import { brandTokens } from '@/lib/tokens';
+import type { NavKey } from '@/lib/nav-active';
 
 const { Text } = Typography;
 
@@ -21,23 +22,8 @@ const TABS = [
   { key: '/about', label: '关于', icon: InfoCircleOutlined },
 ];
 
-export function MobileTabBar({ latestIssueId }: { latestIssueId?: string | null }) {
-  const pathname = usePathname();
+export function MobileTabBar({ selectedKey }: { selectedKey: NavKey | null }) {
   const router = useRouter();
-
-  const isActive = (key: string) => {
-    if (key === '/weekly/current') {
-      if (pathname === '/' || pathname === '/weekly/current') {
-        return true;
-      }
-      const weeklyMatch = pathname.match(/^\/weekly\/([^/?#]+)/);
-      if (weeklyMatch && latestIssueId && weeklyMatch[1] === latestIssueId) {
-        return true;
-      }
-      return false;
-    }
-    return pathname === key || pathname.startsWith(key);
-  };
 
   return (
     <nav
@@ -56,7 +42,7 @@ export function MobileTabBar({ latestIssueId }: { latestIssueId?: string | null 
     >
       <Flex style={{ height: '100%' }}>
         {TABS.map((tab) => {
-          const active = isActive(tab.key);
+          const active = tab.key === selectedKey;
           const Icon = tab.icon;
           return (
             <Flex
