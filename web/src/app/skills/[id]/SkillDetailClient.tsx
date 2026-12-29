@@ -34,6 +34,7 @@ export function SkillDetailClient({
   next: Skill | null;
 }) {
   const [copied, setCopied] = useState(false);
+  const [tocOpen, setTocOpen] = useState(false);
   const headings = useMemo(() => extractSkillHeadings(content), [content]);
   const mdHref = skillMarkdownHref(skill);
   const zipHref = skillPackageHref(skill, hasPackage);
@@ -92,17 +93,30 @@ export function SkillDetailClient({
         className={`v2-article-layout${headings.length === 0 ? ' v2-article-layout--no-toc' : ''}`}
       >
         {headings.length > 0 ? (
-          <aside className="v2-side-card v2-glass-2 v2-sticky-side">
-            <h2>本文目录</h2>
-            {headings.map((heading) => (
-              <a
-                key={heading.id}
-                href={`#${heading.id}`}
-                className={`v2-toc-link${heading.level === 3 ? ' v2-toc-link--sub' : ''}`}
-              >
-                {heading.text}
-              </a>
-            ))}
+          <aside
+            className={`v2-side-card v2-glass-2 v2-sticky-side v2-toc-card${tocOpen ? ' is-open' : ''}`}
+          >
+            <button
+              type="button"
+              className="v2-toc-toggle"
+              aria-expanded={tocOpen}
+              onClick={() => setTocOpen((open) => !open)}
+            >
+              本文目录
+              <span>{tocOpen ? '收起' : '展开'}</span>
+            </button>
+            <h2 className="v2-toc-title">本文目录</h2>
+            <div className="v2-toc-list">
+              {headings.map((heading) => (
+                <a
+                  key={heading.id}
+                  href={`#${heading.id}`}
+                  className={`v2-toc-link${heading.level === 3 ? ' v2-toc-link--sub' : ''}`}
+                >
+                  {heading.text}
+                </a>
+              ))}
+            </div>
           </aside>
         ) : null}
 

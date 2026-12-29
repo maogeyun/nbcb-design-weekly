@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { Article } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
+import { formatReadingTimeLabel } from '@/lib/v2-content';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 
 export const FEATURED_ARTICLE_CARD_HEIGHT = 220;
@@ -12,6 +13,7 @@ interface FeaturedArticleCardProps {
   issueId: string;
   issueNumber: number;
   lead?: boolean;
+  featuredMark?: boolean;
 }
 
 export function FeaturedArticleCard({
@@ -19,6 +21,7 @@ export function FeaturedArticleCard({
   issueId,
   issueNumber,
   lead = false,
+  featuredMark = false,
 }: FeaturedArticleCardProps) {
   return (
     <Link
@@ -30,7 +33,10 @@ export function FeaturedArticleCard({
       className={`v2-article-card ${lead ? 'v2-glass-3 v2-article-card--lead' : 'v2-glass-2'}`}
     >
       <div className="v2-article-card__meta">
-        <V2CategoryChip category={article.category} />
+        <span className="v2-article-card__meta-main">
+          <V2CategoryChip category={article.category} />
+          {featuredMark ? <span className="v2-chip v2-chip--neutral">重点精读</span> : null}
+        </span>
         <span>
           {article.source_name} · {article.published_at}
         </span>
@@ -38,7 +44,7 @@ export function FeaturedArticleCard({
       <h3>{article.title}</h3>
       <p>{article.introduction}</p>
       <div className="v2-article-card__foot">
-        <span>{article.source_name}</span>
+        <span>{formatReadingTimeLabel(article.introduction)}</span>
         <span className="v2-link-more">阅读全文 →</span>
       </div>
     </Link>

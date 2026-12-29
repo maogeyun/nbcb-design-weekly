@@ -68,16 +68,18 @@ export default function ArchivePage() {
     });
   }, [published, filter, query, years]);
 
+  const showLatestFeature = Boolean(latest && filter === 'all' && !query.trim());
   const grouped = useMemo(() => {
     const map = new Map<string, IssueSummary[]>();
     for (const issue of visible) {
+      if (showLatestFeature && latest && issue.id === latest.id) continue;
       const year = issue.publish_date.slice(0, 4);
       const list = map.get(year) ?? [];
       list.push(issue);
       map.set(year, list);
     }
-    return Array.from(map.entries());
-  }, [visible]);
+    return Array.from(map.entries()).filter(([, yearIssues]) => yearIssues.length > 0);
+  }, [visible, showLatestFeature, latest]);
 
   if (loading) {
     return <div className="v2-loading">正在加载归档…</div>;
@@ -147,7 +149,7 @@ export default function ArchivePage() {
         </label>
       </div>
 
-      {latest && filter === 'all' && !query.trim() ? (
+      {showLatestFeature && latest ? (
         <Link
           href={buildAppHref(`/weekly/${latest.id}`, { from: 'archive' })}
           className="v2-issue-feature v2-glass-3"
@@ -173,7 +175,7 @@ export default function ArchivePage() {
         </Link>
       ) : null}
 
-      {grouped.length === 0 ? (
+      {grouped.length === 0 && !showLatestFeature ? (
         <div className="v2-empty">暂无匹配的已发布周刊</div>
       ) : (
         grouped.map(([year, yearIssues]) => (

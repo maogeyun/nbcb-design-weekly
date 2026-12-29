@@ -118,6 +118,7 @@ function SkillsContent() {
   );
 
   const featured = useMemo(() => pickFeaturedSkills(skills, 3), [skills]);
+  const showFeatured = featured.length > 0 && !category && !draftKeyword.trim();
   const visible = filtered.slice(0, visibleCount);
   const remaining = Math.max(filtered.length - visible.length, 0);
   const stageCount = SKILL_CATEGORY_ORDER.length;
@@ -152,7 +153,7 @@ function SkillsContent() {
         </div>
       </div>
 
-      {featured.length > 0 ? (
+      {showFeatured ? (
         <section className="v2-skill-featured v2-glass-3">
           <div className="v2-section-head">
             <div>
