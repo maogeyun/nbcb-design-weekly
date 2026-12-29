@@ -1,25 +1,41 @@
 'use client';
 
-import { Empty, Flex } from 'antd';
-import { useEffect, useState } from 'react';
-import type { IssueHomePreview } from '@/types';
-import { SITE_TAGLINE } from '@/lib/constants';
-import { brandTokens } from '@/lib/tokens';
-import { fetchLatestIssuePreview } from '@/lib/public-data-client';
+import { useEffect, useMemo, useState } from 'react';
+import type { ArticleCategory, IssueHomePreview, Skill } from '@/types';
+import { CATEGORY_LABELS, CATEGORY_ORDER, SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
+import {
+  fetchLatestIssuePreview,
+  fetchPublishedIssues,
+  fetchSkillsList,
+} from '@/lib/public-data-client';
+import {
+  resolveFeaturedArticles,
+  resolveIssueArticles,
+} from '@/lib/v2-content';
 import { HomeHeroBanner } from '@/components/home/HomeHeroBanner';
 import { FeaturedArticlesSection } from '@/components/home/FeaturedArticlesSection';
 import { HomeArchiveCTA } from '@/components/home/HomeArchiveCTA';
 import { HomePageSkeleton } from '@/components/home/HomePageSkeleton';
+import { FeaturedArticleCard } from '@/components/home/FeaturedArticleCard';
 
 export default function HomePage() {
   const [latest, setLatest] = useState<IssueHomePreview | null>(null);
+  const [archiveCount, setArchiveCount] = useState(0);
+  const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [category, setCategory] = useState<ArticleCategory | 'all'>('all');
 
   useEffect(() => {
-    fetchLatestIssuePreview()
-      .then((data) => {
-        setLatest(data);
+    Promise.all([
+      fetchLatestIssuePreview(),
+      fetchPublishedIssues(),
+      fetchSkillsList(),
+    ])
+      .then(([issue, issues, skillList]) => {
+        setLatest(issue);
+        setArchiveCount(issues.filter((item) => item.status === 'published').length);
+        setSkills(skillList ?? []);
         setLoading(false);
       })
       .catch(() => {
@@ -28,63 +44,97 @@ export default function HomePage() {
       });
   }, []);
 
+  const articles = useMemo(
+    () => (latest ? resolveIssueArticles(latest) : []),
+    [latest],
+  );
+  const featured = useMemo(
+    () => (latest ? resolveFeaturedArticles(latest, articles) : []),
+    [latest, articles],
+  );
+  const filtered = useMemo(() => {
+    if (category === 'all') return articles;
+    return articles.filter((article) => article.category === category);
+  }, [articles, category]);
+
   if (loading) {
     return <HomePageSkeleton />;
   }
 
   if (error) {
-    return (
-      <Flex
-        vertical
-        align="center"
-        justify="center"
-        style={{ padding: '80px 24px', minHeight: 320 }}
-      >
-        <Empty description="加载失败，请稍后刷新重试" />
-      </Flex>
-    );
+    return <div className="v2-empty">加载失败，请稍后刷新重试</div>;
   }
 
   if (!latest) {
     return (
-      <Flex
-        vertical
-        align="center"
-        justify="center"
-        style={{ padding: '80px 24px', minHeight: 320 }}
-      >
-        <Empty description="首期周刊筹备中，敬请期待">
-          <p style={{ margin: 0, color: brandTokens.colorTextSecondary }}>
-            {SITE_TAGLINE}
-          </p>
-        </Empty>
-      </Flex>
+      <div className="v2-empty">
+        <p>首期周刊筹备中，敬请期待</p>
+        <p>{SITE_TAGLINE}</p>
+      </div>
     );
   }
 
   return (
-    <div style={{ width: '100%' }}>
-      <HomeHeroBanner issue={latest} />
-
-      <section
+    <div className="v2-page">
+      <p
         style={{
-          background: brandTokens.colorBgContainer,
-          padding: '64px 24px 64px',
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          overflow: 'hidden',
+          clip: 'rect(0 0 0 0)',
         }}
       >
-        <Flex
-          vertical
-          gap={60}
-          style={{ maxWidth: brandTokens.layoutMaxWidth, margin: '0 auto' }}
-        >
-          <FeaturedArticlesSection
-            issueId={latest.id}
-            issueNumber={latest.issue_number}
-            articles={latest.preview_articles}
-          />
-          <HomeArchiveCTA issue={latest} />
-        </Flex>
+        {SITE_NAME}
+      </p>
+      <HomeHeroBanner issue={latest} archiveCount={archiveCount || 1} />
+      <FeaturedArticlesSection
+        issueId={latest.id}
+        issueNumber={latest.issue_number}
+        issueArticleCount={latest.article_count}
+        articles={featured}
+      />
+
+      <section>
+        <div className="v2-section-head" style={{ marginBottom: 16 }}>
+          <h2 className="v2-section-title">本期全部文章</h2>
+          <div className="v2-filter-row">
+            <button
+              type="button"
+              className={`v2-filter-pill${category === 'all' ? ' is-active' : ''}`}
+              onClick={() => setCategory('all')}
+            >
+              全部 {articles.length}
+            </button>
+            {CATEGORY_ORDER.map((key) => (
+              <button
+                type="button"
+                key={key}
+                className={`v2-filter-pill${category === key ? ' is-active' : ''}`}
+                onClick={() => setCategory(key)}
+              >
+                {CATEGORY_LABELS[key]} {latest.category_counts[key]}
+              </button>
+            ))}
+          </div>
+        </div>
+        {filtered.length === 0 ? (
+          <div className="v2-empty">本期暂无该分类文章</div>
+        ) : (
+          <div className="v2-article-grid">
+            {filtered.map((article) => (
+              <FeaturedArticleCard
+                key={article.id}
+                article={article}
+                issueId={latest.id}
+                issueNumber={latest.issue_number}
+              />
+            ))}
+          </div>
+        )}
       </section>
+
+      <HomeArchiveCTA skills={skills} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { AntdProvider } from '@/components/providers/AntdProvider';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
 import './globals.css';
+import './pc-public-v2.css';
 
 export const metadata: Metadata = {
   title: SITE_NAME,

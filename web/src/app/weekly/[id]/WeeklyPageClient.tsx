@@ -3,15 +3,12 @@
 import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { App, Button, Empty, Flex, Space, Tabs, Typography } from 'antd';
 import type { ArticleCategory, IssueDetail } from '@/types';
-import { CATEGORY_LABELS } from '@/lib/constants';
+import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 import { buildAppHref } from '@/lib/app-link';
 import { filterArticlesByCategory, parseArticleCategory } from '@/lib/article-utils';
-import { WeeklyArticleCard } from '@/components/WeeklyArticleCard';
-import { brandTokens } from '@/lib/tokens';
-
-const { Title, Paragraph, Text } = Typography;
+import { formatIssueLabel, padIssueNumber } from '@/lib/v2-content';
+import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 
 function buildWeeklyHref(
   issueId: string,
@@ -32,7 +29,6 @@ export function WeeklyPageClient({ issue }: { issue: IssueDetail }) {
   const rawCategory = searchParams.get('category');
   const from = searchParams.get('from');
   const category = parseArticleCategory(rawCategory);
-  const { message } = App.useApp();
 
   useEffect(() => {
     if (rawCategory && !category) {
@@ -45,91 +41,85 @@ export function WeeklyPageClient({ issue }: { issue: IssueDetail }) {
     [issue.articles, category],
   );
 
-  const tabItems = [
-    { key: 'all', label: '全部' },
-    ...(['ui_design', 'design_experience', 'ai_frontier'] as ArticleCategory[]).map(
-      (c) => ({
-        key: c,
-        label: CATEGORY_LABELS[c],
-      }),
-    ),
-  ];
-
-  const activeKey = category ?? 'all';
   const weeklyFrom = from === 'archive' ? 'archive' : 'home';
 
-  const handleShare = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        window.location.origin + buildWeeklyHref(issue.id, from, category ?? undefined),
-      );
-      message.success('链接已复制');
-    } catch {
-      message.error('复制失败');
-    }
-  };
-
   return (
-    <Flex vertical gap={16}>
-      <div>
-        <Title level={2} style={{ margin: 0 }}>
-          第 {issue.issue_number} 期
-        </Title>
-        <Text type="secondary">
-          {issue.publish_date} · 共 {issue.article_count} 篇
-        </Text>
+    <div className="v2-page">
+      <section className="v2-issue-feature v2-glass-3">
+        <div className="v2-issue-badge v2-issue-badge--solid">
+          {padIssueNumber(issue.issue_number)}
+          <small>本期</small>
+        </div>
+        <div>
+          <h1 className="v2-page-title" style={{ fontSize: 28 }}>
+            {formatIssueLabel(issue)}
+          </h1>
+          <p className="v2-page-desc">
+            {issue.publish_date} · 共 {issue.article_count} 篇 · {CATEGORY_LABELS.ui_design}{' '}
+            {issue.category_counts.ui_design} · {CATEGORY_LABELS.design_experience}{' '}
+            {issue.category_counts.design_experience} · {CATEGORY_LABELS.ai_frontier}{' '}
+            {issue.category_counts.ai_frontier}
+          </p>
+          {issue.cover_summary?.trim() ? (
+            <p style={{ marginTop: 10 }}>{issue.cover_summary.trim()}</p>
+          ) : null}
+        </div>
+        <Link href="/archive" className="v2-btn v2-btn--ghost v2-btn--small">
+          返回归档
+        </Link>
+      </section>
+
+      <div className="v2-filter-row">
+        <button
+          type="button"
+          className={`v2-filter-pill${!category ? ' is-active' : ''}`}
+          onClick={() => router.replace(buildWeeklyHref(issue.id, from))}
+        >
+          全部 {issue.article_count}
+        </button>
+        {CATEGORY_ORDER.map((key) => (
+          <button
+            type="button"
+            key={key}
+            className={`v2-filter-pill${category === key ? ' is-active' : ''}`}
+            onClick={() => router.replace(buildWeeklyHref(issue.id, from, key))}
+          >
+            {CATEGORY_LABELS[key]} {issue.category_counts[key]}
+          </button>
+        ))}
       </div>
 
-      {issue.cover_summary && (
-        <Paragraph
-          style={{
-            marginBottom: 0,
-            padding: 16,
-            borderRadius: brandTokens.borderRadiusLG,
-            background: brandTokens.colorPrimaryBg,
-            color: brandTokens.colorTextSecondary,
-          }}
-        >
-          {issue.cover_summary}
-        </Paragraph>
-      )}
-
-      <Tabs
-        activeKey={activeKey}
-        items={tabItems}
-        onChange={(key) => {
-          router.replace(
-            buildWeeklyHref(
-              issue.id,
-              from,
-              key === 'all' ? undefined : (key as ArticleCategory),
-            ),
-          );
-        }}
-      />
-
       {filtered.length === 0 ? (
-        <Empty
-          description={`本期暂无${category ? CATEGORY_LABELS[category] : ''}文章`}
-        />
+        <div className="v2-empty">
+          本期暂无{category ? CATEGORY_LABELS[category] : ''}文章
+        </div>
       ) : (
-        filtered.map((article) => (
-          <WeeklyArticleCard
-            key={article.id}
-            article={article}
-            issueId={issue.id}
-            issueNumber={issue.issue_number}
-            weeklyFrom={weeklyFrom}
-          />
-        ))
+        <div className="v2-article-grid">
+          {filtered.map((article) => (
+            <Link
+              key={article.id}
+              href={buildAppHref(`/article/${article.id}`, {
+                from: 'weekly',
+                issueId: issue.id,
+                issueNumber: issue.issue_number,
+                weeklyFrom,
+              })}
+              className="v2-article-card v2-glass-2"
+            >
+              <div className="v2-article-card__meta">
+                <V2CategoryChip category={article.category} />
+                <span>{article.published_at}</span>
+              </div>
+              <h3>{article.title}</h3>
+              <p>{article.introduction}</p>
+              <div className="v2-article-card__foot">
+                <span>{article.source_name}</span>
+                <span className="v2-link-more">查看详情 →</span>
+              </div>
+            </Link>
+          ))}
+        </div>
       )}
-
-      <Space style={{ marginTop: 8 }}>
-        <Button onClick={handleShare}>分享本期链接</Button>
-        <Link href="/archive">
-          <Button>查看归档</Button>
-        </Link>
-      </Space>
-    </Flex>
+    </div>
   );
 }

@@ -1,108 +1,70 @@
 'use client';
 
 import Link from 'next/link';
-import { Flex, Skeleton, Typography } from 'antd';
-import { motion, useReducedMotion } from 'framer-motion';
 import type { Article } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
-import { brandTokens } from '@/lib/tokens';
-import {
-  FEATURED_ARTICLE_CARD_HEIGHT,
-  FeaturedArticleCard,
-} from './FeaturedArticleCard';
-
-const { Title, Text } = Typography;
+import { FeaturedArticleCard } from './FeaturedArticleCard';
 
 interface FeaturedArticlesSectionProps {
   issueId: string;
   issueNumber: number;
+  issueArticleCount: number;
   articles: Article[];
 }
 
 export function FeaturedArticlesSection({
   issueId,
   issueNumber,
+  issueArticleCount,
   articles,
 }: FeaturedArticlesSectionProps) {
-  const prefersReducedMotion = useReducedMotion();
-
   if (articles.length === 0) return null;
 
-  return (
-    <section style={{ width: '100%' }}>
-      <Flex
-        align="center"
-        justify="space-between"
-        style={{ marginBottom: 60 }}
-      >
-        <Title
-          level={2}
-          style={{ margin: 0, fontSize: 30, lineHeight: '38px', fontWeight: 600 }}
-        >
-          本期精选文章
-        </Title>
-        <Link
-          href={buildAppHref(`/weekly/${issueId}`, { from: 'home' })}
-          style={{
-            color: brandTokens.colorPrimary,
-            fontSize: 14,
-            lineHeight: '22px',
-            textDecoration: 'none',
-          }}
-        >
-          查看全部{' '}
-          <motion.span
-            whileHover={prefersReducedMotion ? {} : { x: 4 }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { type: 'spring', stiffness: 380, damping: 26 }
-            }
-            style={{ display: 'inline-block' }}
-          >
-            →
-          </motion.span>
-        </Link>
-      </Flex>
+  const [lead, ...rest] = articles;
 
-      <div className="home-article-grid">
-        {articles.map((article) => (
+  return (
+    <section>
+      <div className="v2-section-head" style={{ marginBottom: 16 }}>
+        <h2 className="v2-section-title">本期重点精读</h2>
+        <span className="v2-section-meta">
+          第 {issueNumber} 期共收录 {issueArticleCount} 篇 · 优先推荐以下 {articles.length} 篇
+        </span>
+      </div>
+      {rest.length === 0 ? (
+        <FeaturedArticleCard
+          article={lead}
+          issueId={issueId}
+          issueNumber={issueNumber}
+          lead
+        />
+      ) : (
+        <div className="v2-featured-grid">
           <FeaturedArticleCard
-            key={article.id}
-            article={article}
+            article={lead}
             issueId={issueId}
             issueNumber={issueNumber}
+            lead
           />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function FeaturedArticlesSectionSkeleton() {
-  return (
-    <section style={{ width: '100%' }}>
-      <Flex align="center" justify="space-between" style={{ marginBottom: 60 }}>
-        <Skeleton.Input active style={{ width: 180, height: 38 }} />
-        <Skeleton.Input active style={{ width: 75, height: 22 }} />
-      </Flex>
-      <div className="home-article-grid">
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            style={{
-              height: FEATURED_ARTICLE_CARD_HEIGHT,
-              borderRadius: brandTokens.borderRadiusXL,
-              border: `1px solid ${brandTokens.colorBorderSecondary}`,
-              boxShadow:
-                '0 6px 16px rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12), 0 9px 28px 8px rgba(0,0,0,0.05)',
-              overflow: 'hidden',
-              padding: 24,
-            }}
-          >
-            <Skeleton active paragraph={{ rows: 6 }} />
+          <div className="v2-featured-stack">
+            {rest.map((article) => (
+              <FeaturedArticleCard
+                key={article.id}
+                article={article}
+                issueId={issueId}
+                issueNumber={issueNumber}
+              />
+            ))}
           </div>
-        ))}
+        </div>
+      )}
+      <div style={{ marginTop: 12, textAlign: 'right' }}>
+        <Link
+          href={buildAppHref(`/weekly/${issueId}`, { from: 'home' })}
+          className="v2-link-more"
+          style={{ textDecoration: 'none', fontSize: 13 }}
+        >
+          查看本期全部 →
+        </Link>
       </div>
     </section>
   );

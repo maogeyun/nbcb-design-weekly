@@ -1,145 +1,233 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Card, Empty, Flex, Skeleton, Space, Tag, Typography } from 'antd';
-import { motion, useReducedMotion } from 'framer-motion';
-import type { IssueSummary } from '@/types';
-import { CATEGORY_LABELS } from '@/lib/constants';
+import { useEffect, useMemo, useState } from 'react';
+import { SearchOutlined } from '@ant-design/icons';
+import type { ArticleCategory, IssueSummary, Skill } from '@/types';
+import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 import { buildAppHref } from '@/lib/app-link';
-import { brandTokens } from '@/lib/tokens';
-import { fetchPublishedIssues } from '@/lib/public-data-client';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { fetchPublishedIssues, fetchSkillsList } from '@/lib/public-data-client';
+import { formatIssueLabel, padIssueNumber } from '@/lib/v2-content';
 
-const { Text, Paragraph } = Typography;
+type ArchiveFilter = 'all' | 'year' | ArticleCategory;
 
 export default function ArchivePage() {
   const [issues, setIssues] = useState<IssueSummary[]>([]);
+  const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<ArchiveFilter>('all');
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
-    fetchPublishedIssues()
-      .then((data) => {
-        setIssues(data ?? []);
+    Promise.all([fetchPublishedIssues(), fetchSkillsList()])
+      .then(([issueList, skillList]) => {
+        setIssues(issueList ?? []);
+        setSkills(skillList ?? []);
         setLoading(false);
       })
       .catch(() => setLoading(false));
   }, []);
 
+  const published = useMemo(
+    () => issues.filter((issue) => issue.status === 'published'),
+    [issues],
+  );
+  const latest = published[0] ?? null;
+  const years = useMemo(
+    () =>
+      Array.from(
+        new Set(published.map((issue) => issue.publish_date.slice(0, 4))),
+      ).sort((a, b) => Number(b) - Number(a)),
+    [published],
+  );
+  const articleTotal = published.reduce((sum, issue) => sum + issue.article_count, 0);
+
+  const visible = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    return published.filter((issue) => {
+      if (filter === 'year' && years[0] && !issue.publish_date.startsWith(years[0])) {
+        return false;
+      }
+      if (
+        filter !== 'all' &&
+        filter !== 'year' &&
+        issue.category_counts[filter] <= 0
+      ) {
+        return false;
+      }
+      if (!keyword) return true;
+      const haystack = [
+        issue.title,
+        issue.cover_summary ?? '',
+        String(issue.issue_number),
+        issue.publish_date,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(keyword);
+    });
+  }, [published, filter, query, years]);
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, IssueSummary[]>();
+    for (const issue of visible) {
+      const year = issue.publish_date.slice(0, 4);
+      const list = map.get(year) ?? [];
+      list.push(issue);
+      map.set(year, list);
+    }
+    return Array.from(map.entries());
+  }, [visible]);
+
   if (loading) {
-    return (
-      <Flex vertical gap={16}>
-        <PageHeader title="周刊归档" description="按发布时间倒序" />
-        <Skeleton active paragraph={{ rows: 6 }} />
-      </Flex>
-    );
+    return <div className="v2-loading">正在加载归档…</div>;
   }
 
   return (
-    <Flex vertical gap={16}>
-      <PageHeader title="周刊归档" description="按发布时间倒序" />
+    <div className="v2-page">
+      <div className="v2-archive-hero">
+        <div>
+          <h1 className="v2-page-title">往期周刊归档</h1>
+          <p className="v2-page-desc">
+            按期次浏览宁波银行 UED 历期精选，支持按主题与关键词快速定位。
+          </p>
+        </div>
+        <div className="v2-stat-row">
+          <div className="v2-stat-card v2-glass-2">
+            <strong>{padIssueNumber(published.length)}</strong>
+            <span>期 累计发布</span>
+          </div>
+          <div className="v2-stat-card v2-glass-2">
+            <strong>{articleTotal}</strong>
+            <span>篇 精选文章</span>
+          </div>
+          <div className="v2-stat-card v2-glass-2">
+            <strong>{skills.length}</strong>
+            <span>项 UED 技能</span>
+          </div>
+        </div>
+      </div>
 
-      {issues.length === 0 ? (
-        <Empty description="暂无已发布周刊" />
-      ) : (
-        <Flex vertical gap={12}>
-          {issues.map((issue) => (
-            <ArchiveItemCard key={issue.id} issue={issue} />
+      <div className="v2-toolbar v2-glass-2">
+        <div className="v2-filter-row">
+          <button
+            type="button"
+            className={`v2-filter-pill${filter === 'all' ? ' is-active' : ''}`}
+            onClick={() => setFilter('all')}
+          >
+            全部期次
+          </button>
+          {years[0] ? (
+            <button
+              type="button"
+              className={`v2-filter-pill${filter === 'year' ? ' is-active' : ''}`}
+              onClick={() => setFilter('year')}
+            >
+              {years[0]} 年
+            </button>
+          ) : null}
+          {CATEGORY_ORDER.map((key) => (
+            <button
+              type="button"
+              key={key}
+              className={`v2-filter-pill${filter === key ? ' is-active' : ''}`}
+              onClick={() => setFilter(key)}
+            >
+              {CATEGORY_LABELS[key]}
+            </button>
           ))}
-        </Flex>
-      )}
-    </Flex>
-  );
-}
+        </div>
+        <label className="v2-toolbar__search">
+          <SearchOutlined />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={`在 ${published.length} 期 ${articleTotal} 篇文章中筛选关键词...`}
+          />
+        </label>
+      </div>
 
-function ArchiveItemCard({ issue }: { issue: IssueSummary }) {
-  const { category_counts: c } = issue;
-  const isPublished = issue.status === 'published';
-  const prefersReducedMotion = useReducedMotion();
-
-  const cardContent = (
-    <Flex vertical gap={6}>
-      <Space>
-        <Text strong style={{ fontSize: 16 }}>
-          第 {issue.issue_number} 期
-        </Text>
-        {!isPublished && <Tag>已下线</Tag>}
-      </Space>
-      <Text type="secondary">
-        {issue.publish_date} · {issue.article_count} 篇
-      </Text>
-      {issue.cover_summary?.trim() && (
-        <Paragraph
-          type="secondary"
-          ellipsis={{ rows: 3 }}
-          style={{ marginBottom: 0, fontSize: 13, lineHeight: 1.5 }}
+      {latest && filter === 'all' && !query.trim() ? (
+        <Link
+          href={buildAppHref(`/weekly/${latest.id}`, { from: 'archive' })}
+          className="v2-issue-feature v2-glass-3"
         >
-          {issue.cover_summary.trim()}
-        </Paragraph>
+          <div className="v2-issue-badge v2-issue-badge--solid">
+            {padIssueNumber(latest.issue_number)}
+            <small>最新期</small>
+          </div>
+          <div>
+            <h2>
+              {formatIssueLabel(latest)}{' '}
+              <span className="v2-section-meta">
+                {latest.publish_date} · {latest.article_count} 篇文章（
+                {CATEGORY_LABELS.ui_design} {latest.category_counts.ui_design} /{' '}
+                {CATEGORY_LABELS.design_experience}{' '}
+                {latest.category_counts.design_experience} / {CATEGORY_LABELS.ai_frontier}{' '}
+                {latest.category_counts.ai_frontier}）
+              </span>
+            </h2>
+            {latest.cover_summary?.trim() ? <p>{latest.cover_summary.trim()}</p> : null}
+          </div>
+          <span className="v2-btn v2-btn--ghost v2-btn--small">阅读本期 →</span>
+        </Link>
+      ) : null}
+
+      {grouped.length === 0 ? (
+        <div className="v2-empty">暂无匹配的已发布周刊</div>
+      ) : (
+        grouped.map(([year, yearIssues]) => (
+          <section key={year}>
+            <h2 className="v2-year-label">
+              {year}
+              <span>
+                共 {yearIssues.length} 期 ·{' '}
+                {yearIssues.reduce((sum, issue) => sum + issue.article_count, 0)} 篇文章
+              </span>
+            </h2>
+            <div className="v2-issue-list">
+              {yearIssues.map((issue) => {
+                const isLatest = latest?.id === issue.id;
+                return (
+                  <Link
+                    key={issue.id}
+                    href={buildAppHref(`/weekly/${issue.id}`, { from: 'archive' })}
+                    className={`v2-issue-row ${isLatest ? 'v2-glass-3' : 'v2-glass-2'}`}
+                  >
+                    <div
+                      className={`v2-issue-badge${isLatest ? ' v2-issue-badge--solid' : ''}`}
+                    >
+                      {padIssueNumber(issue.issue_number)}
+                    </div>
+                    <div>
+                      <h3>
+                        {formatIssueLabel(issue)}{' '}
+                        <span className="v2-section-meta">
+                          {issue.publish_date} · {CATEGORY_LABELS.ui_design}{' '}
+                          {issue.category_counts.ui_design} ·{' '}
+                          {CATEGORY_LABELS.design_experience}{' '}
+                          {issue.category_counts.design_experience} ·{' '}
+                          {CATEGORY_LABELS.ai_frontier} {issue.category_counts.ai_frontier}
+                        </span>
+                      </h3>
+                      {issue.cover_summary?.trim() ? (
+                        <p>{issue.cover_summary.trim()}</p>
+                      ) : null}
+                    </div>
+                    <span className="v2-section-meta">{issue.article_count} 篇 →</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))
       )}
-      <Text type="secondary" style={{ fontSize: 13 }}>
-        {CATEGORY_LABELS.ui_design} {c.ui_design} ·{' '}
-        {CATEGORY_LABELS.design_experience} {c.design_experience} ·{' '}
-        {CATEGORY_LABELS.ai_frontier} {c.ai_frontier}
-      </Text>
-    </Flex>
-  );
 
-  // 非发布状态：不可交互，不加 hover 动效
-  if (!isPublished) {
-    return (
-      <Card
-        hoverable={false}
-        variant="borderless"
-        style={{
-          borderRadius: brandTokens.borderRadiusLG,
-          opacity: 0.6,
-          boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-        }}
-      >
-        {cardContent}
-      </Card>
-    );
-  }
-
-  // 已发布：可点击卡片，增加专业 hover 动效
-  const baseShadow = '0 1px 2px rgba(0,0,0,0.04)';
-  const hoverShadow =
-    '0 8px 24px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06)';
-
-  return (
-    <Link
-      href={buildAppHref(`/weekly/${issue.id}`, { from: 'archive' })}
-      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-    >
-      <motion.div
-        whileHover={
-          prefersReducedMotion ? {} : { y: -4, boxShadow: hoverShadow }
-        }
-        whileTap={
-          prefersReducedMotion ? {} : { scale: 0.997 }
-        }
-        transition={
-          prefersReducedMotion
-            ? { duration: 0 }
-            : { type: 'spring', stiffness: 400, damping: 30 }
-        }
-        style={{
-          borderRadius: brandTokens.borderRadiusLG,
-          boxShadow: baseShadow,
-        }}
-      >
-        <Card
-          hoverable={false}
-          variant="borderless"
-          style={{
-            borderRadius: brandTokens.borderRadiusLG,
-            background: brandTokens.colorBgContainer,
-          }}
-        >
-          {cardContent}
-        </Card>
-      </motion.div>
-    </Link>
+      {published.length > 0 ? (
+        <p className="v2-section-meta" style={{ textAlign: 'center' }}>
+          已显示全部 {visible.length} 期归档
+        </p>
+      ) : null}
+    </div>
   );
 }

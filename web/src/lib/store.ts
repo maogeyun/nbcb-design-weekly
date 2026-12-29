@@ -103,6 +103,7 @@ export function getLatestPublishedIssueHomePreview(): IssueHomePreview | null {
     article_count: articles.length,
     category_counts: countByCategory(articles),
     preview_articles: articles.slice(0, HOME_PREVIEW_ARTICLE_COUNT),
+    articles,
   };
 }
 

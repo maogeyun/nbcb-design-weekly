@@ -1,67 +1,33 @@
 'use client';
 
 import Link from 'next/link';
-import { Button, Flex, Typography } from 'antd';
-import { motion, useReducedMotion } from 'framer-motion';
-import type { IssueSummary } from '@/types';
-import { buildArchiveStatsText } from '@/lib/home-utils';
-import { brandTokens } from '@/lib/tokens';
-
-const { Text } = Typography;
+import type { Skill } from '@/types';
+import { pickHomeSkillChips } from '@/lib/v2-content';
 
 interface HomeArchiveCTAProps {
-  issue: IssueSummary;
+  skills: Skill[];
 }
 
-export function HomeArchiveCTA({ issue }: HomeArchiveCTAProps) {
-  const statsText = buildArchiveStatsText(
-    issue.article_count,
-    issue.category_counts,
-  );
-  const prefersReducedMotion = useReducedMotion();
+export function HomeArchiveCTA({ skills }: HomeArchiveCTAProps) {
+  if (skills.length === 0) return null;
+  const chips = pickHomeSkillChips(skills);
 
   return (
-    <Flex
-      vertical
-      align="center"
-      gap={24}
-      style={{ paddingTop: 20, width: '100%' }}
-    >
-      <Link href="/archive" style={{ textDecoration: 'none' }}>
-        <motion.div
-          whileHover={prefersReducedMotion ? {} : { scale: 1.015 }}
-          whileTap={prefersReducedMotion ? {} : { scale: 0.97 }}
-          transition={
-            prefersReducedMotion
-              ? { duration: 0 }
-              : { type: 'spring', stiffness: 420, damping: 28 }
-          }
-          style={{ display: 'inline-block' }}
-        >
-          <Button
-            type="primary"
-            size="large"
-            style={{
-              width: 280,
-              height: 52,
-              fontSize: 16,
-              borderRadius: brandTokens.borderRadius,
-            }}
-          >
-            查看全部归档
-          </Button>
-        </motion.div>
+    <section className="v2-skill-banner v2-glass-3">
+      <div>
+        <h2>宁波银行 UED 设计技能库 · 已收录 {skills.length} 项方法工具</h2>
+        <p>覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持按分类检索与下载。</p>
+        <div className="v2-skill-chips">
+          {chips.map((skill) => (
+            <span className="v2-chip v2-chip--neutral" key={skill.id}>
+              {skill.name}
+            </span>
+          ))}
+        </div>
+      </div>
+      <Link href="/skills" className="v2-btn v2-btn--primary">
+        探索全部技能 →
       </Link>
-      <Text
-        style={{
-          fontSize: 12,
-          lineHeight: '20px',
-          color: brandTokens.colorTextMuted,
-          textAlign: 'center',
-        }}
-      >
-        {statsText}
-      </Text>
-    </Flex>
+    </section>
   );
 }

@@ -12,7 +12,7 @@ export function SiteBreadcrumb({ items }: SiteBreadcrumbProps) {
   return (
     <span suppressHydrationWarning>
       <Breadcrumb
-        style={{ marginBottom: 8 }}
+        style={{ marginBottom: 16 }}
         items={items.map((item) => ({
           title: item.href ? (
             <Link href={item.href} suppressHydrationWarning>{item.label}</Link>
