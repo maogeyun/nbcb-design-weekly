@@ -11,6 +11,7 @@ import {
   formatIssueLabel,
   padIssueNumber,
   resolveReadingThemes,
+  splitCoverSummaryParagraphs,
 } from '@/lib/v2-content';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 
@@ -47,6 +48,7 @@ export function WeeklyPageClient({
   const category = parseArticleCategory(rawCategory);
   const [copied, setCopied] = useState(false);
   const themes = resolveReadingThemes(issue);
+  const summaryParagraphs = splitCoverSummaryParagraphs(issue.cover_summary ?? '');
 
   useEffect(() => {
     if (rawCategory && !category) {
@@ -104,10 +106,14 @@ export function WeeklyPageClient({
               </button>
             </div>
           </div>
-          {issue.cover_summary?.trim() ? (
+          {summaryParagraphs.length > 0 ? (
             <div className="v2-issue-lead">
               <div className="v2-kicker">卷首导语</div>
-              <p className="v2-home-hero__summary">{issue.cover_summary.trim()}</p>
+              {summaryParagraphs.map((paragraph) => (
+                <p className="v2-home-hero__summary" key={paragraph}>
+                  {paragraph}
+                </p>
+              ))}
             </div>
           ) : null}
         </div>

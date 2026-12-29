@@ -52,10 +52,18 @@ export default function HomePage() {
     () => (latest ? resolveFeaturedArticles(latest, articles) : []),
     [latest, articles],
   );
+  const featuredIds = useMemo(
+    () => new Set(featured.map((article) => article.id)),
+    [featured],
+  );
+  const remaining = useMemo(
+    () => articles.filter((article) => !featuredIds.has(article.id)),
+    [articles, featuredIds],
+  );
   const filtered = useMemo(() => {
-    if (category === 'all') return articles;
+    if (category === 'all') return remaining;
     return articles.filter((article) => article.category === category);
-  }, [articles, category]);
+  }, [articles, category, remaining]);
 
   if (loading) {
     return <HomePageSkeleton />;
@@ -87,7 +95,11 @@ export default function HomePage() {
       >
         {SITE_NAME}
       </p>
-      <HomeHeroBanner issue={latest} archiveCount={archiveCount || 1} />
+      <HomeHeroBanner
+        issue={latest}
+        archiveCount={archiveCount || 1}
+        articles={articles}
+      />
       <FeaturedArticlesSection
         issueId={latest.id}
         issueNumber={latest.issue_number}
@@ -97,14 +109,16 @@ export default function HomePage() {
 
       <section>
         <div className="v2-section-head" style={{ marginBottom: 16 }}>
-          <h2 className="v2-section-title">本期全部文章</h2>
+          <h2 className="v2-section-title">
+            {category === 'all' ? '本期其余文章' : `本期${CATEGORY_LABELS[category]}`}
+          </h2>
           <div className="v2-filter-row">
             <button
               type="button"
               className={`v2-filter-pill${category === 'all' ? ' is-active' : ''}`}
               onClick={() => setCategory('all')}
             >
-              全部 {articles.length}
+              全部 {remaining.length}
             </button>
             {CATEGORY_ORDER.map((key) => (
               <button
@@ -119,7 +133,9 @@ export default function HomePage() {
           </div>
         </div>
         {filtered.length === 0 ? (
-          <div className="v2-empty">本期暂无该分类文章</div>
+          <div className="v2-empty">
+            {category === 'all' ? '本期文章已全部列入重点精读' : '本期暂无该分类文章'}
+          </div>
         ) : (
           <div className="v2-article-grid">
             {filtered.map((article) => (
@@ -128,6 +144,7 @@ export default function HomePage() {
                 article={article}
                 issueId={latest.id}
                 issueNumber={latest.issue_number}
+                featuredMark={category !== 'all' && featuredIds.has(article.id)}
               />
             ))}
           </div>

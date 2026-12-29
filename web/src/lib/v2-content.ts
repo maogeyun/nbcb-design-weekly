@@ -1,14 +1,31 @@
 import type {
   Article,
+  ArticleCategory,
   ArticleKeyPoint,
   ReadingTheme,
   Skill,
   WeeklyIssue,
 } from '@/types';
+import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 
 const FEATURED_LIMIT = 3;
 const THEME_LIMIT = 3;
 const KEY_POINT_LIMIT = 3;
+const HOME_SUMMARY_MIN = 100;
+const HOME_SUMMARY_MAX = 140;
+const SUMMARY_PARAGRAPH_LIMIT = 4;
+const SUMMARY_BREAK_MARKERS = [
+  '先看界面',
+  '再看人做决定',
+  '最后是一篇',
+  '往深一层看',
+  '最后，把视角',
+  '最后，',
+];
+
+export interface ResolvedReadingTheme extends ReadingTheme {
+  articleId?: string;
+}
 
 export function resolveIssueArticles(issue: {
   articles?: Article[];
@@ -52,6 +69,152 @@ export function resolveReadingThemes(
       title: theme.title.trim(),
       subtitle: theme.subtitle.trim(),
     }));
+}
+
+function articleThemeSubtitle(article: Article): string {
+  const point = (article.key_points ?? []).find(
+    (item) => item.title?.trim() || item.summary?.trim(),
+  );
+  if (point?.title?.trim() && point.summary?.trim()) {
+    return `${article.title}：${point.title.trim()}`;
+  }
+  if (point?.summary?.trim()) {
+    return `${article.title}：${point.summary.trim()}`;
+  }
+  return article.title;
+}
+
+export function deriveReadingThemesFromArticles(
+  articles: Article[],
+): ResolvedReadingTheme[] {
+  const published = articles.filter((article) => article.status === 'published');
+  const picked: Article[] = [];
+  const used = new Set<string>();
+
+  for (const category of CATEGORY_ORDER) {
+    const match = published.find(
+      (article) => article.category === category && !used.has(article.id),
+    );
+    if (!match) continue;
+    picked.push(match);
+    used.add(match.id);
+    if (picked.length >= THEME_LIMIT) break;
+  }
+
+  for (const article of published) {
+    if (picked.length >= THEME_LIMIT) break;
+    if (used.has(article.id)) continue;
+    picked.push(article);
+    used.add(article.id);
+  }
+
+  return picked.map((article) => ({
+    title: CATEGORY_LABELS[article.category as ArticleCategory],
+    subtitle: articleThemeSubtitle(article),
+    articleId: article.id,
+  }));
+}
+
+export function resolveHomeReadingThemes(
+  issue: Pick<WeeklyIssue, 'reading_themes'>,
+  articles: Article[],
+): ResolvedReadingTheme[] {
+  const stored = resolveReadingThemes(issue);
+  if (stored.length > 0) return stored;
+  return deriveReadingThemesFromArticles(articles);
+}
+
+function splitSentences(text: string): string[] {
+  const matches = text.match(/[^。！？]+[。！？]?/g);
+  return (matches ?? [text]).map((item) => item.trim()).filter(Boolean);
+}
+
+export function truncateHomeSummary(
+  raw: string,
+  min = HOME_SUMMARY_MIN,
+  max = HOME_SUMMARY_MAX,
+): string {
+  const text = raw.replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  if (text.length <= max) return text;
+
+  const sentences = splitSentences(text);
+  let acc = '';
+  for (const sentence of sentences) {
+    const next = `${acc}${sentence}`;
+    if (next.length > max && acc.length >= min) {
+      return acc;
+    }
+    acc = next;
+    if (acc.length >= min && acc.length <= max) {
+      return acc;
+    }
+    if (acc.length >= min) {
+      return acc;
+    }
+  }
+  return acc || text;
+}
+
+function splitByDiscourseMarkers(text: string): string[] {
+  const pattern = new RegExp(
+    `(?=${SUMMARY_BREAK_MARKERS.map((marker) => marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+  );
+  return text
+    .split(pattern)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function groupSentencesIntoParagraphs(text: string): string[] {
+  const sentences = splitSentences(text);
+  if (sentences.length <= 1) return [text];
+  const target = Math.min(
+    SUMMARY_PARAGRAPH_LIMIT,
+    Math.max(2, Math.ceil(sentences.length / 2)),
+  );
+  const size = Math.ceil(sentences.length / target);
+  const paragraphs: string[] = [];
+  for (let index = 0; index < sentences.length; index += size) {
+    paragraphs.push(sentences.slice(index, index + size).join(''));
+  }
+  return paragraphs.slice(0, SUMMARY_PARAGRAPH_LIMIT);
+}
+
+export function splitCoverSummaryParagraphs(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+
+  const byBlank = trimmed
+    .split(/\n\s*\n/)
+    .map((part) => part.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  if (byBlank.length >= 2) {
+    if (byBlank.length <= SUMMARY_PARAGRAPH_LIMIT) return byBlank;
+    return [
+      ...byBlank.slice(0, SUMMARY_PARAGRAPH_LIMIT - 1),
+      byBlank.slice(SUMMARY_PARAGRAPH_LIMIT - 1).join(''),
+    ];
+  }
+
+  const collapsed = trimmed.replace(/\s+/g, ' ').trim();
+  const byMarker = splitByDiscourseMarkers(collapsed);
+  if (byMarker.length >= 2) {
+    if (byMarker.length <= SUMMARY_PARAGRAPH_LIMIT) return byMarker;
+    return [
+      ...byMarker.slice(0, SUMMARY_PARAGRAPH_LIMIT - 1),
+      byMarker.slice(SUMMARY_PARAGRAPH_LIMIT - 1).join(''),
+    ];
+  }
+
+  if (collapsed.length > HOME_SUMMARY_MAX) {
+    return groupSentencesIntoParagraphs(collapsed);
+  }
+  return [collapsed];
+}
+
+export function formatReadingTimeLabel(text: string): string {
+  return `约 ${estimateReadingMinutes(text)} 分钟`;
 }
 
 export function resolveKeyPoints(article: Pick<Article, 'key_points'>): ArticleKeyPoint[] {
