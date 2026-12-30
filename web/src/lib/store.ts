@@ -24,9 +24,11 @@ import {
   pruneFeaturedArticleIds,
   sanitizeFeaturedArticleIds,
   sanitizeFocusTags,
+  sanitizeInfographic,
   sanitizeKeyPoints,
   sanitizeReadingThemes,
   sanitizeRelatedSkillIds,
+  sanitizeUedTakeaway,
 } from './optional-fields';
 import type { FeedFetchResult } from './rss-crawler';
 import type {
@@ -274,6 +276,8 @@ export function updateArticle(
       | 'status'
       | 'focus_tags'
       | 'key_points'
+      | 'infographic'
+      | 'ued_takeaway'
       | 'related_skill_ids'
     >
   >,
@@ -299,7 +303,8 @@ export function updateArticle(
     }
   }
 
-  const { focus_tags, key_points, related_skill_ids } = next;
+  const { focus_tags, key_points, infographic, ued_takeaway, related_skill_ids } =
+    next;
   if (next.title !== undefined) article.title = next.title;
   if (next.original_url !== undefined) article.original_url = next.original_url;
   if (next.source_name !== undefined) article.source_name = next.source_name;
@@ -317,6 +322,20 @@ export function updateArticle(
   }
   if ('key_points' in patch) {
     applyOptionalField(article, 'key_points', sanitizeKeyPoints(key_points));
+  }
+  if ('infographic' in patch) {
+    applyOptionalField(
+      article,
+      'infographic',
+      sanitizeInfographic(infographic),
+    );
+  }
+  if ('ued_takeaway' in patch) {
+    applyOptionalField(
+      article,
+      'ued_takeaway',
+      sanitizeUedTakeaway(ued_takeaway),
+    );
   }
   if ('related_skill_ids' in patch) {
     applyOptionalField(

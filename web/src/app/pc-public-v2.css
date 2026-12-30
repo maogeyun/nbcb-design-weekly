@@ -2157,3 +2157,492 @@
     flex-direction: column;
   }
 }
+
+/* 文章详情：要点、信息图与落地启示。全部限定在公开壳内。 */
+.pc-public-shell .v2-article-page,
+.pc-public-shell .v2-article-hero,
+.pc-public-shell .v2-read-card,
+.pc-public-shell .v2-read-stack,
+.pc-public-shell .v2-article-focus-tag,
+.pc-public-shell .v2-keypoint-card,
+.pc-public-shell .v2-infographic,
+.pc-public-shell .v2-infographic-flow__card,
+.pc-public-shell .v2-infographic-compare__col,
+.pc-public-shell .v2-infographic-check__item,
+.pc-public-shell .v2-infographic-arch__block,
+.pc-public-shell .v2-ued-takeaway,
+.pc-public-shell .v2-read-cta,
+.pc-public-shell .v2-read-body,
+.pc-public-shell .v2-article-guide {
+  overflow-wrap: anywhere;
+}
+
+.pc-public-shell .v2-article-hero h1 {
+  margin-bottom: 12px;
+}
+
+.pc-public-shell .v2-article-focus-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.pc-public-shell .v2-article-focus-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #f6f7fa;
+  color: #59606c;
+  font-size: 12px;
+  line-height: 24px;
+}
+
+.pc-public-shell .v2-article-layout {
+  grid-template-columns: 188px minmax(0, 1fr) 228px;
+}
+
+.pc-public-shell .v2-article-layout--no-toc {
+  grid-template-columns: minmax(0, 1fr) 228px;
+}
+
+.pc-public-shell .v2-read-card {
+  max-width: none;
+  width: 100%;
+  padding: 24px;
+}
+
+.pc-public-shell .v2-read-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 682px;
+  width: 100%;
+}
+
+.pc-public-shell .v2-article-block-title,
+.pc-public-shell .v2-infographic__head h2,
+.pc-public-shell .v2-ued-takeaway h2 {
+  margin: 0 0 12px;
+  color: #222222;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pc-public-shell .v2-keypoint-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.pc-public-shell .v2-keypoint-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 14px 14px 16px;
+  border-radius: 16px;
+  background: #fffbf5;
+  border: 1px solid #ffe4bd;
+}
+
+.pc-public-shell .v2-keypoint-card__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 22px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: #fff6ea;
+  color: #8a5108;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pc-public-shell .v2-keypoint-card strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #222222;
+  font-size: 14px;
+}
+
+.pc-public-shell .v2-keypoint-card p {
+  margin: 0;
+  color: #59606c;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.pc-public-shell .v2-infographic {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 249, 240, 0.75);
+  border: 1px solid #ffe2ba;
+}
+
+.pc-public-shell .v2-infographic__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pc-public-shell .v2-infographic__head h2 {
+  margin: 0;
+}
+
+.pc-public-shell .v2-infographic__type {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #fff6ea;
+  color: #8a5108;
+  font-size: 12px;
+}
+
+.pc-public-shell .v2-infographic__caption {
+  margin: 12px 0 0;
+  color: #59606c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.pc-public-shell .v2-infographic-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-public-shell .v2-infographic-flow--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pc-public-shell .v2-infographic-flow__step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  align-items: center;
+  min-width: 0;
+}
+
+.pc-public-shell .v2-infographic-flow__step.is-last {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pc-public-shell .v2-infographic-flow__card {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #ffe4bd;
+}
+
+.pc-public-shell .v2-infographic-flow__step.is-last .v2-infographic-flow__card {
+  background: #fff6ea;
+  border-color: #ffd397;
+}
+
+.pc-public-shell .v2-infographic-flow__index {
+  display: block;
+  margin-bottom: 6px;
+  color: #8a5108;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pc-public-shell .v2-infographic-flow__card strong,
+.pc-public-shell .v2-infographic-check__item strong,
+.pc-public-shell .v2-infographic-arch__block strong,
+.pc-public-shell .v2-infographic-compare__col h3 {
+  display: block;
+  color: #222222;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pc-public-shell .v2-infographic-flow__card p,
+.pc-public-shell .v2-infographic-check__item p,
+.pc-public-shell .v2-infographic-arch__block p {
+  margin: 6px 0 0;
+  color: #59606c;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.pc-public-shell .v2-infographic-flow__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.pc-public-shell .v2-infographic-flow__arrow--mobile {
+  display: none;
+}
+
+.pc-public-shell .v2-infographic-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.pc-public-shell .v2-infographic-compare__col {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.pc-public-shell .v2-infographic-compare__col--left {
+  background: #f6f7fa;
+  border: 1px solid #e6e8ee;
+}
+
+.pc-public-shell .v2-infographic-compare__col--right {
+  background: #ffffff;
+  border: 1px solid #ffe4bd;
+  box-shadow: inset 0 2px 0 #ffa62f;
+}
+
+.pc-public-shell .v2-infographic-compare__col h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.pc-public-shell .v2-infographic-compare__col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-public-shell .v2-infographic-compare__col li {
+  position: relative;
+  padding-left: 12px;
+  color: #59606c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.pc-public-shell .v2-infographic-compare__col li + li {
+  margin-top: 6px;
+}
+
+.pc-public-shell .v2-infographic-compare__col li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e5952a;
+}
+
+.pc-public-shell .v2-infographic-compare__vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  align-self: center;
+  border-radius: 50%;
+  background: #fff6ea;
+  border: 1px solid #ffd397;
+  color: #8a5108;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.pc-public-shell .v2-infographic-check {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-public-shell .v2-infographic-check__item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #ffe4bd;
+}
+
+.pc-public-shell .v2-infographic-check__badge {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+}
+
+.pc-public-shell .v2-infographic-arch {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pc-public-shell .v2-infographic-arch__layer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.pc-public-shell .v2-infographic-arch__row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.pc-public-shell .v2-infographic-arch__name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: #fff0d9;
+  color: #8a5108;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pc-public-shell .v2-infographic-arch__blocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.pc-public-shell .v2-infographic-arch__block {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #ffe4bd;
+}
+
+.pc-public-shell .v2-infographic-layer-arrow {
+  display: block;
+  margin: 4px auto;
+}
+
+.pc-public-shell .v2-article-guide .v2-read-body {
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.pc-public-shell .v2-ued-takeaway {
+  margin-top: 16px;
+  padding: 14px 16px 14px 16px;
+  border-radius: 14px;
+  background: #fff9f0;
+  border-left: 3px solid #ffa62f;
+}
+
+.pc-public-shell .v2-ued-takeaway h2 {
+  margin-bottom: 8px;
+  color: #8a5108;
+}
+
+.pc-public-shell .v2-ued-takeaway p {
+  margin: 0;
+  color: #222222;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.pc-public-shell .v2-read-cta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.pc-public-shell .v2-read-cta .v2-section-meta {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023px) {
+  .pc-public-shell .v2-article-layout,
+  .pc-public-shell .v2-article-layout--no-toc {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pc-public-shell .v2-read-stack {
+    gap: 20px;
+  }
+
+  .pc-public-shell .v2-read-card {
+    padding: 16px;
+  }
+
+  .pc-public-shell .v2-keypoint-grid,
+  .pc-public-shell .v2-infographic-check,
+  .pc-public-shell .v2-infographic-flow,
+  .pc-public-shell .v2-infographic-flow--3 {
+    grid-template-columns: 1fr;
+  }
+
+  .pc-public-shell .v2-infographic-flow__step,
+  .pc-public-shell .v2-infographic-flow__step.is-last {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+
+  .pc-public-shell .v2-infographic-flow__arrow--desktop {
+    display: none;
+  }
+
+  .pc-public-shell .v2-infographic-flow__arrow--mobile {
+    display: inline-flex;
+    margin: 4px auto;
+  }
+
+  .pc-public-shell .v2-infographic-compare {
+    grid-template-columns: 1fr;
+  }
+
+  .pc-public-shell .v2-infographic-compare__vs {
+    display: none;
+  }
+
+  .pc-public-shell .v2-infographic-arch__row {
+    grid-template-columns: 1fr;
+  }
+
+  .pc-public-shell .v2-infographic-arch__blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pc-public-shell .v2-read-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 390px) {
+  .pc-public-shell .v2-read-stack {
+    gap: 20px;
+  }
+}
