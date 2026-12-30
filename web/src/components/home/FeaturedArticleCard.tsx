@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import type { Article } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
-import { formatReadingTimeLabel } from '@/lib/v2-content';
+import { formatReadingTimeLabel, resolveKeyPoints } from '@/lib/v2-content';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
+import { IconArrowRight } from '@/components/v2/PublicIcons';
 
 export const FEATURED_ARTICLE_CARD_HEIGHT = 220;
 
@@ -23,6 +24,7 @@ export function FeaturedArticleCard({
   lead = false,
   featuredMark = false,
 }: FeaturedArticleCardProps) {
+  const keyPoints = lead ? resolveKeyPoints(article) : [];
   return (
     <Link
       href={buildAppHref(`/article/${article.id}`, {
@@ -30,7 +32,7 @@ export function FeaturedArticleCard({
         issueId,
         issueNumber,
       })}
-      className={`v2-article-card ${lead ? 'v2-glass-3 v2-article-card--lead' : 'v2-glass-2'}`}
+      className={`v2-article-card ${lead ? 'v2-glass-1 v2-article-card--lead' : 'v2-glass-2'}`}
     >
       <div className="v2-article-card__meta">
         <span className="v2-article-card__meta-main">
@@ -43,9 +45,19 @@ export function FeaturedArticleCard({
       </div>
       <h3>{article.title}</h3>
       <p>{article.introduction}</p>
+      {keyPoints.length > 0 ? (
+        <ul className="v2-article-card__points">
+          {keyPoints.map((point) => (
+            <li key={point.title}>{point.title}</li>
+          ))}
+        </ul>
+      ) : null}
       <div className="v2-article-card__foot">
         <span>{formatReadingTimeLabel(article.introduction)}</span>
-        <span className="v2-link-more">查看导读</span>
+        <span className="v2-link-more">
+          查看导读
+          <IconArrowRight size={14} />
+        </span>
       </div>
     </Link>
   );

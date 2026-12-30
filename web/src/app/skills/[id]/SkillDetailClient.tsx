@@ -9,6 +9,8 @@ import { prefersReducedMotion } from '@/lib/url-state';
 import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
 import { SkillBody } from '@/components/v2/SkillBody';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
+import { IconCopy, IconDownload } from '@/components/v2/PublicIcons';
+import { SKILL_APPLICABLE_ROLE, skillApplicabilityLabel } from '@/lib/skill-display';
 
 function skillMarkdownHref(skill: Skill): string | null {
   if (!skill.file_path) return null;
@@ -125,17 +127,18 @@ export function SkillDetailClient({
         <span style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
 
-      <section className="v2-article-hero v2-glass-2">
+      <section className="v2-article-hero v2-glass-1">
         <div className="v2-article-hero__top">
           <div className="v2-article-card__meta">
             <V2SkillCategoryChip category={skill.category} />
             <span>
-              {fileLabel}
+              {skillApplicabilityLabel(skill)}
               {hasPackage ? ' · 含资源包' : ''}
             </span>
           </div>
           <div className="v2-home-hero__actions" style={{ marginTop: 0 }}>
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
+              <IconCopy size={14} />
               {copied ? '已复制' : '复制原文'}
             </button>
             {mdHref ? (
@@ -145,6 +148,7 @@ export function SkillDetailClient({
                 download={skill.file_path}
                 onClick={() => showToast(downloadToastLabel(skill.file_path))}
               >
+                <IconDownload size={14} />
                 下载 Skill (.md)
               </a>
             ) : null}
@@ -157,6 +161,7 @@ export function SkillDetailClient({
                   showToast(downloadToastLabel(skill.package_path?.split('/').pop()))
                 }
               >
+                <IconDownload size={14} />
                 下载资源包 (.zip)
               </a>
             ) : null}
@@ -199,7 +204,7 @@ export function SkillDetailClient({
           </aside>
         ) : null}
 
-        <article className="v2-read-card v2-glass-2">
+        <article className="v2-read-card v2-glass-1">
           {content ? <SkillBody content={content} /> : <p className="v2-page-desc">暂无详细内容</p>}
           <div className="v2-skill-download-bar v2-glass-3">
             <div>
@@ -217,6 +222,7 @@ export function SkillDetailClient({
                   download={skill.file_path}
                   onClick={() => showToast(downloadToastLabel(skill.file_path))}
                 >
+                  <IconDownload size={15} />
                   下载 Skill
                 </a>
               ) : null}
@@ -229,6 +235,7 @@ export function SkillDetailClient({
                     showToast(downloadToastLabel(skill.package_path?.split('/').pop()))
                   }
                 >
+                  <IconDownload size={15} />
                   下载 .zip
                 </a>
               ) : null}
@@ -254,7 +261,7 @@ export function SkillDetailClient({
               </div>
               <div>
                 <span>适用角色</span>
-                <span>设计 / 产品</span>
+                <span>{SKILL_APPLICABLE_ROLE}</span>
               </div>
               {hasPackage ? (
                 <div>

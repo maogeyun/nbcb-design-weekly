@@ -12,6 +12,7 @@ import {
 
 interface PublicToastContextValue {
   showToast: (message: string) => void;
+  toastMessage: string | null;
 }
 
 const PublicToastContext = createContext<PublicToastContextValue | null>(null);
@@ -31,21 +32,28 @@ export function PublicToastProvider({ children }: { children: ReactNode }) {
     }, 2200);
   }, []);
 
-  const value = useMemo(() => ({ showToast }), [showToast]);
+  const value = useMemo(
+    () => ({ showToast, toastMessage: message }),
+    [showToast, message],
+  );
 
   return (
-    <PublicToastContext.Provider value={value}>
-      {children}
-      {message ? (
-        <div className="v2-public-toast" role="status" aria-live="polite">
-          {message}
-        </div>
-      ) : null}
-    </PublicToastContext.Provider>
+    <PublicToastContext.Provider value={value}>{children}</PublicToastContext.Provider>
   );
 }
 
-export function usePublicToast(): PublicToastContextValue {
+export function PublicToastViewport() {
+  const ctx = useContext(PublicToastContext);
+  const message = ctx?.toastMessage ?? null;
+  if (!message) return null;
+  return (
+    <div className="v2-public-toast" role="status" aria-live="polite">
+      {message}
+    </div>
+  );
+}
+
+export function usePublicToast(): Pick<PublicToastContextValue, 'showToast'> {
   const ctx = useContext(PublicToastContext);
   if (!ctx) {
     return {

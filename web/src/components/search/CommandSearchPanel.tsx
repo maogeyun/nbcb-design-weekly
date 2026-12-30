@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { SearchOutlined } from '@ant-design/icons';
 import type { Skill } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
 import {
@@ -12,6 +11,7 @@ import {
 } from '@/lib/search-client';
 import { preferredArticleSummary, preferredSkillSummary } from '@/lib/search-match';
 import { HighlightText } from '@/components/v2/HighlightText';
+import { IconSearch } from '@/components/v2/PublicIcons';
 
 const HOT_KEYWORDS = ['设计系统', '智能 UI', '摩擦设计', '同理心地图', '视觉验收'];
 
@@ -186,7 +186,7 @@ export function CommandSearchPanel({
             goSearchPage(query);
           }}
         >
-          <SearchOutlined />
+          <IconSearch size={16} />
           <input
             ref={inputRef}
             value={query}

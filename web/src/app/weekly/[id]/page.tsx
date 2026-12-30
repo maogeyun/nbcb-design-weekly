@@ -1,12 +1,31 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getStaticIssueParams } from '@/lib/static-params';
 import { getIssueById, getPublishedIssues } from '@/lib/store';
+import { formatIssueLabel } from '@/lib/v2-content';
+import { pageTitle } from '@/lib/page-title';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { WeeklyPageClient } from './WeeklyPageClient';
 
 export function generateStaticParams() {
   return getStaticIssueParams();
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const issue = getIssueById(id);
+  const label =
+    issue && issue.status === 'published'
+      ? formatIssueLabel(issue)
+      : '期次详情';
+  return {
+    title: { absolute: pageTitle(label) },
+  };
 }
 
 export default async function WeeklyPage({

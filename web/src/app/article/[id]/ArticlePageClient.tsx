@@ -18,6 +18,7 @@ import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { ArticleBody } from '@/components/v2/ArticleBody';
 import { ReadOriginalButton } from '@/components/ReadOriginalButton';
 import { ArticleAttachmentDownload } from '@/components/ArticleAttachmentDownload';
+import { IconCopy } from '@/components/v2/PublicIcons';
 
 export function ArticlePageClient({
   article,
@@ -92,7 +93,7 @@ export function ArticlePageClient({
 
   return (
     <div className="v2-page">
-      <section className="v2-article-hero v2-glass-2">
+      <section className="v2-article-hero v2-glass-1">
         <div className="v2-article-hero__top">
           <div className="v2-article-card__meta">
             <V2CategoryChip category={article.category} />
@@ -103,6 +104,7 @@ export function ArticlePageClient({
           </div>
           <div className="v2-home-hero__actions" style={{ marginTop: 0 }}>
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
+              <IconCopy size={14} />
               {copied ? '已复制' : '复制链接'}
             </button>
             <ReadOriginalButton
@@ -110,7 +112,7 @@ export function ArticlePageClient({
               linkStatus={article.link_status}
               articleId={article.id}
               size="middle"
-              label="阅读原文 ↗"
+              label="阅读原文"
               showIcon={false}
             />
           </div>
@@ -156,7 +158,7 @@ export function ArticlePageClient({
           </aside>
         ) : null}
 
-        <article className="v2-read-card v2-glass-2">
+        <article className="v2-read-card v2-glass-1">
           <ArticleBody content={article.introduction} />
           {article.attachment ? (
             <div style={{ marginTop: 16 }}>
@@ -190,7 +192,7 @@ export function ArticlePageClient({
               url={article.original_url}
               linkStatus={article.link_status}
               articleId={article.id}
-              label="阅读原文 ↗"
+              label="阅读原文"
               showIcon={false}
             />
           </div>
@@ -207,7 +209,7 @@ export function ArticlePageClient({
                   className="v2-related-skill"
                 >
                   <strong>{skill.name}</strong>
-                  <p className="v2-page-desc">{preferredSkillSummary(skill)}</p>
+                  <p className="v2-related-skill__desc">{preferredSkillSummary(skill)}</p>
                 </Link>
               ))}
             </section>
