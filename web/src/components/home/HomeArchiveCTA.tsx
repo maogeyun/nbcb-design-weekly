@@ -19,9 +19,13 @@ export function HomeArchiveCTA({ skills }: HomeArchiveCTAProps) {
         <p>覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持按分类检索与下载。</p>
         <div className="v2-skill-chips">
           {chips.map((skill) => (
-            <span className="v2-chip v2-chip--neutral" key={skill.id}>
+            <Link
+              className="v2-chip v2-chip--neutral"
+              key={skill.id}
+              href={`/skills/${skill.id}`}
+            >
               {skill.name}
-            </span>
+            </Link>
           ))}
         </div>
       </div>

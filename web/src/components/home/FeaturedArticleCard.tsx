@@ -45,7 +45,7 @@ export function FeaturedArticleCard({
       <p>{article.introduction}</p>
       <div className="v2-article-card__foot">
         <span>{formatReadingTimeLabel(article.introduction)}</span>
-        <span className="v2-link-more">阅读全文 →</span>
+        <span className="v2-link-more">查看导读</span>
       </div>
     </Link>
   );

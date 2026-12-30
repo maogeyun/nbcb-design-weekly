@@ -4,9 +4,11 @@ import type {
   ArticleKeyPoint,
   ReadingTheme,
   Skill,
+  SkillCategory,
   WeeklyIssue,
 } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
+import { hasChineseText, textMatchesQuery } from '@/lib/search-match';
 
 const FEATURED_LIMIT = 3;
 const THEME_LIMIT = 3;
@@ -231,16 +233,108 @@ export function resolveFocusTags(article: Pick<Article, 'focus_tags'>): string[]
   return (article.focus_tags ?? []).map((tag) => tag.trim()).filter(Boolean);
 }
 
+const ARTICLE_SKILL_CATEGORY_MAP: Record<ArticleCategory, SkillCategory[]> = {
+  ui_design: ['solution_design', 'design_acceptance', 'effect_validation'],
+  design_experience: ['user_analysis', 'requirements_analysis'],
+  ai_frontier: ['solution_design', 'requirements_analysis', 'effect_validation'],
+};
+
+function articleSkillHaystack(
+  article: Pick<Article, 'title' | 'introduction' | 'focus_tags' | 'key_points' | 'category'>,
+): string {
+  const tags = (article.focus_tags ?? []).join(' ');
+  const points = (article.key_points ?? [])
+    .map((point) => `${point.title} ${point.summary}`)
+    .join(' ');
+  return `${article.title} ${article.introduction} ${tags} ${points} ${CATEGORY_LABELS[article.category]}`;
+}
+
+function scoreSkillForArticle(
+  article: Pick<Article, 'title' | 'introduction' | 'focus_tags' | 'key_points' | 'category'>,
+  skill: Skill,
+): number {
+  const haystack = articleSkillHaystack(article);
+  let score = 0;
+  if (textMatchesQuery(haystack, skill.name) || haystack.toLowerCase().includes(skill.name.toLowerCase())) {
+    score += 40;
+  }
+  const idPhrase = skill.id.replace(/-/g, ' ');
+  if (haystack.toLowerCase().includes(idPhrase) || haystack.toLowerCase().includes(skill.id)) {
+    score += 24;
+  }
+  const skillTokens = `${skill.name} ${skill.introduction}`
+    .split(/[^\w\u4e00-\u9fff]+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length >= 2);
+  for (const token of skillTokens.slice(0, 16)) {
+    if (hasChineseText(token) && token.length >= 2 && haystack.includes(token)) {
+      score += token.length >= 3 ? 10 : 4;
+    }
+  }
+  const articleTokens = haystack.match(/[\u4e00-\u9fff]{2,}/g) ?? [];
+  const seen = new Set<string>();
+  for (const token of articleTokens) {
+    if (seen.has(token) || token.length < 3) continue;
+    seen.add(token);
+    if (skill.name.includes(token) || skill.introduction.includes(token)) {
+      score += 12;
+    }
+  }
+  if (hasChineseText(skill.introduction)) score += 3;
+  const preferred = ARTICLE_SKILL_CATEGORY_MAP[article.category] ?? [];
+  if (preferred.includes(skill.category)) score += 6;
+  return score;
+}
+
 export function resolveRelatedSkills(
-  article: Pick<Article, 'related_skill_ids'>,
+  article: Pick<
+    Article,
+    'related_skill_ids' | 'title' | 'introduction' | 'focus_tags' | 'key_points' | 'category'
+  >,
   skills: Skill[],
+  limit = 3,
 ): Skill[] {
   const ids = (article.related_skill_ids ?? []).map((id) => id.trim()).filter(Boolean);
-  if (ids.length === 0) return [];
   const byId = new Map(skills.map((skill) => [skill.id, skill]));
-  return ids
-    .map((id) => byId.get(id))
-    .filter((skill): skill is Skill => Boolean(skill));
+  const picked: Skill[] = [];
+  const used = new Set<string>();
+
+  for (const id of ids) {
+    const skill = byId.get(id);
+    if (!skill || used.has(skill.id)) continue;
+    picked.push(skill);
+    used.add(skill.id);
+    if (picked.length >= limit) return picked;
+  }
+
+  const ranked = skills
+    .filter((skill) => !used.has(skill.id))
+    .map((skill, index) => ({
+      skill,
+      score: scoreSkillForArticle(article, skill),
+      index,
+    }))
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.index - b.index));
+
+  for (const item of ranked) {
+    if (picked.length >= limit) break;
+    if (item.score <= 0 && picked.length >= 2) break;
+    picked.push(item.skill);
+    used.add(item.skill.id);
+  }
+
+  if (picked.length < 2) {
+    const preferred = ARTICLE_SKILL_CATEGORY_MAP[article.category] ?? [];
+    for (const skill of skills) {
+      if (picked.length >= Math.min(limit, 3)) break;
+      if (used.has(skill.id)) continue;
+      if (preferred.length > 0 && !preferred.includes(skill.category)) continue;
+      picked.push(skill);
+      used.add(skill.id);
+    }
+  }
+
+  return picked.slice(0, limit);
 }
 
 export interface MarkdownHeading {

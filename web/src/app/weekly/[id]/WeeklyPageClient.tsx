@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
 import type { ArticleCategory, IssueDetail, IssueSummary } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 import { buildAppHref } from '@/lib/app-link';
@@ -13,20 +12,13 @@ import {
   resolveReadingThemes,
   splitCoverSummaryParagraphs,
 } from '@/lib/v2-content';
+import {
+  getServerSearchSnapshot,
+  getWindowSearchSnapshot,
+  replaceWindowSearch,
+  subscribeWindowSearch,
+} from '@/lib/url-state';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
-
-function buildWeeklyHref(
-  issueId: string,
-  from: string | null,
-  category?: ArticleCategory,
-): string {
-  const base = buildAppHref(`/weekly/${issueId}`, {
-    from: from === 'archive' ? 'archive' : from === 'home' ? 'home' : undefined,
-  });
-  if (!category) return base;
-  const separator = base.includes('?') ? '&' : '?';
-  return `${base}${separator}category=${category}`;
-}
 
 export function WeeklyPageClient({
   issue,
@@ -41,20 +33,36 @@ export function WeeklyPageClient({
   publishedCount: number;
   articleTotal: number;
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const rawCategory = searchParams.get('category');
-  const from = searchParams.get('from');
+  const search = useSyncExternalStore(
+    subscribeWindowSearch,
+    getWindowSearchSnapshot,
+    getServerSearchSnapshot,
+  );
+  const urlParams = useMemo(
+    () => new URLSearchParams(search.startsWith('?') ? search.slice(1) : search),
+    [search],
+  );
+  const rawCategory = urlParams.get('category');
   const category = parseArticleCategory(rawCategory);
+  const from = urlParams.get('from');
   const [copied, setCopied] = useState(false);
   const themes = resolveReadingThemes(issue);
   const summaryParagraphs = splitCoverSummaryParagraphs(issue.cover_summary ?? '');
 
+  const syncUrl = (nextCategory?: ArticleCategory | null, nextFrom = from) => {
+    const params = new URLSearchParams();
+    if (nextFrom === 'archive' || nextFrom === 'home') params.set('from', nextFrom);
+    if (nextCategory) params.set('category', nextCategory);
+    replaceWindowSearch(params);
+  };
+
   useEffect(() => {
     if (rawCategory && !category) {
-      router.replace(buildWeeklyHref(issue.id, from));
+      const next = new URLSearchParams();
+      if (from === 'archive' || from === 'home') next.set('from', from);
+      replaceWindowSearch(next);
     }
-  }, [rawCategory, category, issue.id, from, router]);
+  }, [rawCategory, category, from]);
 
   const filtered = useMemo(
     () => filterArticlesByCategory(issue.articles, category),
@@ -133,12 +141,14 @@ export function WeeklyPageClient({
         ) : null}
       </section>
 
-      <div className="v2-toolbar v2-glass-2">
+      <div className="v2-toolbar v2-toolbar--sticky v2-glass-2">
         <div className="v2-filter-row">
           <button
             type="button"
             className={`v2-filter-pill${!category ? ' is-active' : ''}`}
-            onClick={() => router.replace(buildWeeklyHref(issue.id, from))}
+            onClick={() => {
+              syncUrl(null);
+            }}
           >
             全部 {issue.article_count}
           </button>
@@ -147,7 +157,9 @@ export function WeeklyPageClient({
               type="button"
               key={key}
               className={`v2-filter-pill${category === key ? ' is-active' : ''}`}
-              onClick={() => router.replace(buildWeeklyHref(issue.id, from, key))}
+              onClick={() => {
+                syncUrl(key);
+              }}
             >
               {CATEGORY_LABELS[key]} {issue.category_counts[key]}
             </button>
@@ -163,7 +175,7 @@ export function WeeklyPageClient({
           本期暂无{category ? CATEGORY_LABELS[category] : ''}文章
         </div>
       ) : (
-        <div className="v2-article-grid">
+        <div className="v2-filter-fade v2-article-grid" key={category ?? 'all'}>
           {filtered.map((article) => (
             <Link
               key={article.id}
@@ -183,7 +195,7 @@ export function WeeklyPageClient({
               <p>{article.introduction}</p>
               <div className="v2-article-card__foot">
                 <span>{article.source_name}</span>
-                <span className="v2-link-more">阅读全文 →</span>
+                <span className="v2-link-more">查看导读</span>
               </div>
             </Link>
           ))}

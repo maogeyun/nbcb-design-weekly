@@ -21,7 +21,7 @@ export function ReadOriginalButton({
   articleId,
   size = 'middle',
   block = false,
-  label = '阅读原文',
+  label = '阅读原文 ↗',
   showIcon = true,
 }: ReadOriginalButtonProps) {
   const broken = linkStatus === 'link_broken' || !url.trim();

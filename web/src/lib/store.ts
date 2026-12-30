@@ -16,6 +16,11 @@ import { fetchAllRssFeeds, normalizeArticleUrl } from './rss-crawler';
 import { removeArticleAttachmentFiles } from './article-attachments';
 import { getSkills } from './skills-store';
 import {
+  articleSearchFields,
+  compareRankThenIndex,
+  matchRank,
+} from './search-match';
+import {
   pruneFeaturedArticleIds,
   sanitizeFeaturedArticleIds,
   sanitizeFocusTags,
@@ -742,26 +747,34 @@ export interface SearchResult {
   issue_id: string;
 }
 
-export function searchPublishedArticles(query: string): SearchResult[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-
+export function listPublishedSearchHits(): SearchResult[] {
   const results: SearchResult[] = [];
   for (const issue of data.issues.filter((i) => i.status === 'published')) {
     for (const article of getIssueArticles(issue)) {
       if (article.status !== 'published') continue;
-      const haystack =
-        `${article.title} ${article.introduction} ${article.source_name}`.toLowerCase();
-      if (haystack.includes(q)) {
-        results.push({
-          article,
-          issue_number: issue.issue_number,
-          issue_id: issue.id,
-        });
-      }
+      results.push({
+        article,
+        issue_number: issue.issue_number,
+        issue_id: issue.id,
+      });
     }
   }
   return results;
+}
+
+export function searchPublishedArticles(query: string): SearchResult[] {
+  const q = query.trim();
+  if (!q) return [];
+
+  return listPublishedSearchHits()
+    .map((hit, index) => ({
+      hit,
+      rank: matchRank(articleSearchFields(hit.article), q),
+      index,
+    }))
+    .filter((item) => item.rank > 0)
+    .sort((a, b) => compareRankThenIndex(a.rank, b.rank, a.index, b.index))
+    .map((item) => item.hit);
 }
 
 export interface PublishValidation {

@@ -52,7 +52,19 @@ export function MobileTabBar({ selectedKey }: { selectedKey: NavKey | null }) {
               justify="center"
               gap={2}
               flex={1}
+              role="link"
+              tabIndex={0}
+              aria-current={active ? 'page' : undefined}
               onClick={() => {
+                if (tab.key === '/weekly/current') {
+                  router.push('/');
+                  return;
+                }
+                router.push(tab.key);
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
                 if (tab.key === '/weekly/current') {
                   router.push('/');
                   return;

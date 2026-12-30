@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { App } from 'antd';
 import type { Article, Skill } from '@/types';
 import { buildAppHref, parseBreadcrumbContext } from '@/lib/app-link';
 import { fetchSkillsList } from '@/lib/public-data-client';
@@ -14,6 +13,7 @@ import {
   resolveKeyPoints,
   resolveRelatedSkills,
 } from '@/lib/v2-content';
+import { preferredSkillSummary } from '@/lib/search-match';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { ArticleBody } from '@/components/v2/ArticleBody';
 import { ReadOriginalButton } from '@/components/ReadOriginalButton';
@@ -32,7 +32,6 @@ export function ArticlePageClient({
   issueTitle: string;
   issueArticles: Article[];
 }) {
-  const { message } = App.useApp();
   const searchParams = useSearchParams();
   const ctx = parseBreadcrumbContext(searchParams);
   const weeklyFrom =
@@ -43,17 +42,17 @@ export function ArticlePageClient({
         : 'home';
 
   const [skills, setSkills] = useState<Skill[]>([]);
+  const [copied, setCopied] = useState(false);
   const keyPoints = resolveKeyPoints(article);
   const focusTags = resolveFocusTags(article);
   const headings = extractMarkdownHeadings(article.introduction);
   const relatedPreview = resolveRelatedSkills(article, skills);
 
   useEffect(() => {
-    if (!(article.related_skill_ids ?? []).length) return;
     fetchSkillsList()
       .then((list) => setSkills(list ?? []))
       .catch(() => setSkills([]));
-  }, [article.related_skill_ids]);
+  }, []);
 
   const currentIndex = issueArticles.findIndex((item) => item.id === article.id);
   const prev = currentIndex > 0 ? issueArticles[currentIndex - 1] : null;
@@ -62,8 +61,11 @@ export function ArticlePageClient({
       ? issueArticles[currentIndex + 1]
       : null;
   const relatedReading = useMemo(
-    () => issueArticles.filter((item) => item.id !== article.id).slice(0, 3),
-    [issueArticles, article.id],
+    () =>
+      issueArticles
+        .filter((item) => item.id !== article.id && item.id !== next?.id)
+        .slice(0, 3),
+    [issueArticles, article.id, next?.id],
   );
 
   const articleHref = (item: Article) =>
@@ -81,9 +83,10 @@ export function ArticlePageClient({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      message.success('链接已复制');
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      message.error('复制失败');
+      setCopied(false);
     }
   };
 
@@ -100,14 +103,15 @@ export function ArticlePageClient({
           </div>
           <div className="v2-home-hero__actions" style={{ marginTop: 0 }}>
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
-              复制链接
+              {copied ? '已复制' : '复制链接'}
             </button>
             <ReadOriginalButton
               url={article.original_url}
               linkStatus={article.link_status}
               articleId={article.id}
               size="middle"
-              label="访问原文"
+              label="阅读原文 ↗"
+              showIcon={false}
             />
           </div>
         </div>
@@ -186,38 +190,16 @@ export function ArticlePageClient({
               url={article.original_url}
               linkStatus={article.link_status}
               articleId={article.id}
-              label="前往原文"
+              label="阅读原文 ↗"
+              showIcon={false}
             />
           </div>
         </article>
 
         <aside className="v2-featured-stack">
-          <section className="v2-side-card v2-glass-2">
-            <h2>文章信息</h2>
-            <div className="v2-meta-list">
-              <div>
-                <span>所属期次</span>
-                <span>{issueTitle}</span>
-              </div>
-              <div>
-                <span>文章分类</span>
-                <span>
-                  <V2CategoryChip category={article.category} />
-                </span>
-              </div>
-              <div>
-                <span>内容来源</span>
-                <span>{article.source_name}</span>
-              </div>
-              <div>
-                <span>发布日期</span>
-                <span>{article.published_at}</span>
-              </div>
-            </div>
-          </section>
           {relatedPreview.length > 0 ? (
             <section className="v2-side-card v2-glass-2">
-              <h2>关联 UED 技能</h2>
+              <h2>同主题技能</h2>
               {relatedPreview.map((skill) => (
                 <Link
                   key={skill.id}
@@ -225,7 +207,7 @@ export function ArticlePageClient({
                   className="v2-related-skill"
                 >
                   <strong>{skill.name}</strong>
-                  <p className="v2-page-desc">{skill.introduction}</p>
+                  <p className="v2-page-desc">{preferredSkillSummary(skill)}</p>
                 </Link>
               ))}
             </section>
@@ -268,6 +250,10 @@ export function ArticlePageClient({
                   <span>{item.published_at}</span>
                 </div>
                 <h3>{item.title}</h3>
+                <div className="v2-article-card__foot">
+                  <span>{item.source_name}</span>
+                  <span className="v2-link-more">查看导读</span>
+                </div>
               </Link>
             ))}
           </div>

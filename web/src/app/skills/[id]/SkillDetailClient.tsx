@@ -1,12 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Skill } from '@/types';
 import { SKILL_CATEGORY_LABELS } from '@/lib/constants';
 import { extractSkillHeadings } from '@/lib/v2-content';
+import { prefersReducedMotion } from '@/lib/url-state';
 import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
 import { SkillBody } from '@/components/v2/SkillBody';
+import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 
 function skillMarkdownHref(skill: Skill): string | null {
   if (!skill.file_path) return null;
@@ -16,6 +18,12 @@ function skillMarkdownHref(skill: Skill): string | null {
 function skillPackageHref(skill: Skill, hasPackage: boolean): string | null {
   if (!hasPackage || !skill.package_path) return null;
   return `/skills/${skill.package_path}`;
+}
+
+function readingLineOffset(): number {
+  const header = document.querySelector('.pc-public-header-wrap');
+  const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 88;
+  return headerBottom + 12;
 }
 
 export function SkillDetailClient({
@@ -33,8 +41,12 @@ export function SkillDetailClient({
   prev: Skill | null;
   next: Skill | null;
 }) {
+  const { showToast } = usePublicToast();
   const [copied, setCopied] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
+  const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [showBackTop, setShowBackTop] = useState(false);
   const headings = useMemo(() => extractSkillHeadings(content), [content]);
   const mdHref = skillMarkdownHref(skill);
   const zipHref = skillPackageHref(skill, hasPackage);
@@ -50,8 +62,69 @@ export function SkillDetailClient({
     }
   };
 
+  useEffect(() => {
+    const updateReadingState = () => {
+      const doc = document.documentElement;
+      const max = Math.max(doc.scrollHeight - window.innerHeight, 1);
+      const ratio = Math.min(Math.max(window.scrollY / max, 0), 1);
+      setProgress(ratio);
+      setShowBackTop(window.scrollY > 360);
+
+      if (headings.length === 0) {
+        setActiveHeadingId(null);
+        return;
+      }
+
+      const atBottom =
+        window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+      if (atBottom) {
+        setActiveHeadingId(headings[headings.length - 1]?.id ?? null);
+        return;
+      }
+
+      const line = readingLineOffset();
+      let current = headings[0]?.id ?? null;
+      for (const heading of headings) {
+        const node = document.getElementById(heading.id);
+        if (!node) continue;
+        if (node.getBoundingClientRect().top <= line) {
+          current = heading.id;
+        } else {
+          break;
+        }
+      }
+      setActiveHeadingId(current);
+    };
+
+    updateReadingState();
+    window.addEventListener('scroll', updateReadingState, { passive: true });
+    window.addEventListener('resize', updateReadingState);
+    return () => {
+      window.removeEventListener('scroll', updateReadingState);
+      window.removeEventListener('resize', updateReadingState);
+    };
+  }, [headings]);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
+
   return (
     <div className="v2-page">
+      <div
+        className="v2-read-progress"
+        role="progressbar"
+        aria-label="阅读进度"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+      >
+        <span style={{ width: `${Math.round(progress * 100)}%` }} />
+      </div>
+
       <section className="v2-article-hero v2-glass-2">
         <div className="v2-article-hero__top">
           <div className="v2-article-card__meta">
@@ -70,6 +143,7 @@ export function SkillDetailClient({
                 className="v2-btn v2-btn--primary v2-btn--small"
                 href={mdHref}
                 download={skill.file_path}
+                onClick={() => showToast(downloadToastLabel(skill.file_path))}
               >
                 下载 Skill (.md)
               </a>
@@ -79,6 +153,9 @@ export function SkillDetailClient({
                 className="v2-btn v2-btn--ghost v2-btn--small"
                 href={zipHref}
                 download={skill.package_path?.split('/').pop()}
+                onClick={() =>
+                  showToast(downloadToastLabel(skill.package_path?.split('/').pop()))
+                }
               >
                 下载资源包 (.zip)
               </a>
@@ -111,7 +188,9 @@ export function SkillDetailClient({
                 <a
                   key={heading.id}
                   href={`#${heading.id}`}
-                  className={`v2-toc-link${heading.level === 3 ? ' v2-toc-link--sub' : ''}`}
+                  className={`v2-toc-link${heading.level === 3 ? ' v2-toc-link--sub' : ''}${
+                    activeHeadingId === heading.id ? ' is-active' : ''
+                  }`}
                 >
                   {heading.text}
                 </a>
@@ -132,12 +211,24 @@ export function SkillDetailClient({
             </div>
             <div className="v2-home-hero__actions" style={{ marginTop: 0 }}>
               {mdHref ? (
-                <a className="v2-btn v2-btn--primary" href={mdHref} download={skill.file_path}>
+                <a
+                  className="v2-btn v2-btn--primary"
+                  href={mdHref}
+                  download={skill.file_path}
+                  onClick={() => showToast(downloadToastLabel(skill.file_path))}
+                >
                   下载 Skill
                 </a>
               ) : null}
               {zipHref ? (
-                <a className="v2-btn v2-btn--ghost" href={zipHref} download={skill.package_path?.split('/').pop()}>
+                <a
+                  className="v2-btn v2-btn--ghost"
+                  href={zipHref}
+                  download={skill.package_path?.split('/').pop()}
+                  onClick={() =>
+                    showToast(downloadToastLabel(skill.package_path?.split('/').pop()))
+                  }
+                >
                   下载 .zip
                 </a>
               ) : null}
@@ -213,6 +304,17 @@ export function SkillDetailClient({
           </Link>
         )}
       </div>
+
+      {showBackTop ? (
+        <button
+          type="button"
+          className="v2-back-top"
+          onClick={scrollToTop}
+          aria-label="返回顶部"
+        >
+          返回顶部
+        </button>
+      ) : null}
     </div>
   );
 }

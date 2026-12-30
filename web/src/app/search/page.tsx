@@ -8,10 +8,12 @@ import type { Skill } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
 import { fetchPublishedIssues, fetchSkillsList } from '@/lib/public-data-client';
 import { searchPublicContent, type SearchHit } from '@/lib/search-client';
+import { preferredArticleSummary, preferredSkillSummary } from '@/lib/search-match';
 import { getSkillDownload } from '@/lib/skill-utils';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
 import { HighlightText } from '@/components/v2/HighlightText';
+import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 
 type SearchScope = 'all' | 'articles' | 'skills';
 
@@ -33,6 +35,7 @@ function buildSearchHref(query: string, scope: SearchScope): string {
 function SearchContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { showToast } = usePublicToast();
   const initialQ = searchParams.get('q') ?? '';
   const scope = parseScope(searchParams.get('scope'));
   const [query, setQuery] = useState(initialQ);
@@ -86,6 +89,10 @@ function SearchContent() {
     };
   }, [initialQ]);
 
+  const scopedArticles = scope === 'skills' ? [] : articles;
+  const scopedSkills = scope === 'articles' ? [] : skills;
+  const totalHits = scopedArticles.length + scopedSkills.length;
+
   const visibleArticles = useMemo(() => {
     if (scope === 'skills') return [];
     return showAllArticles ? articles : articles.slice(0, 4);
@@ -95,6 +102,8 @@ function SearchContent() {
     if (scope === 'articles') return [];
     return showAllSkills ? skills : skills.slice(0, 3);
   }, [skills, scope, showAllSkills]);
+
+  const shownCount = visibleArticles.length + visibleSkills.length;
 
   const submit = (nextQuery: string, nextScope = scope) => {
     router.push(buildSearchHref(nextQuery, nextScope));
@@ -188,11 +197,67 @@ function SearchContent() {
       {loading ? <div className="v2-loading">正在检索…</div> : null}
 
       {!loading && !searched ? (
-        <div className="v2-empty">输入关键词，检索已发布文章与设计技能</div>
+        <div className="v2-empty v2-empty--guide">
+          <p>输入关键词，检索已发布文章与设计技能</p>
+          <div className="v2-search-hot" style={{ justifyContent: 'center' }}>
+            <span>热门关键词：</span>
+            {HOT_KEYWORDS.map((keyword) => (
+              <button
+                type="button"
+                key={keyword}
+                className="v2-filter-pill"
+                onClick={() => submit(keyword)}
+              >
+                {keyword}
+              </button>
+            ))}
+          </div>
+          <div className="v2-home-hero__actions" style={{ justifyContent: 'center' }}>
+            <Link href="/archive" className="v2-btn v2-btn--ghost">
+              浏览往期归档
+            </Link>
+            <Link href="/skills" className="v2-btn v2-btn--ghost">
+              进入技能库
+            </Link>
+          </div>
+        </div>
       ) : null}
 
       {!loading && searched && articles.length === 0 && skills.length === 0 ? (
-        <div className="v2-empty">未找到相关文章或技能，试试其他关键词</div>
+        <div className="v2-empty v2-empty--guide">
+          <p>未找到与「{initialQ}」相关的文章或技能</p>
+          <div className="v2-search-hot" style={{ justifyContent: 'center' }}>
+            <span>试试这些热门词：</span>
+            {HOT_KEYWORDS.map((keyword) => (
+              <button
+                type="button"
+                key={keyword}
+                className="v2-filter-pill"
+                onClick={() => submit(keyword)}
+              >
+                {keyword}
+              </button>
+            ))}
+          </div>
+          <div className="v2-home-hero__actions" style={{ justifyContent: 'center' }}>
+            <button
+              type="button"
+              className="v2-btn v2-btn--ghost"
+              onClick={() => {
+                setQuery('');
+                submit('');
+              }}
+            >
+              清空关键词
+            </button>
+            <Link href="/archive" className="v2-btn v2-btn--ghost">
+              前往归档
+            </Link>
+            <Link href="/skills" className="v2-btn v2-btn--ghost">
+              前往技能库
+            </Link>
+          </div>
+        </div>
       ) : null}
 
       {!loading && searched && scope !== 'skills' && articles.length > 0 ? (
@@ -230,11 +295,11 @@ function SearchContent() {
                   <HighlightText text={article.title} query={initialQ} />
                 </h3>
                 <p>
-                  <HighlightText text={article.introduction} query={initialQ} />
+                  <HighlightText text={preferredArticleSummary(article)} query={initialQ} />
                 </p>
                 <div className="v2-article-card__foot">
                   <span>来源：{article.source_name}</span>
-                  <span className="v2-link-more">查看详情 →</span>
+                  <span className="v2-link-more">查看导读</span>
                 </div>
               </Link>
             ))}
@@ -274,7 +339,7 @@ function SearchContent() {
                     </Link>
                   </h3>
                   <p>
-                    <HighlightText text={skill.introduction} query={initialQ} />
+                    <HighlightText text={preferredSkillSummary(skill)} query={initialQ} />
                   </p>
                   <div className="v2-skill-card__foot">
                     <Link href={`/skills/${skill.id}`} className="v2-link-more">
@@ -287,6 +352,7 @@ function SearchContent() {
                         download={download.filename}
                         target={download.external ? '_blank' : undefined}
                         rel={download.external ? 'noopener noreferrer' : undefined}
+                        onClick={() => showToast(downloadToastLabel(download.filename))}
                       >
                         下载 Skill
                       </a>
@@ -299,9 +365,9 @@ function SearchContent() {
         </section>
       ) : null}
 
-      {!loading && searched && (articles.length > 0 || skills.length > 0) ? (
+      {!loading && searched && totalHits > 0 ? (
         <p className="v2-section-meta" style={{ textAlign: 'center' }}>
-          已展示全部相关结果 · 支持同时检索历期 {articleTotal} 篇精选文章与 {skillTotal} 项设计技能
+          已展示 {shownCount} / {totalHits} 条 · 支持同时检索历期 {articleTotal} 篇精选文章与 {skillTotal} 项设计技能
         </p>
       ) : null}
     </div>
