@@ -263,7 +263,9 @@ export default function ArchivePage() {
                         <p>{issue.cover_summary.trim()}</p>
                       ) : null}
                     </div>
-                    <span className="v2-section-meta">
+                    <span
+                      className={`v2-section-meta v2-issue-row__count${isCategoryFilter(filter) ? ' v2-issue-row__count--filtered' : ''}`}
+                    >
                       {isCategoryFilter(filter)
                         ? `${categoryCount} 篇${CATEGORY_LABELS[filter]} →`
                         : `${issue.article_count} 篇 →`}

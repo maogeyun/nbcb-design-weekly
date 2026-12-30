@@ -19,14 +19,7 @@ export function SiteBreadcrumb({ items }: SiteBreadcrumbProps) {
           ) : (
             <span
               title={item.title}
-              style={{
-                display: 'inline-block',
-                maxWidth: 'min(40vw, 320px)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                verticalAlign: 'bottom',
-              }}
+              className="pc-public-breadcrumb__current"
               suppressHydrationWarning
             >
               {item.label}
