@@ -28,7 +28,7 @@ export function HomeHeroBanner({
 
   return (
     <section
-      className={`v2-home-hero v2-glass-2${themes.length === 0 ? ' v2-home-hero--solo' : ''}`}
+      className={`v2-home-hero v2-glass-1${themes.length === 0 ? ' v2-home-hero--solo' : ''}`}
     >
       <div>
         <div className="v2-kicker">

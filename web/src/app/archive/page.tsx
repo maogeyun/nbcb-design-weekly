@@ -1,13 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import { SearchOutlined } from '@ant-design/icons';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ArticleCategory, IssueSummary, Skill } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
+import { parseArticleCategory } from '@/lib/article-utils';
 import { buildAppHref } from '@/lib/app-link';
 import { fetchPublishedIssues, fetchSkillsList } from '@/lib/public-data-client';
 import { formatIssueLabel, padIssueNumber } from '@/lib/v2-content';
+import {
+  getServerSearchSnapshot,
+  getWindowSearchSnapshot,
+  replaceWindowSearch,
+  subscribeWindowSearch,
+} from '@/lib/url-state';
+import { IconSearch } from '@/components/v2/PublicIcons';
 
 type ArchiveFilter = 'all' | 'year' | ArticleCategory;
 
@@ -29,8 +36,26 @@ export default function ArchivePage() {
   const [issues, setIssues] = useState<IssueSummary[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<ArchiveFilter>('all');
+  const search = useSyncExternalStore(
+    subscribeWindowSearch,
+    getWindowSearchSnapshot,
+    getServerSearchSnapshot,
+  );
+  const urlParams = useMemo(
+    () => new URLSearchParams(search.startsWith('?') ? search.slice(1) : search),
+    [search],
+  );
+  const urlCategory = parseArticleCategory(urlParams.get('category'));
+  const [yearOnly, setYearOnly] = useState(false);
   const [query, setQuery] = useState('');
+  const filter: ArchiveFilter = yearOnly ? 'year' : (urlCategory ?? 'all');
+
+  const applyFilter = (next: ArchiveFilter) => {
+    setYearOnly(next === 'year');
+    const params = new URLSearchParams();
+    if (next !== 'all' && next !== 'year') params.set('category', next);
+    replaceWindowSearch(params);
+  };
 
   useEffect(() => {
     Promise.all([fetchPublishedIssues(), fetchSkillsList()])
@@ -143,7 +168,7 @@ export default function ArchivePage() {
           <button
             type="button"
             className={`v2-filter-pill${filter === 'all' ? ' is-active' : ''}`}
-            onClick={() => setFilter('all')}
+            onClick={() => applyFilter('all')}
           >
             全部期次
           </button>
@@ -151,7 +176,7 @@ export default function ArchivePage() {
             <button
               type="button"
               className={`v2-filter-pill${filter === 'year' ? ' is-active' : ''}`}
-              onClick={() => setFilter('year')}
+              onClick={() => applyFilter('year')}
             >
               {years[0]} 年
             </button>
@@ -161,14 +186,14 @@ export default function ArchivePage() {
               type="button"
               key={key}
               className={`v2-filter-pill${filter === key ? ' is-active' : ''}`}
-              onClick={() => setFilter(key)}
+              onClick={() => applyFilter(key)}
             >
               {CATEGORY_LABELS[key]}
             </button>
           ))}
         </div>
         <label className="v2-toolbar__search">
-          <SearchOutlined />
+          <IconSearch size={15} />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { SearchOutlined } from '@ant-design/icons';
 import type { Skill, SkillCategory } from '@/types';
 import { SKILL_CATEGORY_LABELS, SKILL_CATEGORY_ORDER } from '@/lib/constants';
 import {
@@ -22,6 +21,8 @@ import {
 } from '@/lib/url-state';
 import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
+import { IconDownload, IconSearch, IconView } from '@/components/v2/PublicIcons';
+import { skillApplicabilityLabel } from '@/lib/skill-display';
 
 const PAGE_SIZE = 9;
 const SKILLS_LIST_STATE_KEY = 'nbcb-skills-list-state';
@@ -31,10 +32,6 @@ interface SkillsListState {
   scrollY: number;
   category?: string;
   q?: string;
-}
-
-function skillFileLabel(skill: Skill): string {
-  return skill.file_path ?? skill.package_path?.split('/').pop() ?? skill.id;
 }
 
 function persistSkillsListState(state: SkillsListState) {
@@ -58,7 +55,7 @@ function SkillGlassCard({
     <article className="v2-skill-card v2-glass-2">
       <div className="v2-skill-card__meta">
         <V2SkillCategoryChip category={skill.category} />
-        <span>{skillFileLabel(skill)}</span>
+        <span>{skillApplicabilityLabel(skill)}</span>
       </div>
       <h3>
         <Link href={`/skills/${skill.id}`} onClick={onOpenDetail}>
@@ -68,7 +65,8 @@ function SkillGlassCard({
       <p>{skill.introduction}</p>
       <div className="v2-skill-card__foot">
         <Link href={`/skills/${skill.id}`} className="v2-link-more" onClick={onOpenDetail}>
-          查看详情 →
+          <IconView size={14} />
+          查看详情
         </Link>
         {download ? (
           <a
@@ -79,6 +77,7 @@ function SkillGlassCard({
             rel={download.external ? 'noopener noreferrer' : undefined}
             onClick={() => showToast(downloadToastLabel(download.filename))}
           >
+            <IconDownload size={14} />
             下载 Skill
           </a>
         ) : null}
@@ -273,7 +272,7 @@ export default function SkillsPage() {
           ))}
         </div>
         <label className="v2-toolbar__search">
-          <SearchOutlined />
+          <IconSearch size={15} />
           <input
             value={draftKeyword}
             onChange={(event) => {

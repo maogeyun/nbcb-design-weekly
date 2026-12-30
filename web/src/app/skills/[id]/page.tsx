@@ -1,11 +1,25 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSkillWithContent, getSkills } from '@/lib/skills-store';
 import { getStaticSkillParams } from '@/lib/static-params';
+import { pageTitle } from '@/lib/page-title';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { SkillDetailClient } from './SkillDetailClient';
 
 export function generateStaticParams() {
   return getStaticSkillParams();
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const detail = id && id !== 'packages' ? getSkillWithContent(id) : null;
+  return {
+    title: { absolute: pageTitle(detail?.skill.name ?? '技能详情') },
+  };
 }
 
 export default async function SkillDetailPage({
