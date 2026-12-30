@@ -9,6 +9,7 @@ import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { SectionHead } from '@/components/v3/PrintMarks';
 import { FeaturedLeadCard } from './FeaturedLeadCard';
 import { READINGS_ANCHOR } from './HomeHeroBanner';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
 
 interface FeaturedArticlesSectionProps {
   issueId: string;
@@ -40,7 +41,7 @@ function SecondaryReading({
           className="v3-second__cat v3-only-mob"
           aria-label={`阅读：${article.title}`}
         >
-          {CATEGORY_LABELS[article.category]} ↗
+          {CATEGORY_LABELS[article.category]}<ArrowUpRight />
         </Link>
       </div>
       <h3>
@@ -58,7 +59,7 @@ function SecondaryReading({
           ))}
         </span>
         <span className="v3-second__go" aria-hidden="true">
-          ↗
+          <ArrowUpRight />
         </span>
       </Link>
     </article>

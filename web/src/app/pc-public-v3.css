@@ -105,6 +105,18 @@
   flex-shrink: 0;
 }
 
+/* 行动点箭头（V3Arrows） */
+.pc-public-shell .v3-arrow {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  /* vertical-align: middle 以 x 高度为准，上移到汉字字面中心。 */
+  position: relative;
+  top: -0.08em;
+}
+
 .pc-public-shell :focus-visible,
 .pc-public-shell input:focus,
 .pc-public-shell textarea:focus,
@@ -3369,6 +3381,11 @@
 .pc-public-shell .v2-skill-template__actions .v2-btn { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
 .pc-public-shell .v2-skill-template__body { font-family: var(--font-v3-mono); font-size: 13px; line-height: 1.9; }
 
+/* ---------- 行动点箭头 ---------- */
+
+.pc-public-shell :is(.v2-btn, .v2-link-more, .v3-text-link, .v3-read-link, .v3-second__cat) > .v3-arrow { top: 0; }
+.pc-public-shell :is(.v2-btn:not(.v3-btn-cover), .v2-link-more, .v3-text-link, .v3-read-link, .v3-second__cat):has(> .v3-arrow) { gap: 0.3em; }
+
 /* ---------- 窄桌面 ---------- */
 
 @media (min-width: 1024px) and (max-width: 1279px) {
@@ -3569,6 +3586,7 @@
   .pc-public-shell .v3-micro__caption { flex-direction: column; gap: 2px; }
   .pc-public-shell .v3-spread__side { padding: 28px 0 0; border-top: 1px solid var(--v3-rule); }
   .pc-public-shell .v3-entry { grid-template-columns: 28px minmax(0, 1fr) 16px; gap: 8px; }
+  .pc-public-shell .v3-entry__go .v3-arrow { width: 16px; height: 16px; }
   /* 详情 */
   .pc-public-shell .v2-article-hero h1 { font-size: 26px; }
   .pc-public-shell .v2-article-layout,

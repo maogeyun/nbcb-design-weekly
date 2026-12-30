@@ -6,6 +6,7 @@ import { formatIssueLabel } from '@/lib/v2-content';
 import { issueYear, pad2, resolveCoverHeadline, resolveCoverThemes } from '@/lib/v3-editorial';
 import { OCTOPUS_PATH } from '@/components/v3/octopus-path';
 import { RegisterMarks } from '@/components/v3/PrintMarks';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
 
 const rings = (cx: number, cy: number, radii: number[]) =>
   radii.map((r) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join('');
@@ -136,7 +137,7 @@ export function IssueCover({
                   <small>{theme.meta}</small>
                 </span>
                 <span className="v3-vellum__go" aria-hidden="true">
-                  ↗
+                  <ArrowUpRight />
                 </span>
               </Link>
             ))}

@@ -5,6 +5,7 @@ import type { Article } from '@/types';
 import { formatReadingTimeLabel } from '@/lib/v2-content';
 import { pad2 } from '@/lib/v3-editorial';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
 
 interface FeaturedArticleCardProps {
   article: Article;
@@ -35,7 +36,7 @@ export function FeaturedArticleCard({
         <p>{article.introduction}</p>
       </div>
       <span className="v3-entry__go" aria-hidden="true">
-        ↗
+        <ArrowUpRight />
       </span>
     </Link>
   );

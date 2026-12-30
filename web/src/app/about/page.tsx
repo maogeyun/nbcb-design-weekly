@@ -6,6 +6,7 @@ import { formatIssueLabel, padIssueNumber } from '@/lib/v2-content';
 import { CATEGORY_LABELS } from '@/lib/constants';
 import { pageTitle } from '@/lib/page-title';
 import { SectionHead } from '@/components/v3/PrintMarks';
+import { ArrowRight } from '@/components/v3/V3Arrows';
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle('关于周刊') },
@@ -100,7 +101,7 @@ export default function AboutPage() {
               </span>
               <strong>{CATEGORY_LABELS[column.key]}</strong>
               <p>{column.desc}</p>
-              <span className="v2-about-column__more">查看{CATEGORY_LABELS[column.key]}归档 →</span>
+              <span className="v2-about-column__more">查看{CATEGORY_LABELS[column.key]}归档 <ArrowRight /></span>
             </Link>
           ))}
         </div>
@@ -178,7 +179,7 @@ export default function AboutPage() {
               欢迎推荐一线设计好文、补充来源白名单，或反馈外链失效与摘要纠偏问题：
             </p>
             <Link href="/search" className="v2-about-feedback v3-text-link">
-              前往全站检索，反馈内容建议或链接问题 →
+              <span>前往全站检索，反馈内容建议或链接问题&nbsp;<ArrowRight /></span>
             </Link>
             {latest ? (
               <Link href={`/weekly/${latest.id}`} className="v2-btn v2-btn--primary">

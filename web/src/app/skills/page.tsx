@@ -24,6 +24,7 @@ import { IconSearch } from '@/components/v2/PublicIcons';
 import { SKILL_APPLICABLE_ROLE, skillDownloadLabel } from '@/lib/skill-display';
 import { pad2, skillCode } from '@/lib/v3-editorial';
 import { IndexTab, type IndexTabTone } from '@/components/v3/IndexTab';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
 
 const FEATURED_TONES: IndexTabTone[] = ['blue', 'ink', 'wash'];
 
@@ -73,7 +74,7 @@ function SkillSpecimenCard({
       <p>{skill.introduction}</p>
       <div className="v2-skill-card__foot">
         <Link href={`/skills/${skill.id}`} className="v2-link-more" onClick={onOpenDetail}>
-          查看详情 ↗
+          查看详情<ArrowUpRight />
         </Link>
         {download ? (
           <a
@@ -253,7 +254,7 @@ export default function SkillsPage() {
               >
                 <span className="v3-tab__foot">
                   <span className="v3-tab__stage">适用：{SKILL_APPLICABLE_ROLE}</span>
-                  <span className="v3-tab__cta">查看详情 ↗</span>
+                  <span className="v3-tab__cta">查看详情 <ArrowUpRight /></span>
                 </span>
               </IndexTab>
             ))}

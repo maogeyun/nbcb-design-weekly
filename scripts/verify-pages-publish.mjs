@@ -243,6 +243,170 @@ function verifyBrand(root, errors) {
   }
 }
 
+// iOS Safari 会把斜向 Unicode 箭头渲染成彩色 Emoji，公开站行动点必须用内联 SVG。
+// 这里一律写成转义，避免校验脚本自身命中。
+const DIAGONAL_ARROWS = ['\u2196', '\u2197', '\u2198', '\u2199'];
+const DIAGONAL_ARROW_RE = /[\u2196-\u2199]/g;
+const ARROW_ENTITIES = {
+  nwarr: '\u2196',
+  nearr: '\u2197',
+  searr: '\u2198',
+  swarr: '\u2199',
+  NorthWestArrow: '\u2196',
+  NorthEastArrow: '\u2197',
+  SouthEastArrow: '\u2198',
+  SouthWestArrow: '\u2199',
+  UpperLeftArrow: '\u2196',
+  UpperRightArrow: '\u2197',
+  LowerRightArrow: '\u2198',
+  LowerLeftArrow: '\u2199',
+};
+const ARROW_ENTITY_RE = new RegExp(`&(${Object.keys(ARROW_ENTITIES).join('|')});`, 'g');
+const ARROW_SOURCE_RE = /\.(?:[cm]?[jt]sx?|css|scss|html|mdx?|svg)$/i;
+const ARROW_HINT = '斜向箭头在 iOS Safari 会显示为彩色 Emoji，请改用 web/src/components/v3/V3Arrows.tsx';
+const CONTENT_CONTEXT = 4;
+
+function arrowFromCode(code) {
+  return code >= 0x2196 && code <= 0x2199 ? String.fromCharCode(code) : null;
+}
+
+function decodeArrowEscapes(text) {
+  const swap = (radix) => (match, digits) => arrowFromCode(parseInt(digits, radix)) ?? match;
+  return text
+    .replace(/&#x0*([0-9a-f]{1,6});?/gi, swap(16))
+    .replace(/&#0*([0-9]{1,7});?/g, swap(10))
+    .replace(ARROW_ENTITY_RE, (_, name) => ARROW_ENTITIES[name])
+    .replace(/\\+u\{0*([0-9a-f]{1,6})\}/gi, swap(16))
+    .replace(/\\+u([0-9a-f]{4})/gi, swap(16))
+    .replace(/\\0{0,2}(219[6-9])(?![0-9a-f])[ \t]?/gi, swap(16));
+}
+
+function codePointLabel(char) {
+  return `U+${char.charCodeAt(0).toString(16).toUpperCase()}`;
+}
+
+function findDiagonalArrows(text) {
+  return [...new Set(decodeArrowEscapes(text).match(DIAGONAL_ARROW_RE) ?? [])];
+}
+
+function verifySourceArrows(srcRoot, errors) {
+  if (!fs.existsSync(srcRoot)) {
+    push(errors, 'MISSING_SOURCE', `缺少公开站源码目录 ${srcRoot}`);
+    return;
+  }
+  const visit = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== 'admin') visit(fullPath);
+      } else if (entry.isFile() && ARROW_SOURCE_RE.test(entry.name)) {
+        const hits = findDiagonalArrows(fs.readFileSync(fullPath, 'utf8'));
+        if (hits.length) {
+          const rel = path.relative(srcRoot, fullPath).split(path.sep).join('/');
+          push(errors, 'EMOJI_ARROW', `web/src/${rel} 含 ${hits.map(codePointLabel).join(' ')}：${ARROW_HINT}`);
+        }
+      }
+    }
+  };
+  visit(srcRoot);
+}
+
+/** 只保留文字、数字和斜向箭头，抹平空白与 Markdown 标记。 */
+function normalizeArrowText(text) {
+  return decodeArrowEscapes(text)
+    .replace(/&(?:[a-z]+|#x?[0-9a-f]+);/gi, '')
+    .replace(/[^\p{L}\p{N}\u2196-\u2199]/gu, '');
+}
+
+/** 记录文章、技能正文里每处斜向箭头的前后文，渲染结果中同源的出现予以放行。 */
+function collectContentArrows(root) {
+  const signatures = [];
+  const add = (value) => {
+    if (Array.isArray(value)) return value.forEach(add);
+    if (value && typeof value === 'object') return Object.values(value).forEach(add);
+    if (typeof value !== 'string' || !findDiagonalArrows(value).length) return;
+    const text = normalizeArrowText(value.replace(/\]\([^)]*\)/g, ']').replace(/<[^>]+>/g, ''));
+    for (const match of text.matchAll(DIAGONAL_ARROW_RE)) {
+      signatures.push({
+        char: match[0],
+        before: text.slice(Math.max(0, match.index - CONTENT_CONTEXT), match.index),
+        after: text.slice(match.index + 1, match.index + 1 + CONTENT_CONTEXT),
+      });
+    }
+  };
+  const dataDir = path.join(root, 'static-data');
+  if (fs.existsSync(dataDir)) {
+    walk(dataDir, (fullPath, entry) => {
+      if (!entry.isFile() || !entry.name.endsWith('.json')) return;
+      const raw = fs.readFileSync(fullPath, 'utf8');
+      if (!findDiagonalArrows(raw).length) return;
+      try {
+        add(JSON.parse(raw));
+      } catch {
+        // 损坏的数据由清单校验报告。
+      }
+    });
+  }
+  return signatures;
+}
+
+function isContentArrow(signatures, char, before, after) {
+  return signatures.some((sig) => {
+    if (sig.char !== char) return false;
+    const need = Math.min(2, sig.before.length + sig.after.length);
+    if (need === 0) return false;
+    let matched = 0;
+    if (sig.before && before.endsWith(sig.before)) matched += sig.before.length;
+    if (sig.after && after.startsWith(sig.after)) matched += sig.after.length;
+    return matched >= need;
+  });
+}
+
+function findUiArrows(text, signatures) {
+  if (!findDiagonalArrows(text).length) return [];
+  const normalized = normalizeArrowText(text);
+  const hits = new Set();
+  for (const { 0: char, index } of normalized.matchAll(DIAGONAL_ARROW_RE)) {
+    const before = normalized.slice(Math.max(0, index - CONTENT_CONTEXT), index);
+    const after = normalized.slice(index + 1, index + 1 + CONTENT_CONTEXT);
+    if (!isContentArrow(signatures, char, before, after)) hits.add(char);
+  }
+  return [...hits];
+}
+
+function findHtmlArrows(html, signatures) {
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  if (!findDiagonalArrows(markup).length) return [];
+  const hits = new Set(findUiArrows(markup.replace(/<[^>]*>/g, ''), signatures));
+  for (const [tag] of markup.matchAll(/<[^>]*>/g)) {
+    for (const [, value] of tag.matchAll(/="([^"]*)"/g)) {
+      for (const char of findUiArrows(value, signatures)) hits.add(char);
+    }
+  }
+  return [...hits];
+}
+
+function verifyStaticArrows(root, errors) {
+  const signatures = collectContentArrows(root);
+  walk(root, (fullPath, entry) => {
+    if (!entry.isFile()) return;
+    const rel = path.relative(root, fullPath).split(path.sep).join('/');
+    if (/^(?:static-data|uploads|skills\/packages)\//.test(rel)) return;
+    let hits = [];
+    if (entry.name.endsWith('.html')) {
+      hits = findHtmlArrows(fs.readFileSync(fullPath, 'utf8'), signatures);
+    } else if (entry.name.endsWith('.css')) {
+      hits = findDiagonalArrows(fs.readFileSync(fullPath, 'utf8'));
+    } else if (rel.startsWith('_next/') && entry.name.endsWith('.js')) {
+      // 首页、归档、搜索等在客户端渲染，预渲染 HTML 里没有这些行动点。
+      hits = findUiArrows(fs.readFileSync(fullPath, 'utf8'), signatures);
+    }
+    if (hits.length) {
+      push(errors, 'EMOJI_ARROW', `${rel} 含 ${hits.map(codePointLabel).join(' ')}：${ARROW_HINT}`);
+    }
+  });
+}
+
 function verifyPublishDir(dir) {
   const errors = [];
   const resolved = path.resolve(dir);
@@ -281,6 +445,7 @@ function verifyPublishDir(dir) {
   });
 
   verifyBrand(resolved, errors);
+  verifyStaticArrows(resolved, errors);
 
   const manifestPath = path.join(resolved, 'static-data', 'manifest.json');
   const issuesPath = path.join(resolved, 'static-data', 'issues.json');
@@ -611,6 +776,10 @@ function printResult(result) {
 
 async function runDir(dir, { http: doHttp, expectReject }) {
   const result = verifyPublishDir(dir);
+  if (!expectReject) {
+    verifySourceArrows(path.join(REPO_ROOT, 'web', 'src'), result.errors);
+    result.ok = result.errors.length === 0;
+  }
   if (result.ok && doHttp) {
     result.errors.push(...(await httpCheck(dir, result.summary)));
     result.ok = result.errors.length === 0;
@@ -736,6 +905,81 @@ async function selfTest() {
     fs.rmSync(legacyAsset);
     fs.writeFileSync(path.join(brandRoot, 'broken.zip'), 'not a zip');
     if (!brandCodes(brandedHome).includes('MISSING_ASSET')) failures.push('损坏的资源包应被拒绝');
+
+    const arrowSrc = path.join(temp, 'arrow-src');
+    const writeFixture = (root, rel, body) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), body);
+    };
+    const sourceArrowCodes = (rel, body) => {
+      writeFixture(arrowSrc, rel, body);
+      const errors = [];
+      verifySourceArrows(arrowSrc, errors);
+      fs.rmSync(path.join(arrowSrc, rel));
+      return errors.map((error) => error.code);
+    };
+    const [nw, ne, se, sw] = DIAGONAL_ARROWS;
+    writeFixture(arrowSrc, 'components/v3/V3Arrows.tsx', '<svg fill="none" stroke="currentColor" />');
+    writeFixture(arrowSrc, 'app/admin/page.tsx', `<a>后台 ${ne}</a>`);
+    writeFixture(arrowSrc, 'components/admin/AdminShell.tsx', `<a>后台 ${ne}</a>`);
+    writeJson(path.join(arrowSrc, 'mocks', 'seed.json'), { introduction: `增长 ${ne}` });
+    if (sourceArrowCodes('app/about/page.tsx', '<p>需求 \u2192 设计目标</p>').length) {
+      failures.push('SVG 箭头、内容流程箭头、/admin 与数据 JSON 应通过');
+    }
+    for (const char of [ne, nw, se, sw]) {
+      if (!sourceArrowCodes('components/Cta.tsx', `<a>阅读全文 ${char}</a>`).includes('EMOJI_ARROW')) {
+        failures.push(`源码中的 ${codePointLabel(char)} 应被拒绝`);
+      }
+    }
+    const hex = ne.charCodeAt(0).toString(16);
+    const escaped = [
+      ['components/Cta.tsx', `<a>阅读全文 ${ne}\uFE0E</a>`],
+      ['components/Cta.tsx', `const a = '\\u${hex}';`],
+      ['components/Cta.tsx', `const a = '\\u{${hex}}';`],
+      ['components/Cta.tsx', `<a>&#x${hex};</a>`],
+      ['components/Cta.tsx', `<a>&#${ne.charCodeAt(0)};</a>`],
+      ['components/Cta.tsx', '<a>&nearr;</a>'],
+      ['app/pc-public-v3.css', `a::after { content: "${ne}"; }`],
+      ['app/pc-public-v3.css', `a::after { content: "\\${hex}"; }`],
+    ];
+    for (const [rel, body] of escaped) {
+      if (!sourceArrowCodes(rel, body).includes('EMOJI_ARROW')) failures.push(`${rel} 中的 ${body} 应被拒绝`);
+    }
+
+    const arrowRoot = path.join(temp, 'arrow-site');
+    const staticArrowCodes = (rel, body) => {
+      writeFixture(arrowRoot, rel, body);
+      const errors = [];
+      verifyStaticArrows(arrowRoot, errors);
+      fs.rmSync(path.join(arrowRoot, rel));
+      return errors.map((error) => error.code);
+    };
+    writeJson(path.join(arrowRoot, 'static-data', 'skills', 'demo.json'), {
+      data: { content: `## 趋势\n\n**留存率**持续上升${ne}，见[季度报告](https://example.com/report)${se}说明` },
+    });
+    const contentHtml =
+      `<h2>趋势</h2><p><strong>留存率</strong>持续上升<!-- -->${ne}，见<a href="https://example.com/report">季度报告</a>${se}说明</p>` +
+      `<script>self.__next_f.push([1,"${nw}"])</script><a>阅读全文<svg aria-hidden="true"></svg></a>`;
+    if (staticArrowCodes('skills/demo/index.html', contentHtml).length) {
+      failures.push('正文数据中的斜向箭头与 RSC 数据脚本应放行');
+    }
+    for (const char of DIAGONAL_ARROWS) {
+      if (!staticArrowCodes('index.html', `${contentHtml}<a>查看详情 ${char}</a>`).includes('EMOJI_ARROW')) {
+        failures.push(`静态页中的 ${codePointLabel(char)} 应被拒绝`);
+      }
+    }
+    const staticCases = [
+      ['index.html', '<a aria-label="打开 &nearr;">x</a>'],
+      ['_next/static/css/a.css', `a::after{content:"\\${hex}"}`],
+      ['_next/static/chunks/a.js', `x={children:"查看详情 \\u${hex}"}`],
+    ];
+    for (const [rel, body] of staticCases) {
+      if (!staticArrowCodes(rel, body).includes('EMOJI_ARROW')) failures.push(`${rel} 中的斜向箭头应被拒绝`);
+    }
+    writeFixture(arrowRoot, 'index.html', `<a>${ne}</a>`);
+    if (!verifyPublishDir(arrowRoot).errors.some((error) => error.code === 'EMOJI_ARROW')) {
+      failures.push('发布目录校验应包含斜向箭头门禁');
+    }
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

@@ -12,6 +12,7 @@ import {
 import { preferredArticleSummary, preferredSkillSummary } from '@/lib/search-match';
 import { HighlightText } from '@/components/v2/HighlightText';
 import { IconSearch } from '@/components/v2/PublicIcons';
+import { ArrowDown, ArrowRight, ArrowUp } from '@/components/v3/V3Arrows';
 
 const HOT_KEYWORDS = ['设计系统', '智能 UI', '摩擦设计', '同理心地图', '视觉验收'];
 
@@ -284,9 +285,9 @@ export function CommandSearchPanel({
 
         {query.trim() && !loading && items.length > 0 ? (
           <div className="v2-cmdk__foot">
-            <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
+            <span><ArrowUp /><ArrowDown /><span className="v3-sr-only">上下方向键</span> 切换 · Enter 打开 · Esc 关闭</span>
             <button type="button" className="v2-link-more" onClick={() => goSearchPage(query)}>
-              查看全部结果 →
+              查看全部结果<ArrowRight />
             </button>
           </div>
         ) : null}

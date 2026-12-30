@@ -5,6 +5,7 @@ import type { Skill } from '@/types';
 import { pickIndexSkills } from '@/lib/v3-editorial';
 import { SectionHead } from '@/components/v3/PrintMarks';
 import { IndexTab, type IndexTabTone } from '@/components/v3/IndexTab';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
 
 const TONES: IndexTabTone[] = ['blue', 'gray', 'ink', 'gray', 'wash'];
 const MOBILE_TONES: IndexTabTone[] = ['blue', 'gray', 'ink', 'wash'];
@@ -26,22 +27,22 @@ export function HomeArchiveCTA({ skills }: { skills: Skill[] }) {
         en="Methods index"
         extra={
           <Link href="/skills" className="v3-text-link">
-            <span className="v3-only-desk">打开完整技能库 ({skills.length}) ↗</span>
-            <span className="v3-only-mob">查看全部 ↗</span>
+            <span className="v3-only-desk">打开完整技能库 ({skills.length}) <ArrowUpRight /></span>
+            <span className="v3-only-mob">查看全部 <ArrowUpRight /></span>
           </Link>
         }
       />
       <div className="v3-tabs v3-tabs--home">
         {picked.map((skill, index) => (
           <IndexTab key={skill.id} skill={skill} index={index + 1} tone={TONES[index]}>
-            <span className="v3-tab__cta">查看模板与步骤 ↗</span>
+            <span className="v3-tab__cta">查看模板与步骤 <ArrowUpRight /></span>
           </IndexTab>
         ))}
       </div>
       <div className="v3-tabs v3-tabs--quad">
         {mobile.map((skill, index) => (
           <IndexTab key={skill.id} skill={skill} index={index + 1} tone={MOBILE_TONES[index]}>
-            <span className="v3-tab__cta">打开模板 ↗</span>
+            <span className="v3-tab__cta">打开模板 <ArrowUpRight /></span>
           </IndexTab>
         ))}
       </div>
