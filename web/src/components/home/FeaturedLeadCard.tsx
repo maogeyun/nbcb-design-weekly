@@ -3,14 +3,9 @@
 import Link from 'next/link';
 import type { Article } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
-import {
-  formatReadingTimeLabel,
-  resolveFocusTags,
-  resolveInfographic,
-  resolveKeyPoints,
-} from '@/lib/v2-content';
+import { CATEGORY_LABELS } from '@/lib/constants';
+import { estimateReadingMinutes, resolveInfographic, resolveKeyPoints } from '@/lib/v2-content';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
-import { IconArrowRight } from '@/components/v2/PublicIcons';
 import { FeaturedMicroPreview } from './FeaturedMicroPreview';
 
 interface FeaturedLeadCardProps {
@@ -19,58 +14,39 @@ interface FeaturedLeadCardProps {
   issueNumber: number;
 }
 
-export function FeaturedLeadCard({
-  article,
-  issueId,
-  issueNumber,
-}: FeaturedLeadCardProps) {
-  const infographic = resolveInfographic(article);
-  const keyPoints = resolveKeyPoints(article);
-  const focusTags = resolveFocusTags(article).slice(0, 3);
-  const hasPreview = Boolean(infographic) || keyPoints.length > 0;
+export function FeaturedLeadCard({ article, issueId, issueNumber }: FeaturedLeadCardProps) {
+  const href = buildAppHref(`/article/${article.id}`, { from: 'home', issueId, issueNumber });
+  const minutes = estimateReadingMinutes(article.introduction);
 
   return (
-    <Link
-      href={buildAppHref(`/article/${article.id}`, {
-        from: 'home',
-        issueId,
-        issueNumber,
-      })}
-      className={`v2-featured-lead${hasPreview ? '' : ' is-intro-relaxed'}`}
-      data-featured-lead="true"
-    >
-      <div className="v2-featured-lead__top">
-        <span className="v2-featured-lead__marks">
+    <article className="v2-featured-lead v2-article-card--lead v3-lead" data-featured-lead="true">
+      <div className="v3-kicker">
+        <span className="v2-featured-lead__badge v3-lead__badge">主推 01</span>
+        <span className="v3-only-desk v3-kicker__more">
           <V2CategoryChip category={article.category} />
-          <span className="v2-featured-lead__badge">本期首推</span>
-        </span>
-        <span className="v2-featured-lead__source">
-          {article.source_name} · {article.published_at}
-        </span>
-      </div>
-      <div className="v2-featured-lead__copy">
-        <h3>{article.title}</h3>
-        <p>{article.introduction}</p>
-      </div>
-      <FeaturedMicroPreview infographic={infographic} keyPoints={keyPoints} />
-      <div className="v2-featured-lead__foot">
-        {focusTags.length > 0 ? (
-          <div className="v2-featured-lead__tags">
-            {focusTags.map((tag) => (
-              <span key={tag} className="v2-featured-lead__tag">
-                {tag}
-              </span>
-            ))}
-          </div>
-        ) : null}
-        <div className="v2-featured-lead__foot-row">
-          <span>{formatReadingTimeLabel(article.introduction)}</span>
-          <span className="v2-featured-lead__more">
-            查看导读
-            <IconArrowRight size={14} />
+          <span>
+            {article.source_name} · {article.published_at} · 预计阅读 {minutes} 分钟
           </span>
-        </div>
+        </span>
+        <span className="v3-only-mob">
+          {CATEGORY_LABELS[article.category]} · {minutes} 分钟阅读
+        </span>
       </div>
-    </Link>
+      <h3 className="v3-lead__title">
+        <Link href={href}>{article.title}</Link>
+      </h3>
+      <div className="v3-lead__summary">
+        <p>{article.introduction}</p>
+        <Link href={href} className="v3-read-link">
+          阅读全文 ↗
+        </Link>
+      </div>
+      <FeaturedMicroPreview
+        infographic={resolveInfographic(article)}
+        keyPoints={resolveKeyPoints(article)}
+        articleId={article.id}
+        issueNumber={issueNumber}
+      />
+    </article>
   );
 }

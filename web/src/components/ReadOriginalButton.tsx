@@ -1,9 +1,8 @@
 'use client';
 
-import { Button, Tooltip } from 'antd';
-import { ExportOutlined } from '@ant-design/icons';
 import type { LinkStatus } from '@/types';
 import { isStaticExportMode } from '@/lib/public-data-client';
+import { IconExternal } from '@/components/v2/PublicIcons';
 
 interface ReadOriginalButtonProps {
   url: string;
@@ -38,26 +37,18 @@ export function ReadOriginalButton({
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
-  const button = (
-    <Button
-      type="primary"
-      size={size}
-      block={block}
-      icon={showIcon ? <ExportOutlined /> : undefined}
+  return (
+    <button
+      type="button"
+      className={`v2-btn v2-btn--primary v3-read-original${size === 'large' ? '' : ' v2-btn--small'}${
+        block ? ' v3-btn--block' : ''
+      }`}
       disabled={broken}
+      title={broken ? '原文链接暂时无法访问' : undefined}
       onClick={handleClick}
     >
+      {showIcon ? <IconExternal size={14} /> : null}
       {label}
-    </Button>
+    </button>
   );
-
-  if (broken) {
-    return (
-      <Tooltip title="原文链接暂时无法访问">
-        <span className={block ? 'block w-full' : ''}>{button}</span>
-      </Tooltip>
-    );
-  }
-
-  return button;
 }

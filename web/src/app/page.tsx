@@ -3,11 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ArticleCategory, IssueHomePreview, Skill } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER, SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
-import {
-  fetchLatestIssuePreview,
-  fetchPublishedIssues,
-  fetchSkillsList,
-} from '@/lib/public-data-client';
+import { fetchLatestIssuePreview, fetchSkillsList } from '@/lib/public-data-client';
+import { buildAppHref } from '@/lib/app-link';
+import { SectionHead } from '@/components/v3/PrintMarks';
 import {
   resolveFeaturedArticles,
   resolveIssueArticles,
@@ -20,21 +18,15 @@ import { FeaturedArticleCard } from '@/components/home/FeaturedArticleCard';
 
 export default function HomePage() {
   const [latest, setLatest] = useState<IssueHomePreview | null>(null);
-  const [archiveCount, setArchiveCount] = useState(0);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [category, setCategory] = useState<ArticleCategory | 'all'>('all');
 
   useEffect(() => {
-    Promise.all([
-      fetchLatestIssuePreview(),
-      fetchPublishedIssues(),
-      fetchSkillsList(),
-    ])
-      .then(([issue, issues, skillList]) => {
+    Promise.all([fetchLatestIssuePreview(), fetchSkillsList()])
+      .then(([issue, skillList]) => {
         setLatest(issue);
-        setArchiveCount(issues.filter((item) => item.status === 'published').length);
         setSkills(skillList ?? []);
         setLoading(false);
       })
@@ -82,24 +74,12 @@ export default function HomePage() {
     );
   }
 
+  const ordered = [...featured, ...remaining];
+
   return (
-    <div className="v2-page">
-      <p
-        style={{
-          position: 'absolute',
-          width: 1,
-          height: 1,
-          overflow: 'hidden',
-          clip: 'rect(0 0 0 0)',
-        }}
-      >
-        {SITE_NAME}
-      </p>
-      <HomeHeroBanner
-        issue={latest}
-        archiveCount={archiveCount || 1}
-        articles={articles}
-      />
+    <div className="v2-page v3-home">
+      <p className="v3-sr-only">{SITE_NAME}</p>
+      <HomeHeroBanner issue={latest} articles={articles} />
       <FeaturedArticlesSection
         issueId={latest.id}
         issueNumber={latest.issue_number}
@@ -107,43 +87,50 @@ export default function HomePage() {
         articles={featured}
       />
 
-      <section>
-        <div className="v2-section-head" style={{ marginBottom: 16 }}>
-          <h2 className="v2-section-title">
-            {category === 'all' ? '本期其余文章' : `本期${CATEGORY_LABELS[category]}`}
-          </h2>
-          <div className="v2-filter-row">
-            <button
-              type="button"
-              className={`v2-filter-pill${category === 'all' ? ' is-active' : ''}`}
-              onClick={() => setCategory('all')}
-            >
-              全部 {remaining.length}
-            </button>
-            {CATEGORY_ORDER.map((key) => (
+      <section className="v3-more">
+        <SectionHead
+          title={category === 'all' ? '本期其余文章' : `本期${CATEGORY_LABELS[category]}`}
+          en="More in this issue"
+          extra={
+            <div className="v2-filter-row v3-filter-row--compact">
               <button
                 type="button"
-                key={key}
-                className={`v2-filter-pill${category === key ? ' is-active' : ''}`}
-                onClick={() => setCategory(key)}
+                className={`v2-filter-pill${category === 'all' ? ' is-active' : ''}`}
+                aria-pressed={category === 'all'}
+                onClick={() => setCategory('all')}
               >
-                {CATEGORY_LABELS[key]} {latest.category_counts[key]}
+                全部 {remaining.length}
               </button>
-            ))}
-          </div>
-        </div>
+              {CATEGORY_ORDER.map((key) => (
+                <button
+                  type="button"
+                  key={key}
+                  className={`v2-filter-pill${category === key ? ' is-active' : ''}`}
+                  aria-pressed={category === key}
+                  onClick={() => setCategory(key)}
+                >
+                  {CATEGORY_LABELS[key]} {latest.category_counts[key]}
+                </button>
+              ))}
+            </div>
+          }
+        />
         {filtered.length === 0 ? (
           <div className="v2-empty">
             {category === 'all' ? '本期文章已全部列入重点精读' : '本期暂无该分类文章'}
           </div>
         ) : (
-          <div className="v2-article-grid">
+          <div className="v2-article-grid v3-entries">
             {filtered.map((article) => (
               <FeaturedArticleCard
                 key={article.id}
                 article={article}
-                issueId={latest.id}
-                issueNumber={latest.issue_number}
+                index={ordered.findIndex((item) => item.id === article.id) + 1}
+                href={buildAppHref(`/article/${article.id}`, {
+                  from: 'home',
+                  issueId: latest.id,
+                  issueNumber: latest.issue_number,
+                })}
                 featuredMark={category !== 'all' && featuredIds.has(article.id)}
               />
             ))}

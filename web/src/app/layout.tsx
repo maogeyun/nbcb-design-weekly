@@ -2,8 +2,27 @@ import type { Metadata, Viewport } from 'next';
 import { AntdProvider } from '@/components/providers/AntdProvider';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
+import { getPublishedIssues } from '@/lib/store';
+import { getSkills } from '@/lib/skills-store';
+import { issueYear, type ShellStats } from '@/lib/v3-editorial';
 import './globals.css';
-import './pc-public-v2.css';
+import './pc-public-v3.css';
+
+function getShellStats(): ShellStats {
+  const published = getPublishedIssues().filter((issue) => issue.status === 'published');
+  const issues = published.map((issue) => ({
+    id: issue.id,
+    number: issue.issue_number,
+    year: issueYear(issue),
+  }));
+  return {
+    latest: issues[0] ?? null,
+    issues,
+    issueCount: published.length,
+    articleCount: published.reduce((sum, issue) => sum + issue.article_count, 0),
+    skillCount: getSkills().length,
+  };
+}
 
 export const metadata: Metadata = {
   title: {
@@ -37,14 +56,10 @@ export default function RootLayout({
     <html lang="zh-CN">
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body suppressHydrationWarning>
         <AntdProvider>
-          <PublicShell>{children}</PublicShell>
+          <PublicShell stats={getShellStats()}>{children}</PublicShell>
         </AntdProvider>
       </body>
     </html>

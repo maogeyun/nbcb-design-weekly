@@ -6,12 +6,9 @@ import type { ArticleCategory, IssueDetail, IssueSummary } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 import { buildAppHref } from '@/lib/app-link';
 import { filterArticlesByCategory, parseArticleCategory } from '@/lib/article-utils';
-import {
-  formatIssueLabel,
-  padIssueNumber,
-  resolveReadingThemes,
-  splitCoverSummaryParagraphs,
-} from '@/lib/v2-content';
+import { estimateReadingMinutes, splitCoverSummaryParagraphs } from '@/lib/v2-content';
+import { coverPhrase, formatIssueYearLabel, pad2, resolveCoverHeadline } from '@/lib/v3-editorial';
+import { preferredArticleSummary } from '@/lib/search-match';
 import {
   getServerSearchSnapshot,
   getWindowSearchSnapshot,
@@ -25,13 +22,11 @@ export function WeeklyPageClient({
   prevIssue,
   nextIssue,
   publishedCount,
-  articleTotal,
 }: {
   issue: IssueDetail;
   prevIssue: IssueSummary | null;
   nextIssue: IssueSummary | null;
   publishedCount: number;
-  articleTotal: number;
 }) {
   const search = useSyncExternalStore(
     subscribeWindowSearch,
@@ -45,8 +40,7 @@ export function WeeklyPageClient({
   const rawCategory = urlParams.get('category');
   const category = parseArticleCategory(rawCategory);
   const from = urlParams.get('from');
-  const [copied, setCopied] = useState(false);
-  const themes = resolveReadingThemes(issue);
+  const [expanded, setExpanded] = useState(false);
   const summaryParagraphs = splitCoverSummaryParagraphs(issue.cover_summary ?? '');
 
   const syncUrl = (nextCategory?: ArticleCategory | null, nextFrom = from) => {
@@ -71,82 +65,78 @@ export function WeeklyPageClient({
 
   const weeklyFrom = from === 'archive' ? 'archive' : 'home';
 
-  const handleShare = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  };
+  const issueHref = (id: string) => buildAppHref(`/weekly/${id}`, { from: weeklyFrom });
+  const visibleParagraphs = expanded ? summaryParagraphs : summaryParagraphs.slice(0, 1);
+  const totalMinutes = filtered.reduce(
+    (sum, article) => sum + estimateReadingMinutes(article.introduction),
+    0,
+  );
 
   return (
-    <div className="v2-page">
-      <section
-        className={`v2-home-hero v2-glass-3${themes.length === 0 ? ' v2-home-hero--solo' : ''}`}
-      >
-        <div>
-          <div className="v2-issue-hero-head">
-            <div className="v2-issue-badge v2-issue-badge--solid">
-              {padIssueNumber(issue.issue_number)}
-              <small>本期</small>
-            </div>
-            <div>
-              <h1 className="v2-page-title">{formatIssueLabel(issue)}</h1>
-              <p className="v2-page-desc">
-                {issue.publish_date} 发布 · 共 {issue.article_count} 篇精选 · {CATEGORY_LABELS.ui_design}{' '}
-                {issue.category_counts.ui_design} / {CATEGORY_LABELS.design_experience}{' '}
-                {issue.category_counts.design_experience} / {CATEGORY_LABELS.ai_frontier}{' '}
-                {issue.category_counts.ai_frontier}
-              </p>
-            </div>
-            <div className="v2-home-hero__actions" style={{ marginTop: 0 }}>
-              <Link href="/archive" className="v2-btn v2-btn--ghost v2-btn--small">
-                ← 返回往期归档
-              </Link>
-              <button
-                type="button"
-                className="v2-btn v2-btn--ghost v2-btn--small"
-                onClick={handleShare}
-              >
-                {copied ? '已复制' : '分享本期'}
-              </button>
-            </div>
-          </div>
+    <div className="v2-page v3-weekly">
+      <section className="v3-issue-head">
+        <div className="v3-issue-head__copy">
+          <p className="v3-issue-head__kicker">
+            <i aria-hidden="true" />
+            <b>ISSUE NO.{pad2(issue.issue_number)}</b>
+            <span>· {issue.publish_date} 发布</span>
+          </p>
+          <h1>
+            {formatIssueYearLabel(issue)} · {coverPhrase(resolveCoverHeadline(issue, issue.articles))}
+          </h1>
           {summaryParagraphs.length > 0 ? (
-            <div className="v2-issue-lead">
-              <div className="v2-kicker">卷首导语</div>
-              {summaryParagraphs.map((paragraph) => (
-                <p className="v2-home-hero__summary" key={paragraph}>
-                  {paragraph}
-                </p>
+            <div className="v3-issue-head__lead" id="issue-editorial">
+              {visibleParagraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
           ) : null}
+          {summaryParagraphs.length > 1 ? (
+            <button
+              type="button"
+              className="v3-text-link v3-issue-head__more"
+              aria-expanded={expanded}
+              aria-controls="issue-editorial"
+              onClick={() => setExpanded((open) => !open)}
+            >
+              {expanded ? '收起编者导语 ↑' : '展开完整编者导语 ↓'}
+            </button>
+          ) : null}
         </div>
-        {themes.length > 0 ? (
-          <aside className="v2-theme-panel v2-glass-2">
-            <h2>本期阅读主线</h2>
-            {themes.map((theme, index) => (
-              <div className="v2-theme-item" key={`${theme.title}-${index}`}>
-                <span className="v2-theme-index">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <strong>{theme.title}</strong>
-                  <span>{theme.subtitle}</span>
-                </div>
-              </div>
-            ))}
-          </aside>
-        ) : null}
+
+        <aside className="v3-facts" aria-label="本期信息">
+          <h2>本期信息 · ISSUE FACTS</h2>
+          <strong className="v3-facts__total">收录 {issue.article_count} 篇</strong>
+          <p className="v3-facts__cats">
+            {CATEGORY_ORDER.map((key) => `${CATEGORY_LABELS[key]} ${issue.category_counts[key] ?? 0}`).join(
+              ' · ',
+            )}
+          </p>
+          <div className="v3-actions">
+            {prevIssue ? (
+              <Link href={issueHref(prevIssue.id)} className="v2-btn v2-btn--ghost v2-btn--small">
+                ← 第 {prevIssue.issue_number} 期
+              </Link>
+            ) : null}
+            {nextIssue ? (
+              <Link href={issueHref(nextIssue.id)} className="v2-btn v2-btn--ghost v2-btn--small">
+                第 {nextIssue.issue_number} 期 →
+              </Link>
+            ) : null}
+            <Link href="/archive" className="v2-btn v2-btn--ghost v2-btn--small">
+              返回归档
+            </Link>
+          </div>
+        </aside>
       </section>
 
       <div className="v2-toolbar-dock">
-        <div className="v2-toolbar v2-toolbar--sticky v2-glass-2">
+        <div className="v2-toolbar v2-toolbar--sticky">
           <div className="v2-filter-row">
             <button
               type="button"
               className={`v2-filter-pill${!category ? ' is-active' : ''}`}
+              aria-pressed={!category}
               onClick={() => {
                 syncUrl(null);
               }}
@@ -158,6 +148,7 @@ export function WeeklyPageClient({
                 type="button"
                 key={key}
                 className={`v2-filter-pill${category === key ? ' is-active' : ''}`}
+                aria-pressed={category === key}
                 onClick={() => {
                   syncUrl(key);
                 }}
@@ -166,9 +157,7 @@ export function WeeklyPageClient({
               </button>
             ))}
           </div>
-          <span className="v2-section-meta">
-            按编辑部推荐顺序排列 · 共 {filtered.length} 篇深度导读
-          </span>
+          <span className="v2-section-meta v3-weekly__total">预计共 {totalMinutes} 分钟</span>
         </div>
       </div>
 
@@ -177,81 +166,51 @@ export function WeeklyPageClient({
           本期暂无{category ? CATEGORY_LABELS[category] : ''}文章
         </div>
       ) : (
-        <div className="v2-filter-fade v2-article-grid" key={category ?? 'all'}>
+        <div className="v2-filter-fade v2-article-grid v3-cross-grid" key={category ?? 'all'}>
           {filtered.map((article) => (
             <Link
               key={article.id}
+              className="v2-article-card v3-cell"
               href={buildAppHref(`/article/${article.id}`, {
                 from: 'weekly',
                 issueId: issue.id,
                 issueNumber: issue.issue_number,
                 weeklyFrom,
               })}
-              className="v2-article-card v2-glass-2"
             >
-              <div className="v2-article-card__meta">
+              <span className="v3-cell__top">
+                <span className="v3-cell__num">{pad2(issue.articles.indexOf(article) + 1)}</span>
                 <V2CategoryChip category={article.category} />
-                <span>{article.published_at.slice(5)}</span>
-              </div>
-              <h3>{article.title}</h3>
-              <p>{article.introduction}</p>
-              <div className="v2-article-card__foot">
-                <span>{article.source_name}</span>
-                <span className="v2-link-more">查看导读</span>
-              </div>
+              </span>
+              <span className="v3-cell__meta">
+                {article.source_name} · {article.published_at} · 预计阅读{' '}
+                {estimateReadingMinutes(article.introduction)} 分钟
+              </span>
+              <h2>{article.title}</h2>
+              <p>{preferredArticleSummary(article)}</p>
+              <span className="v3-cell__go">阅读导读 ↗</span>
             </Link>
           ))}
         </div>
       )}
 
-      <div className="v2-pager">
+      <nav className="v3-issue-bar" aria-label="期次切换">
         {prevIssue ? (
-          <Link
-            href={buildAppHref(`/weekly/${prevIssue.id}`, {
-              from: weeklyFrom === 'archive' ? 'archive' : 'home',
-            })}
-            className="v2-glass-2"
-          >
-            <span>← 上一期</span>
-            <strong>
-              {formatIssueLabel(prevIssue)} · {prevIssue.publish_date} 发布
-            </strong>
+          <Link href={issueHref(prevIssue.id)} className="v3-text-link">
+            ← 上一期：{formatIssueYearLabel(prevIssue)}
           </Link>
         ) : (
-          <div className="v2-glass-2 v2-pager-placeholder">
-            <span>已是最早一期</span>
-            <strong>{formatIssueLabel(issue)}</strong>
-          </div>
+          <span className="v3-issue-bar__end">已是最早一期</span>
         )}
         {nextIssue ? (
-          <Link
-            href={buildAppHref(`/weekly/${nextIssue.id}`, {
-              from: weeklyFrom === 'archive' ? 'archive' : 'home',
-            })}
-            className="v2-glass-2"
-            style={{ textAlign: 'right' }}
-          >
-            <span>下一期 →</span>
-            <strong>
-              {formatIssueLabel(nextIssue)} · {nextIssue.publish_date} 发布
-            </strong>
+          <Link href={issueHref(nextIssue.id)} className="v3-text-link">
+            下一期：{formatIssueYearLabel(nextIssue)} →
           </Link>
-        ) : (
-          <Link href="/archive" className="v2-glass-2" style={{ textAlign: 'right' }}>
-            <span>全刊归档 →</span>
-            <strong>
-              查看全部 {publishedCount} 期归档（共 {articleTotal} 篇精选）
-            </strong>
-          </Link>
-        )}
-      </div>
-      {nextIssue ? (
-        <div className="v2-issue-archive-link">
-          <Link href="/archive" className="v2-btn v2-btn--ghost">
-            查看全部 {publishedCount} 期归档（共 {articleTotal} 篇精选） →
-          </Link>
-        </div>
-      ) : null}
+        ) : null}
+        <Link href="/archive" className="v3-text-link v3-issue-bar__all">
+          浏览全部 {publishedCount} 期归档 →
+        </Link>
+      </nav>
     </div>
   );
 }

@@ -15,6 +15,7 @@ import { HighlightText } from '@/components/v2/HighlightText';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 import { IconDownload, IconSearch, IconView } from '@/components/v2/PublicIcons';
 import { skillApplicabilityLabel } from '@/lib/skill-display';
+import { SectionHead } from '@/components/v3/PrintMarks';
 
 type SearchScope = 'all' | 'articles' | 'skills';
 
@@ -112,9 +113,11 @@ function SearchContent() {
 
   return (
     <div className="v2-page">
-      <section className="v2-search-hero v2-glass-3">
+      <section className="v2-search-hero">
         <div className="v2-section-head">
-          <h1 className="v2-page-title">全站检索</h1>
+          <h1 className="v2-page-title">
+            全站检索 <em lang="en">Search</em>
+          </h1>
           <span className="v2-section-meta">
             同步检索历期 {articleTotal} 篇精选文章与 {skillTotal} 项设计技能
           </span>
@@ -163,7 +166,7 @@ function SearchContent() {
             </button>
           ))}
         </div>
-        <div className="v2-toolbar" style={{ padding: 0, background: 'transparent', border: 0, boxShadow: 'none' }}>
+        <div className="v2-toolbar v3-search-tabs">
           <div className="v2-filter-row">
             <button
               type="button"
@@ -200,7 +203,7 @@ function SearchContent() {
       {!loading && !searched ? (
         <div className="v2-empty v2-empty--guide">
           <p>输入关键词，检索已发布文章与设计技能</p>
-          <div className="v2-home-hero__actions" style={{ justifyContent: 'center' }}>
+          <div className="v2-home-hero__actions v3-actions v3-actions--center">
             <Link href="/archive" className="v2-btn v2-btn--ghost">
               浏览往期归档
             </Link>
@@ -223,7 +226,7 @@ function SearchContent() {
       {!loading && searched && articles.length === 0 && skills.length === 0 ? (
         <div className="v2-empty v2-empty--guide">
           <p>未找到与「{initialQ}」相关的文章或技能</p>
-          <div className="v2-home-hero__actions" style={{ justifyContent: 'center' }}>
+          <div className="v2-home-hero__actions v3-actions v3-actions--center">
             <button
               type="button"
               className="v2-btn v2-btn--ghost"
@@ -246,27 +249,30 @@ function SearchContent() {
 
       {!loading && searched && scope !== 'skills' && articles.length > 0 ? (
         <section>
-          <div className="v2-section-head" style={{ marginBottom: 16 }}>
-            <h2 className="v2-section-title">
-              精选文章 <span className="v2-section-meta">共 {articles.length} 篇匹配</span>
-            </h2>
+          <SectionHead
+            title="精选文章"
+            en="Articles"
+            extra={
+              <>
+                <span className="v2-section-meta">共 {articles.length} 篇匹配</span>
             {articles.length > 4 && !showAllArticles ? (
               <button
                 type="button"
                 className="v2-link-more"
-                style={{ background: 'none', border: 0, cursor: 'pointer' }}
                 onClick={() => setShowAllArticles(true)}
               >
                 查看全部 {articles.length} 篇 →
               </button>
             ) : null}
-          </div>
+              </>
+            }
+          />
           <div className="v2-search-article-grid">
             {visibleArticles.map(({ article, issue_number, issue_id }) => (
               <Link
                 key={`${issue_id}-${article.id}`}
                 href={buildAppHref(`/article/${article.id}`, { from: 'search' })}
-                className="v2-article-card v2-glass-2"
+                className="v2-article-card"
               >
                 <div className="v2-article-card__meta">
                   <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
@@ -293,26 +299,29 @@ function SearchContent() {
 
       {!loading && searched && scope !== 'articles' && skills.length > 0 ? (
         <section>
-          <div className="v2-section-head" style={{ marginBottom: 16 }}>
-            <h2 className="v2-section-title">
-              匹配设计技能 <span className="v2-section-meta">共 {skills.length} 项匹配</span>
-            </h2>
+          <SectionHead
+            title="匹配设计技能"
+            en="Methods"
+            extra={
+              <>
+                <span className="v2-section-meta">共 {skills.length} 项匹配</span>
             {skills.length > 3 && !showAllSkills ? (
               <button
                 type="button"
                 className="v2-link-more"
-                style={{ background: 'none', border: 0, cursor: 'pointer' }}
                 onClick={() => setShowAllSkills(true)}
               >
                 查看全部 {skills.length} 项 →
               </button>
             ) : null}
-          </div>
+              </>
+            }
+          />
           <div className="v2-skill-grid">
             {visibleSkills.map((skill) => {
               const download = getSkillDownload(skill);
               return (
-                <article className="v2-skill-card v2-glass-2" key={skill.id}>
+                <article className={`v2-skill-card v3-stage--${skill.category}`} key={skill.id}>
                   <div className="v2-skill-card__meta">
                     <V2SkillCategoryChip category={skill.category} />
                     <span>{skillApplicabilityLabel(skill)}</span>

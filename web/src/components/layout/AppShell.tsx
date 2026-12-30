@@ -5,37 +5,39 @@ import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStor
 import { usePathname, useSearchParams } from 'next/navigation';
 import { MobileTabBar } from './MobileTabBar';
 import { PageFooter } from './PageFooter';
-import { SiteBrandLogo } from './SiteBrandLogo';
 import { BreadcrumbBar } from './BreadcrumbBar';
-import { BreadcrumbProvider } from './BreadcrumbProvider';
+import { BreadcrumbProvider, useBreadcrumbContextPageData } from './BreadcrumbProvider';
 import { SITE_NAME } from '@/lib/constants';
 import { fetchLatestIssueId } from '@/lib/public-data-client';
 import { resolveNavKey } from '@/lib/nav-active';
 import { normalizePathname } from '@/lib/path';
+import { pad2, type ShellIssue, type ShellStats } from '@/lib/v3-editorial';
 import { CommandSearchPanel } from '@/components/search/CommandSearchPanel';
 import { PublicToastProvider, PublicToastViewport } from '@/components/v2/PublicToast';
 import { IconSearch } from '@/components/v2/PublicIcons';
+import { BrandIcon, OctopusMark, PaperGrain } from '@/components/v3/PrintMarks';
 import {
   getShortcutLabelServerSnapshot,
   getShortcutLabelSnapshot,
   subscribeShortcutLabel,
 } from '@/lib/url-state';
-import '@/app/pc-public-v2.css';
 
 const NAV_ITEMS = [
   { key: '/weekly/current', label: '最新周刊' },
   { key: '/archive', label: '归档' },
-  { key: '/skills', label: '技能' },
+  { key: '/skills', label: '技能库' },
   { key: '/about', label: '关于' },
 ] as const;
 
 function HeaderNav({
   selectedKey,
+  skillCount,
 }: {
   selectedKey: ReturnType<typeof resolveNavKey>;
+  skillCount: number;
 }) {
   return (
-    <nav className="desktop-nav pc-public-header__nav" suppressHydrationWarning>
+    <nav className="pc-public-header__nav" aria-label="主导航" suppressHydrationWarning>
       {NAV_ITEMS.map((item) => {
         const isActive = item.key === selectedKey;
         const href = item.key === '/weekly/current' ? '/' : item.key;
@@ -47,7 +49,7 @@ function HeaderNav({
             aria-current={isActive ? 'page' : undefined}
             suppressHydrationWarning
           >
-            {item.label}
+            {item.key === '/skills' ? `${item.label}(${skillCount})` : item.label}
           </Link>
         );
       })}
@@ -57,8 +59,10 @@ function HeaderNav({
 
 function HeaderNavWithSearchParams({
   latestIssueId,
+  skillCount,
 }: {
   latestIssueId: string | null;
+  skillCount: number;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -67,39 +71,55 @@ function HeaderNavWithSearchParams({
     from: searchParams.get('from'),
     weeklyFrom: searchParams.get('weeklyFrom'),
   });
-  return <HeaderNav selectedKey={selectedKey} />;
+  return <HeaderNav selectedKey={selectedKey} skillCount={skillCount} />;
 }
 
-function HeaderSearchTrigger({
-  shortcutLabel,
-  onOpen,
-}: {
-  shortcutLabel: string;
-  onOpen: () => void;
-}) {
+function useCurrentIssue(stats: ShellStats, path: string): ShellIssue | null {
+  const pageData = useBreadcrumbContextPageData();
+  const routeId = path.match(/^\/weekly\/([^/]+)$/)?.[1];
+  const id = routeId ?? (path.startsWith('/article/') ? pageData?.issueId : undefined);
+  return stats.issues.find((issue) => issue.id === id) ?? stats.latest;
+}
+
+function Spine({ stats, path }: { stats: ShellStats; path: string }) {
+  const issue = useCurrentIssue(stats, path);
+  const number = issue ? pad2(issue.number) : '';
   return (
-    <button
-      type="button"
-      className="pc-public-header__search"
-      onClick={onOpen}
-      aria-haspopup="dialog"
-      aria-label="打开全站搜索"
-    >
-      <IconSearch size={15} />
-      <span className="pc-public-header__search-placeholder">搜索文章、期号或设计技能...</span>
-      <kbd className="pc-public-header__search-kbd">{shortcutLabel}</kbd>
-    </button>
+    <aside className="v3-spine" aria-label="书脊">
+      <span className="v3-spine__number" aria-hidden="true">
+        {number}
+      </span>
+      <i className="v3-spine__staple v3-spine__staple--top" aria-hidden="true" />
+      <span className="v3-spine__text" aria-hidden="true">
+        {issue ? `ISSUE NO.${number} · MOYU WEEKLY · ${issue.year}` : 'MOYU WEEKLY'}
+      </span>
+      <i className="v3-spine__staple v3-spine__staple--bottom" aria-hidden="true" />
+      <Link href="/" className="v3-spine__stamp" aria-label={`回到${SITE_NAME}首页`}>
+        <OctopusMark />
+      </Link>
+    </aside>
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+function HeaderIssue({ stats, path }: { stats: ShellStats; path: string }) {
+  const issue = useCurrentIssue(stats, path);
+  if (!issue) return null;
+  return <span className="v3-header__issue">NO.{pad2(issue.number)}</span>;
+}
+
+export function AppShell({
+  children,
+  stats,
+}: {
+  children: React.ReactNode;
+  stats: ShellStats;
+}) {
   const pathname = usePathname();
   const path = normalizePathname(pathname);
   const isAdmin = path.startsWith('/admin');
 
-  const [latestIssueId, setLatestIssueId] = useState<string | null>(null);
+  const [latestIssueId, setLatestIssueId] = useState<string | null>(stats.latest?.id ?? null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [headerScrolled, setHeaderScrolled] = useState(false);
   const shortcutLabel = useSyncExternalStore(
     subscribeShortcutLabel,
     getShortcutLabelSnapshot,
@@ -145,15 +165,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      setHeaderScrolled(window.scrollY > 8);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') {
         return;
@@ -179,39 +190,68 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <BreadcrumbProvider>
       <PublicToastProvider>
-        <div className="pc-public-shell">
-          <div className="pc-public-shell__blobs" aria-hidden>
-            <span className="pc-public-shell__blob pc-public-shell__blob--primary" />
-            <span className="pc-public-shell__blob pc-public-shell__blob--secondary" />
-            <span className="pc-public-shell__blob pc-public-shell__blob--primary-low" />
-            <span className="pc-public-shell__blob pc-public-shell__blob--secondary-low" />
-          </div>
-          <div className="pc-public-shell__frame">
-            <div className={`pc-public-header-wrap${headerScrolled ? ' is-scrolled' : ''}`}>
-              <header className="pc-public-header">
-                <Link
-                  href="/"
-                  aria-label={SITE_NAME}
-                  className="pc-public-header__brand"
-                  suppressHydrationWarning
-                >
-                  <SiteBrandLogo />
-                </Link>
-                <Suspense fallback={<HeaderNav selectedKey={fallbackKey} />}>
-                  <HeaderNavWithSearchParams latestIssueId={latestIssueId} />
-                </Suspense>
-                <HeaderSearchTrigger shortcutLabel={shortcutLabel} onOpen={openSearch} />
-              </header>
+        <div className={`pc-public-shell v3-shell${isHome ? ' v3-shell--home' : ''}`}>
+          <PaperGrain />
+          <Spine stats={stats} path={path} />
+          <div className="pc-public-shell__frame v3-main">
+            <div className="v3-binding" aria-hidden="true" />
+            <div className="pc-public-header-wrap">
+              <div className="v3-container">
+                <header className="pc-public-header">
+                  <Link
+                    href="/"
+                    aria-label={SITE_NAME}
+                    className="pc-public-header__brand"
+                    suppressHydrationWarning
+                  >
+                    <BrandIcon size={36} />
+                    <span className="v3-brand-name">{SITE_NAME}</span>
+                    <span className="v3-brand-en" aria-hidden="true">
+                      MOYU
+                      <br />
+                      WEEKLY
+                    </span>
+                  </Link>
+                  <div className="v3-header__side">
+                    <Suspense
+                      fallback={<HeaderNav selectedKey={fallbackKey} skillCount={stats.skillCount} />}
+                    >
+                      <HeaderNavWithSearchParams
+                        latestIssueId={latestIssueId}
+                        skillCount={stats.skillCount}
+                      />
+                    </Suspense>
+                    <span className="v3-header__divider" aria-hidden="true" />
+                    <HeaderIssue stats={stats} path={path} />
+                    <button
+                      type="button"
+                      className="pc-public-header__search"
+                      onClick={openSearch}
+                      aria-haspopup="dialog"
+                      aria-label="打开全站搜索"
+                    >
+                      <IconSearch size={18} />
+                      <span className="pc-public-header__search-placeholder">搜索</span>
+                      <kbd className="pc-public-header__search-kbd">{shortcutLabel}</kbd>
+                    </button>
+                  </div>
+                </header>
+              </div>
             </div>
-            <main className="app-main-content pc-public-main">
-              <div className="pc-public-main__inner">
+            <main className="pc-public-main">
+              <div className="pc-public-main__inner v3-container">
                 {!isHome && <BreadcrumbBar />}
                 {children}
               </div>
             </main>
-            <PageFooter />
-            <MobileTabBar selectedKey={fallbackKey} />
+            <PageFooter
+              issueCount={stats.issueCount}
+              articleCount={stats.articleCount}
+              skillCount={stats.skillCount}
+              year={stats.latest?.year ?? '2026'}
+            />
           </div>
+          <MobileTabBar selectedKey={fallbackKey} />
           <CommandSearchPanel
             key={searchOpen ? 'open' : 'closed'}
             open={searchOpen}

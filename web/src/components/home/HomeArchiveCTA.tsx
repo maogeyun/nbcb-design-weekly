@@ -2,36 +2,49 @@
 
 import Link from 'next/link';
 import type { Skill } from '@/types';
-import { pickHomeSkillChips } from '@/lib/v2-content';
+import { pickIndexSkills } from '@/lib/v3-editorial';
+import { SectionHead } from '@/components/v3/PrintMarks';
+import { IndexTab, type IndexTabTone } from '@/components/v3/IndexTab';
 
-interface HomeArchiveCTAProps {
-  skills: Skill[];
-}
+const TONES: IndexTabTone[] = ['blue', 'gray', 'ink', 'gray', 'wash'];
+const MOBILE_TONES: IndexTabTone[] = ['blue', 'gray', 'ink', 'wash'];
 
-export function HomeArchiveCTA({ skills }: HomeArchiveCTAProps) {
+export function HomeArchiveCTA({ skills }: { skills: Skill[] }) {
   if (skills.length === 0) return null;
-  const chips = pickHomeSkillChips(skills);
+  const picked = pickIndexSkills(skills);
+  // 移动端排成 2×2：保留前三枚与最后一枚。
+  const mobile = picked.length > 4 ? [...picked.slice(0, 3), picked[picked.length - 1]] : picked;
 
   return (
-    <section className="v2-skill-banner v2-glass-3">
-      <div>
-        <h2>摸鱼周刊设计技能库 · 已收录 {skills.length} 项方法工具</h2>
-        <p>覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持按分类检索与下载。</p>
-        <div className="v2-skill-chips">
-          {chips.map((skill) => (
-            <Link
-              className="v2-chip v2-chip--neutral"
-              key={skill.id}
-              href={`/skills/${skill.id}`}
-            >
-              {skill.name}
-            </Link>
-          ))}
-        </div>
+    <section className="v2-skill-banner v3-methods">
+      <SectionHead
+        title={
+          <span>
+            {skills.length} 项设计技能<span className="v3-only-desk"> · 活页索引耳签</span>
+          </span>
+        }
+        en="Methods index"
+        extra={
+          <Link href="/skills" className="v3-text-link">
+            <span className="v3-only-desk">打开完整技能库 ({skills.length}) ↗</span>
+            <span className="v3-only-mob">查看全部 ↗</span>
+          </Link>
+        }
+      />
+      <div className="v3-tabs v3-tabs--home">
+        {picked.map((skill, index) => (
+          <IndexTab key={skill.id} skill={skill} index={index + 1} tone={TONES[index]}>
+            <span className="v3-tab__cta">查看模板与步骤 ↗</span>
+          </IndexTab>
+        ))}
       </div>
-      <Link href="/skills" className="v2-btn v2-btn--primary">
-        探索全部技能 →
-      </Link>
+      <div className="v3-tabs v3-tabs--quad">
+        {mobile.map((skill, index) => (
+          <IndexTab key={skill.id} skill={skill} index={index + 1} tone={MOBILE_TONES[index]}>
+            <span className="v3-tab__cta">打开模板 ↗</span>
+          </IndexTab>
+        ))}
+      </div>
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getSkillWithContent, getSkills } from '@/lib/skills-store';
 import { getStaticSkillParams } from '@/lib/static-params';
 import { pageTitle } from '@/lib/page-title';
+import { buildSkillCodes } from '@/lib/v3-editorial';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { SkillDetailClient } from './SkillDetailClient';
 
@@ -44,6 +45,8 @@ export default async function SkillDetailPage({
   const related = skills
     .filter((skill) => skill.category === detail.skill.category && skill.id !== id)
     .slice(0, 3);
+  const allCodes = buildSkillCodes(skills);
+  const codes = Object.fromEntries([detail.skill, ...related].map((skill) => [skill.id, allCodes[skill.id]]));
 
   return (
     <>
@@ -58,6 +61,7 @@ export default async function SkillDetailPage({
         content={detail.content}
         hasPackage={detail.has_package}
         related={related}
+        codes={codes}
         prev={prev}
         next={next}
       />

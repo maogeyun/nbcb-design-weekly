@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { resolveBreadcrumbs } from '@/lib/breadcrumb-routes';
 import { normalizePathname } from '@/lib/path';
@@ -9,6 +9,38 @@ import { SiteBreadcrumb } from './SiteBreadcrumb';
 
 function isSkillDetailPath(pathname: string): boolean {
   return /^\/skills\/[^/]+$/.test(normalizePathname(pathname));
+}
+
+/** 贴在吸顶面包屑底边上的阅读进度线。 */
+function ReadingProgress() {
+  const [percent, setPercent] = useState(0);
+
+  useEffect(() => {
+    const update = () => {
+      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      setPercent(Math.round(Math.min(Math.max(window.scrollY / max, 0), 1) * 100));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  return (
+    <div
+      className="v2-read-progress"
+      role="progressbar"
+      aria-label="阅读进度"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent}
+    >
+      <span style={{ width: `${percent}%` }} />
+    </div>
+  );
 }
 
 function BreadcrumbBarContent() {
@@ -65,6 +97,7 @@ function BreadcrumbBarContent() {
       }
     >
       <SiteBreadcrumb items={items} />
+      {sticky ? <ReadingProgress /> : null}
     </div>
   );
 }

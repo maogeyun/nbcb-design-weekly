@@ -3,14 +3,66 @@
 import Link from 'next/link';
 import type { Article } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
-import { FeaturedArticleCard } from './FeaturedArticleCard';
+import { pad2, resolveMiniFlow } from '@/lib/v3-editorial';
+import { CATEGORY_LABELS } from '@/lib/constants';
+import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
+import { SectionHead } from '@/components/v3/PrintMarks';
 import { FeaturedLeadCard } from './FeaturedLeadCard';
+import { READINGS_ANCHOR } from './HomeHeroBanner';
 
 interface FeaturedArticlesSectionProps {
   issueId: string;
   issueNumber: number;
   issueArticleCount: number;
   articles: Article[];
+}
+
+function SecondaryReading({
+  article,
+  index,
+  href,
+}: {
+  article: Article;
+  index: number;
+  href: string;
+}) {
+  const flow = resolveMiniFlow(article);
+  return (
+    <article className={`v3-second v3-second--${index}`}>
+      <div className="v3-second__top">
+        <span className="v3-second__num">{pad2(index)}</span>
+        <div className="v3-second__meta v3-only-desk">
+          <V2CategoryChip category={article.category} />
+          <span>{article.published_at}</span>
+        </div>
+        <Link
+          href={href}
+          className="v3-second__cat v3-only-mob"
+          aria-label={`阅读：${article.title}`}
+        >
+          {CATEGORY_LABELS[article.category]} ↗
+        </Link>
+      </div>
+      <h3>
+        <Link href={href}>{article.title}</Link>
+      </h3>
+      <p>{article.introduction}</p>
+      <Link href={href} className="v3-second__foot" aria-label={`阅读：${article.title}`}>
+        <span className="v3-miniflow">
+          {flow.steps.length === 0 ? '阅读全文' : null}
+          {flow.steps.map((step, stepIndex) => (
+            <b key={`${step}-${stepIndex}`}>
+              {stepIndex > 0 ? <i aria-hidden="true">{flow.linked ? '→' : '·'}</i> : null}
+              <span>{step}</span>
+            </b>
+          ))}
+        </span>
+        <span className="v3-second__go" aria-hidden="true">
+          ↗
+        </span>
+      </Link>
+    </article>
+  );
 }
 
 export function FeaturedArticlesSection({
@@ -20,50 +72,33 @@ export function FeaturedArticlesSection({
   articles,
 }: FeaturedArticlesSectionProps) {
   if (articles.length === 0) return null;
-
   const [lead, ...rest] = articles;
 
   return (
-    <section>
-      <div className="v2-section-head" style={{ marginBottom: 16 }}>
-        <h2 className="v2-section-title">本期重点精读</h2>
-        <span className="v2-section-meta">
-          第 {issueNumber} 期共收录 {issueArticleCount} 篇 · 优先推荐以下 {articles.length} 篇
-        </span>
-      </div>
-      {rest.length === 0 ? (
-        <FeaturedLeadCard
-          article={lead}
-          issueId={issueId}
-          issueNumber={issueNumber}
-        />
-      ) : (
-        <div className="v2-featured-grid">
-          <FeaturedLeadCard
-            article={lead}
-            issueId={issueId}
-            issueNumber={issueNumber}
-          />
-          <div className="v2-featured-stack" data-featured-stack="true">
-            {rest.map((article) => (
-              <FeaturedArticleCard
+    <section id={READINGS_ANCHOR} className="v3-readings">
+      <SectionHead
+        title="本期重点精读"
+        en="Selected readings"
+        extra={
+          <Link href={buildAppHref(`/weekly/${issueId}`, { from: 'home' })} className="v3-text-link v3-meta">
+            VOL.{pad2(issueNumber)} · 共 {issueArticleCount} 篇深度导读
+          </Link>
+        }
+      />
+      <div className={`v2-featured-grid v3-spread${rest.length === 0 ? ' v3-spread--solo' : ''}`}>
+        <FeaturedLeadCard article={lead} issueId={issueId} issueNumber={issueNumber} />
+        {rest.length > 0 ? (
+          <div className="v2-featured-stack v3-spread__side" data-featured-stack="true">
+            {rest.map((article, index) => (
+              <SecondaryReading
                 key={article.id}
                 article={article}
-                issueId={issueId}
-                issueNumber={issueNumber}
+                index={index + 2}
+                href={buildAppHref(`/article/${article.id}`, { from: 'home', issueId, issueNumber })}
               />
             ))}
           </div>
-        </div>
-      )}
-      <div style={{ marginTop: 12, textAlign: 'right' }}>
-        <Link
-          href={buildAppHref(`/weekly/${issueId}`, { from: 'home' })}
-          className="v2-link-more"
-          style={{ textDecoration: 'none', fontSize: 13 }}
-        >
-          查看本期全部 →
-        </Link>
+        ) : null}
       </div>
     </section>
   );

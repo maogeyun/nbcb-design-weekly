@@ -15,13 +15,15 @@ import {
   resolveRelatedSkills,
   resolveUedTakeaway,
 } from '@/lib/v2-content';
-import { preferredSkillSummary } from '@/lib/search-match';
+import { buildSkillCodes, pad2 } from '@/lib/v3-editorial';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { ArticleBody } from '@/components/v2/ArticleBody';
 import { ArticleInfographic } from '@/components/v2/ArticleInfographic';
 import { ReadOriginalButton } from '@/components/ReadOriginalButton';
 import { ArticleAttachmentDownload } from '@/components/ArticleAttachmentDownload';
-import { IconCopy } from '@/components/v2/PublicIcons';
+import { BlockTitle, SectionHead } from '@/components/v3/PrintMarks';
+import { RelatedSkill } from '@/components/v3/RelatedSkill';
+import { FeaturedArticleCard } from '@/components/home/FeaturedArticleCard';
 
 export function ArticlePageClient({
   article,
@@ -53,6 +55,7 @@ export function ArticlePageClient({
   const uedTakeaway = resolveUedTakeaway(article);
   const headings = extractMarkdownHeadings(article.introduction);
   const relatedPreview = resolveRelatedSkills(article, skills);
+  const skillCodes = useMemo(() => buildSkillCodes(skills), [skills]);
 
   useEffect(() => {
     fetchSkillsList()
@@ -98,18 +101,17 @@ export function ArticlePageClient({
 
   return (
     <div className="v2-page v2-article-page">
-      <section className="v2-article-hero v2-glass-1">
+      <section className="v2-article-hero">
         <div className="v2-article-hero__top">
           <div className="v2-article-card__meta">
             <V2CategoryChip category={article.category} />
+            <strong className="v3-source">{article.source_name}</strong>
             <span>
-              来源：{article.source_name} · {article.published_at} · 预计阅读{' '}
-              {estimateReadingMinutes(article.introduction)} 分钟
+              · {article.published_at} · 预计阅读 {estimateReadingMinutes(article.introduction)} 分钟
             </span>
           </div>
-          <div className="v2-home-hero__actions" style={{ marginTop: 0 }}>
+          <div className="v2-home-hero__actions v3-actions">
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
-              <IconCopy size={14} />
               {copied ? '已复制' : '复制链接'}
             </button>
             <ReadOriginalButton
@@ -127,39 +129,26 @@ export function ArticlePageClient({
           <div className="v2-article-focus-tags">
             {focusTags.map((tag) => (
               <span className="v2-article-focus-tag" key={tag}>
-                {tag}
+                # {tag}
               </span>
             ))}
           </div>
         ) : null}
       </section>
 
-      <div
-        className={`v2-article-layout${headings.length === 0 ? ' v2-article-layout--no-toc' : ''}`}
-      >
-        {headings.length > 0 ? (
-          <aside className="v2-side-card v2-glass-2">
-            <h2>本文目录</h2>
-            {headings.map((heading) => (
-              <a key={heading.id} href={`#${heading.id}`} className="v2-toc-link">
-                {heading.text}
-              </a>
-            ))}
-          </aside>
-        ) : null}
-
-        <article className="v2-read-card v2-glass-1">
+      <div className="v2-article-layout v2-article-layout--no-toc v3-article-layout">
+        <article className="v2-read-card">
           <div className="v2-read-stack">
             {keyPoints.length > 0 ? (
               <section className="v2-article-keypoints" aria-label="核心要点">
-                <h2 className="v2-article-block-title">核心要点</h2>
+                <BlockTitle title="核心要点" en="KEY TAKEAWAYS" />
                 <div className="v2-keypoint-grid">
                   {keyPoints.map((point, index) => (
                     <article key={`${point.title}-${index}`} className="v2-keypoint-card">
-                      <span className="v2-keypoint-card__index">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <strong>{point.title}</strong>
+                      <div className="v3-keypoint__head">
+                        <span className="v2-keypoint-card__index">{pad2(index + 1)}</span>
+                        <strong>{point.title}</strong>
+                      </div>
                       <p>{point.summary}</p>
                     </article>
                   ))}
@@ -170,10 +159,13 @@ export function ArticlePageClient({
             {infographic ? <ArticleInfographic data={infographic} /> : null}
 
             <section className="v2-article-guide">
-              <ArticleBody content={article.introduction} />
+              <div>
+                <BlockTitle title="导读正文" en="SUMMARY" muted />
+                <ArticleBody content={article.introduction} />
+              </div>
               {uedTakeaway ? (
                 <aside className="v2-takeaway">
-                  <h2>设计落地启示</h2>
+                  <BlockTitle title="设计落地启示" en="DESIGN TAKEAWAY" />
                   <p>{uedTakeaway}</p>
                 </aside>
               ) : null}
@@ -192,15 +184,16 @@ export function ArticlePageClient({
               </p>
             ) : null}
 
-            <div className="v2-read-cta v2-glass-3">
+            <div className="v2-read-cta">
               <div>
-                <strong>本文为周刊编辑整理导读，完整内容请见原文</strong>
+                <strong>原文出处：{article.source_name}</strong>
                 <div className="v2-section-meta">{article.original_url}</div>
               </div>
               <ReadOriginalButton
                 url={article.original_url}
                 linkStatus={article.link_status}
                 articleId={article.id}
+                size="large"
                 label="阅读原文 ↗"
                 showIcon={false}
               />
@@ -208,19 +201,23 @@ export function ArticlePageClient({
           </div>
         </article>
 
-        <aside className="v2-featured-stack">
+        <aside className="v2-featured-stack v3-rail">
+          {headings.length > 0 ? (
+            <section className="v2-side-card">
+              <h2>本文目录</h2>
+              {headings.map((heading) => (
+                <a key={heading.id} href={`#${heading.id}`} className="v2-toc-link">
+                  {heading.text}
+                </a>
+              ))}
+            </section>
+          ) : null}
           {relatedPreview.length > 0 ? (
-            <section className="v2-side-card v2-glass-2">
+            <section className="v2-side-card">
               <h2>同主题技能</h2>
+              <p className="v3-rail__sub">RELATED METHODS · {pad2(relatedPreview.length)}</p>
               {relatedPreview.map((skill) => (
-                <Link
-                  key={skill.id}
-                  href={`/skills/${encodeURIComponent(skill.id)}`}
-                  className="v2-related-skill"
-                >
-                  <strong>{skill.name}</strong>
-                  <p className="v2-related-skill__desc">{preferredSkillSummary(skill)}</p>
-                </Link>
+                <RelatedSkill key={skill.id} skill={skill} code={skillCodes[skill.id]} showStage />
               ))}
             </section>
           ) : null}
@@ -229,18 +226,18 @@ export function ArticlePageClient({
 
       <div className="v2-pager">
         {prev ? (
-          <Link href={articleHref(prev)} className="v2-glass-2">
+          <Link href={articleHref(prev)}>
             <span>← 返回上一篇</span>
             <strong>{prev.title}</strong>
           </Link>
         ) : (
-          <Link href={issueHref} className="v2-glass-2">
+          <Link href={issueHref}>
             <span>← 返回第 {issueNumber} 期</span>
             <strong>{issueTitle}</strong>
           </Link>
         )}
         {next ? (
-          <Link href={articleHref(next)} className="v2-glass-2" style={{ textAlign: 'right' }}>
+          <Link href={articleHref(next)} className="v3-pager__next">
             <span>下一篇 →</span>
             <strong>{next.title}</strong>
           </Link>
@@ -251,28 +248,31 @@ export function ArticlePageClient({
 
       {relatedReading.length > 0 ? (
         <section>
-          <div className="v2-section-head" style={{ marginBottom: 16 }}>
-            <h2 className="v2-section-title">本期延伸阅读</h2>
-          </div>
-          <div className="v2-article-grid">
+          <SectionHead
+            title="本期延伸阅读"
+            en="Further reading"
+            extra={
+              prev ? (
+                <Link href={issueHref} className="v3-text-link">
+                  返回第 {issueNumber} 期 →
+                </Link>
+              ) : null
+            }
+          />
+          <div className="v2-article-grid v3-entries">
             {relatedReading.map((item) => (
-              <Link key={item.id} href={articleHref(item)} className="v2-article-card v2-glass-2">
-                <div className="v2-article-card__meta">
-                  <V2CategoryChip category={item.category} />
-                  <span>{item.published_at}</span>
-                </div>
-                <h3>{item.title}</h3>
-                <div className="v2-article-card__foot">
-                  <span>{item.source_name}</span>
-                  <span className="v2-link-more">查看导读</span>
-                </div>
-              </Link>
+              <FeaturedArticleCard
+                key={item.id}
+                article={item}
+                href={articleHref(item)}
+                index={issueArticles.findIndex((entry) => entry.id === item.id) + 1}
+              />
             ))}
           </div>
         </section>
       ) : null}
 
-      {prev ? (
+      {prev && relatedReading.length === 0 ? (
         <div>
           <Link href={issueHref} className="v2-btn v2-btn--ghost">
             返回第 {issueNumber} 期

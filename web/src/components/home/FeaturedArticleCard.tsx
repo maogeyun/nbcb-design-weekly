@@ -2,63 +2,41 @@
 
 import Link from 'next/link';
 import type { Article } from '@/types';
-import { buildAppHref } from '@/lib/app-link';
-import { formatReadingTimeLabel, resolveKeyPoints } from '@/lib/v2-content';
+import { formatReadingTimeLabel } from '@/lib/v2-content';
+import { pad2 } from '@/lib/v3-editorial';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
-import { IconArrowRight } from '@/components/v2/PublicIcons';
-
-export const FEATURED_ARTICLE_CARD_HEIGHT = 220;
 
 interface FeaturedArticleCardProps {
   article: Article;
-  issueId: string;
-  issueNumber: number;
-  lead?: boolean;
+  href: string;
+  index?: number;
   featuredMark?: boolean;
 }
 
+/** 紧凑印刷目录条。 */
 export function FeaturedArticleCard({
   article,
-  issueId,
-  issueNumber,
-  lead = false,
+  href,
+  index,
   featuredMark = false,
 }: FeaturedArticleCardProps) {
-  const keyPoints = lead ? resolveKeyPoints(article) : [];
   return (
-    <Link
-      href={buildAppHref(`/article/${article.id}`, {
-        from: 'home',
-        issueId,
-        issueNumber,
-      })}
-      className={`v2-article-card ${lead ? 'v2-glass-1 v2-article-card--lead' : 'v2-glass-2'}`}
-    >
-      <div className="v2-article-card__meta">
-        <span className="v2-article-card__meta-main">
+    <Link href={href} className="v2-article-card v3-entry">
+      {index != null ? <span className="v3-entry__num">{pad2(index)}</span> : null}
+      <div className="v3-entry__body">
+        <div className="v2-article-card__meta v3-entry__meta">
           <V2CategoryChip category={article.category} />
           {featuredMark ? <span className="v2-chip v2-chip--neutral">重点精读</span> : null}
-        </span>
-        <span>
-          {article.source_name} · {article.published_at}
-        </span>
+          <span>
+            {article.source_name} · {article.published_at} · {formatReadingTimeLabel(article.introduction)}
+          </span>
+        </div>
+        <h3>{article.title}</h3>
+        <p>{article.introduction}</p>
       </div>
-      <h3>{article.title}</h3>
-      <p>{article.introduction}</p>
-      {keyPoints.length > 0 ? (
-        <ul className="v2-article-card__points">
-          {keyPoints.map((point) => (
-            <li key={point.title}>{point.title}</li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="v2-article-card__foot">
-        <span>{formatReadingTimeLabel(article.introduction)}</span>
-        <span className="v2-link-more">
-          查看导读
-          <IconArrowRight size={14} />
-        </span>
-      </div>
+      <span className="v3-entry__go" aria-hidden="true">
+        ↗
+      </span>
     </Link>
   );
 }
