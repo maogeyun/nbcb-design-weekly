@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { Breadcrumb } from 'antd';
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 
 interface SiteBreadcrumbProps {
@@ -10,23 +9,32 @@ interface SiteBreadcrumbProps {
 
 export function SiteBreadcrumb({ items }: SiteBreadcrumbProps) {
   return (
-    <span suppressHydrationWarning>
-      <Breadcrumb
-        className="pc-public-breadcrumb__nav"
-        items={items.map((item) => ({
-          title: item.href ? (
-            <Link href={item.href} suppressHydrationWarning>{item.label}</Link>
-          ) : (
-            <span
-              title={item.title}
-              className="pc-public-breadcrumb__current"
-              suppressHydrationWarning
-            >
-              {item.label}
-            </span>
-          ),
-        }))}
-      />
-    </span>
+    <nav className="pc-public-breadcrumb__nav" aria-label="面包屑" suppressHydrationWarning>
+      <ol>
+        {items.map((item, index) => (
+          <li key={`${item.label}-${index}`}>
+            {index > 0 ? (
+              <span className="v3-crumb-sep" aria-hidden="true">
+                /
+              </span>
+            ) : null}
+            {item.href ? (
+              <Link href={item.href} suppressHydrationWarning>
+                {item.label}
+              </Link>
+            ) : (
+              <span
+                title={item.title}
+                className="pc-public-breadcrumb__current"
+                aria-current={index === items.length - 1 ? 'page' : undefined}
+                suppressHydrationWarning
+              >
+                {item.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }

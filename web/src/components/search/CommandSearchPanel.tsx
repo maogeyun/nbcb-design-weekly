@@ -173,7 +173,7 @@ export function CommandSearchPanel({
         aria-label="关闭搜索面板"
         onClick={onClose}
       />
-      <div className="v2-cmdk__panel v2-glass-3">
+      <div className="v2-cmdk__panel">
         <form
           className="v2-cmdk__form"
           onSubmit={(event) => {
@@ -221,7 +221,7 @@ export function CommandSearchPanel({
         {query.trim() && !loading && items.length === 0 ? (
           <div className="v2-cmdk__empty">
             <p>未找到相关文章或技能</p>
-            <div className="v2-home-hero__actions">
+            <div className="v2-home-hero__actions v3-actions">
               <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={() => setQuery('')}>
                 清空关键词
               </button>

@@ -23,6 +23,10 @@ import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 import { IconDownload, IconSearch, IconView } from '@/components/v2/PublicIcons';
 import { skillApplicabilityLabel } from '@/lib/skill-display';
+import { SectionHead } from '@/components/v3/PrintMarks';
+import { IndexTab, type IndexTabTone } from '@/components/v3/IndexTab';
+
+const FEATURED_TONES: IndexTabTone[] = ['blue', 'ink', 'wash'];
 
 const PAGE_SIZE = 9;
 const SKILLS_LIST_STATE_KEY = 'moyu-skills-list-state';
@@ -42,20 +46,22 @@ function persistSkillsListState(state: SkillsListState) {
   }
 }
 
-function SkillGlassCard({
+function SkillSpecimenCard({
   skill,
+  number,
   onOpenDetail,
 }: {
   skill: Skill;
+  number: number;
   onOpenDetail: () => void;
 }) {
   const download = getSkillDownload(skill);
   const { showToast } = usePublicToast();
   return (
-    <article className="v2-skill-card v2-glass-2">
+    <article className={`v2-skill-card v3-stage--${skill.category}`}>
       <div className="v2-skill-card__meta">
         <V2SkillCategoryChip category={skill.category} />
-        <span>{skillApplicabilityLabel(skill)}</span>
+        <span className="v3-skill-no">NO.{String(number).padStart(3, '0')}</span>
       </div>
       <h3>
         <Link href={`/skills/${skill.id}`} onClick={onOpenDetail}>
@@ -63,6 +69,7 @@ function SkillGlassCard({
         </Link>
       </h3>
       <p>{skill.introduction}</p>
+      <span className="v3-skill-scope">{skillApplicabilityLabel(skill)}</span>
       <div className="v2-skill-card__foot">
         <Link href={`/skills/${skill.id}`} className="v2-link-more" onClick={onOpenDetail}>
           <IconView size={14} />
@@ -211,15 +218,15 @@ export default function SkillsPage() {
           </p>
         </div>
         <div className="v2-stat-row v2-stat-row--skills">
-          <div className="v2-stat-card v2-glass-3">
+          <div className="v2-stat-card">
             <strong>{skills.length} 项</strong>
             <span>方法工具</span>
           </div>
-          <div className="v2-stat-card v2-glass-2">
-            <strong>{stageCount} 大</strong>
-            <span>设计阶段</span>
+          <div className="v2-stat-card">
+            <strong>{stageCount} 大阶段</strong>
+            <span>设计流程</span>
           </div>
-          <div className="v2-stat-card v2-glass-2">
+          <div className="v2-stat-card">
             <strong>Markdown</strong>
             <span>配套附件 {markdownCount}</span>
           </div>
@@ -227,28 +234,32 @@ export default function SkillsPage() {
       </div>
 
       {showFeatured ? (
-        <section className="v2-skill-featured v2-glass-3">
-          <div className="v2-section-head">
-            <div>
-              <h2 className="v2-section-title" style={{ fontSize: 18 }}>
-                高频推荐方法
-              </h2>
-              <p className="v2-page-desc">
-                团队日常设计评审、根因拆解与方案决策中最常用的 {featured.length} 项核心工具
-              </p>
-            </div>
-            <span className="v2-section-meta">编辑部精选 · {featured.length} 项</span>
-          </div>
-          <div className="v2-skill-grid">
-            {featured.map((skill) => (
-              <SkillGlassCard key={skill.id} skill={skill} onOpenDetail={saveListState} />
+        <section className="v2-skill-featured">
+          <SectionHead
+            title="高频推荐方法"
+            en="Frequently used"
+            extra={<span className="v2-section-meta">编辑部精选 · {featured.length} 项</span>}
+          />
+          <div className="v3-tabs v3-tabs--wide">
+            {featured.map((skill, index) => (
+              <IndexTab
+                key={skill.id}
+                skill={skill}
+                index={index + 1}
+                tone={FEATURED_TONES[index % FEATURED_TONES.length]}
+                slot={[1, 3, 5][index % 3]}
+                onClick={saveListState}
+              >
+                <span className="v3-tab__desc">{skill.introduction}</span>
+                <span className="v3-tab__stage">{SKILL_CATEGORY_LABELS[skill.category]}</span>
+              </IndexTab>
             ))}
           </div>
         </section>
       ) : null}
 
       <div className="v2-toolbar-dock">
-        <div className="v2-toolbar v2-toolbar--sticky v2-glass-2">
+        <div className="v2-toolbar v2-toolbar--sticky">
           <div className="v2-filter-row">
             <button
               type="button"
@@ -280,6 +291,7 @@ export default function SkillsPage() {
                 syncUrl(category, event.target.value);
               }}
               placeholder="按关键词筛选技能名称或场景..."
+              aria-label="按关键词筛选技能"
             />
           </label>
         </div>
@@ -295,10 +307,15 @@ export default function SkillsPage() {
         <div className="v2-filter-fade" key={filterKey}>
           <div className="v2-skill-grid">
             {visible.map((skill) => (
-              <SkillGlassCard key={skill.id} skill={skill} onOpenDetail={saveListState} />
+              <SkillSpecimenCard
+                key={skill.id}
+                skill={skill}
+                number={skills.indexOf(skill) + 1}
+                onOpenDetail={saveListState}
+              />
             ))}
           </div>
-          <div className="v2-skill-more v2-glass-2">
+          <div className="v2-skill-more">
             <span className="v2-section-meta">
               当前展示第 1–{visible.length} 项 · 共 {filtered.length} 项设计技能
             </span>

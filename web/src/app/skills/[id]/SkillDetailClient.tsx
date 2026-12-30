@@ -24,15 +24,16 @@ function skillPackageHref(skill: Skill, hasPackage: boolean): string | null {
 
 function readingLineOffset(): number {
   const header = document.querySelector('.pc-public-header-wrap');
-  const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 96;
+  const headerBottom =
+    header instanceof HTMLElement ? Math.max(header.getBoundingClientRect().bottom, 0) : 0;
   const crumb = document.querySelector('.pc-public-breadcrumb--sticky');
   if (crumb instanceof HTMLElement) {
     const crumbBottom = crumb.getBoundingClientRect().bottom;
     if (crumbBottom > headerBottom) {
-      return crumbBottom + 12;
+      return crumbBottom + 14; // 锚点偏移为 12px，留 2px 容差
     }
   }
-  return headerBottom + 12;
+  return headerBottom + 14;
 }
 
 export function SkillDetailClient({
@@ -122,7 +123,7 @@ export function SkillDetailClient({
   };
 
   return (
-    <div className="v2-page">
+    <div className="v2-page v3-skill-page">
       <div
         className="v2-read-progress"
         role="progressbar"
@@ -134,7 +135,7 @@ export function SkillDetailClient({
         <span style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
 
-      <section className="v2-article-hero v2-glass-1">
+      <section className="v2-article-hero">
         <div className="v2-article-hero__top">
           <div className="v2-article-card__meta">
             <V2SkillCategoryChip category={skill.category} />
@@ -143,7 +144,7 @@ export function SkillDetailClient({
               {hasPackage ? ' · 含资源包' : ''}
             </span>
           </div>
-          <div className="v2-home-hero__actions" style={{ marginTop: 0 }}>
+          <div className="v2-home-hero__actions v3-actions">
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
               <IconCopy size={14} />
               {copied ? '已复制' : '复制原文'}
@@ -179,11 +180,11 @@ export function SkillDetailClient({
       </section>
 
       <div
-        className={`v2-article-layout${headings.length === 0 ? ' v2-article-layout--no-toc' : ''}`}
+        className={`v2-article-layout v3-skill-layout${headings.length === 0 ? ' v2-article-layout--no-toc' : ''}`}
       >
         {headings.length > 0 ? (
           <aside
-            className={`v2-side-card v2-glass-2 v2-sticky-side v2-toc-card${tocOpen ? ' is-open' : ''}`}
+            className={`v2-side-card v2-sticky-side v2-toc-card${tocOpen ? ' is-open' : ''}`}
           >
             <button
               type="button"
@@ -211,9 +212,9 @@ export function SkillDetailClient({
           </aside>
         ) : null}
 
-        <article className="v2-read-card v2-glass-1">
+        <article className="v2-read-card">
           {content ? <SkillBody content={content} /> : <p className="v2-page-desc">暂无详细内容</p>}
-          <div className="v2-skill-download-bar v2-glass-3">
+          <div className="v2-skill-download-bar">
             <div>
               <strong>下载完整 {fileLabel}，直接导入 Cursor 或团队知识库使用</strong>
               <div className="v2-section-meta">
@@ -221,7 +222,7 @@ export function SkillDetailClient({
                 {hasPackage ? ` · 资源包：${skill.package_path}` : ''}
               </div>
             </div>
-            <div className="v2-home-hero__actions" style={{ marginTop: 0 }}>
+            <div className="v2-home-hero__actions v3-actions">
               {mdHref ? (
                 <a
                   className="v2-btn v2-btn--primary"
@@ -250,8 +251,8 @@ export function SkillDetailClient({
           </div>
         </article>
 
-        <aside className="v2-featured-stack v2-sticky-side">
-          <section className="v2-side-card v2-glass-2">
+        <aside className="v2-featured-stack v2-sticky-side v3-rail">
+          <section className="v2-side-card">
             <h2>技能信息</h2>
             <div className="v2-meta-list">
               <div>
@@ -279,12 +280,15 @@ export function SkillDetailClient({
             </div>
           </section>
           {related.length > 0 ? (
-            <section className="v2-side-card v2-glass-2">
-              <h2>同阶段推荐技能</h2>
-              {related.map((item) => (
+            <section className="v2-side-card">
+              <h2>同阶段推荐</h2>
+              {related.map((item, index) => (
                 <Link key={item.id} href={`/skills/${item.id}`} className="v2-related-skill">
-                  <strong>{item.name}</strong>
-                  <p className="v2-page-desc">{item.introduction}</p>
+                  <span className="v3-rail__num">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="v3-rail__text">
+                    <strong>{item.name}</strong>
+                    <span className="v2-related-skill__desc">{item.introduction}</span>
+                  </span>
                 </Link>
               ))}
             </section>
@@ -294,25 +298,25 @@ export function SkillDetailClient({
 
       <div className="v2-pager">
         {prev ? (
-          <Link href={`/skills/${prev.id}`} className="v2-glass-2">
+          <Link href={`/skills/${prev.id}`}>
             <span>← 返回技能库 / 上一项</span>
             <strong>{prev.name}</strong>
           </Link>
         ) : (
-          <Link href="/skills" className="v2-glass-2">
+          <Link href="/skills">
             <span>← 返回技能库</span>
             <strong>浏览全部技能</strong>
           </Link>
         )}
         {next ? (
-          <Link href={`/skills/${next.id}`} className="v2-glass-2" style={{ textAlign: 'right' }}>
+          <Link href={`/skills/${next.id}`} className="v3-pager__next">
             <span>下一项技能 →</span>
             <strong>
               {next.name} · {SKILL_CATEGORY_LABELS[next.category]}
             </strong>
           </Link>
         ) : (
-          <Link href="/skills" className="v2-glass-2" style={{ textAlign: 'right' }}>
+          <Link href="/skills" className="v3-pager__next">
             <span>技能库 →</span>
             <strong>返回全部技能</strong>
           </Link>

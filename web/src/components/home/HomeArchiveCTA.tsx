@@ -2,36 +2,32 @@
 
 import Link from 'next/link';
 import type { Skill } from '@/types';
-import { pickHomeSkillChips } from '@/lib/v2-content';
+import { pickIndexSkills } from '@/lib/v3-editorial';
+import { SectionHead } from '@/components/v3/PrintMarks';
+import { IndexTab, type IndexTabTone } from '@/components/v3/IndexTab';
 
-interface HomeArchiveCTAProps {
-  skills: Skill[];
-}
+const TONES: IndexTabTone[] = ['blue', 'gray', 'ink', 'gray', 'wash'];
 
-export function HomeArchiveCTA({ skills }: HomeArchiveCTAProps) {
+export function HomeArchiveCTA({ skills }: { skills: Skill[] }) {
   if (skills.length === 0) return null;
-  const chips = pickHomeSkillChips(skills);
+  const picked = pickIndexSkills(skills);
 
   return (
-    <section className="v2-skill-banner v2-glass-3">
-      <div>
-        <h2>摸鱼周刊设计技能库 · 已收录 {skills.length} 项方法工具</h2>
-        <p>覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持按分类检索与下载。</p>
-        <div className="v2-skill-chips">
-          {chips.map((skill) => (
-            <Link
-              className="v2-chip v2-chip--neutral"
-              key={skill.id}
-              href={`/skills/${skill.id}`}
-            >
-              {skill.name}
-            </Link>
-          ))}
-        </div>
+    <section className="v2-skill-banner v3-methods">
+      <SectionHead
+        title={`${skills.length} 项设计技能 · 活页索引耳签`}
+        en="Methods index"
+        extra={
+          <Link href="/skills" className="v3-text-link">
+            打开完整技能库 ↗
+          </Link>
+        }
+      />
+      <div className="v3-tabs">
+        {picked.map((skill, index) => (
+          <IndexTab key={skill.id} skill={skill} index={index + 1} tone={TONES[index]} slot={index + 1} />
+        ))}
       </div>
-      <Link href="/skills" className="v2-btn v2-btn--primary">
-        探索全部技能 →
-      </Link>
     </section>
   );
 }

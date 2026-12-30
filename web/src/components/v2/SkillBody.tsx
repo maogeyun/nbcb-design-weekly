@@ -160,13 +160,14 @@ function SkillTemplateBlock({
 
   return (
     <section className="v2-skill-template">
+      <span className="v3-template__label">TEMPLATE · 可直接复用模板</span>
       <div className="v2-skill-template__head">
         <h2 id={headingId}>{chunk.title}</h2>
         <div className="v2-skill-template__actions">
           <span className="v2-chip v2-chip--neutral">Markdown</span>
           <button
             type="button"
-            className="v2-btn v2-btn--ghost v2-btn--small"
+            className="v2-btn v2-btn--ghost v2-btn--small v3-btn-mono"
             onClick={handleCopy}
           >
             <IconCopy size={15} />
