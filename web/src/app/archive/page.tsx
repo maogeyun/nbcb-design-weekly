@@ -144,7 +144,7 @@ export default function ArchivePage() {
         <div>
           <h1 className="v2-page-title">往期周刊归档</h1>
           <p className="v2-page-desc">
-            按期次浏览宁波银行 UED 历期精选，支持按主题与关键词快速定位。
+            按期次浏览摸鱼周刊历期精选，支持按主题与关键词快速定位。
           </p>
         </div>
         <div className="v2-stat-row">
@@ -158,7 +158,7 @@ export default function ArchivePage() {
           </div>
           <div className="v2-stat-card v2-glass-2">
             <strong>{skills.length}</strong>
-            <span>项 UED 技能</span>
+            <span>项设计技能</span>
           </div>
         </div>
       </div>

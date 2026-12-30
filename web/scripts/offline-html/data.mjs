@@ -20,7 +20,7 @@ export const CATEGORY_LABELS = {
 
 export const CATEGORY_ORDER = ['ui_design', 'design_experience', 'ai_frontier'];
 
-export const SITE_NAME = '宁波银行设计周刊';
+export const SITE_NAME = '摸鱼周刊';
 export const SITE_TAGLINE = '每周精选 UI 设计、设计经验与 AI 前沿';
 
 export const SKILL_CATEGORY_LABELS = {

@@ -22,7 +22,7 @@ function FlowArrow({ direction }: { direction: 'right' | 'down' }) {
         <path
           d="M10 3.5v11.2M5.8 11.2 10 15.5l4.2-4.3"
           fill="none"
-          stroke="#E5952A"
+          stroke="#3276F9"
           strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -42,7 +42,7 @@ function FlowArrow({ direction }: { direction: 'right' | 'down' }) {
       <path
         d="M3.5 10h11.2M11.2 5.8 15.5 10l-4.3 4.2"
         fill="none"
-        stroke="#E5952A"
+        stroke="#3276F9"
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -63,7 +63,7 @@ function LayerArrow() {
       <path
         d="M10 1.5v8.2M6.4 7.2 10 11.2l3.6-4"
         fill="none"
-        stroke="#E5952A"
+        stroke="#93B5FC"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -78,7 +78,7 @@ function CheckIcon() {
       <path
         d="M3.4 8.2 6.3 11l6.3-6.4"
         fill="none"
-        stroke="#8A5108"
+        stroke="#1E56D9"
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -97,14 +97,13 @@ function ChecklistBadge({ index }: { index: number }) {
           width="21"
           height="21"
           rx="7"
-          fill="#FFF6EA"
-          stroke="#FFD397"
+          fill="#E1ECFF"
         />
         <text
           x="12"
           y="16"
           textAnchor="middle"
-          fill="#8A5108"
+          fill="#1E56D9"
           fontSize="10"
           fontWeight="600"
         >

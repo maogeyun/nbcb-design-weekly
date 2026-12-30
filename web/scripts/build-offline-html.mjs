@@ -39,12 +39,10 @@ function copyAssets() {
   fs.mkdirSync(assetsDir, { recursive: true });
   fs.copyFileSync(CSS_SRC, path.join(assetsDir, 'style.css'));
 
-  for (const logo of ['nbcb-brand-logo.png', 'nbcb-logo-icon.png']) {
-    const src = path.join(PUBLIC_DIR, logo);
-    if (fs.existsSync(src)) {
-      fs.copyFileSync(src, path.join(assetsDir, logo));
-    }
-  }
+  fs.copyFileSync(
+    path.join(PUBLIC_DIR, 'brand', 'moyu-weekly-icon.svg'),
+    path.join(assetsDir, 'moyu-weekly-icon.svg'),
+  );
 }
 
 function main() {

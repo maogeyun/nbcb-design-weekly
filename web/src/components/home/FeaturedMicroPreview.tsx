@@ -21,7 +21,7 @@ function MicroArrow() {
       <path
         d="M2.2 7h8.2M8.1 4.2 11.2 7 8.1 9.8"
         fill="none"
-        stroke="#E5952A"
+        stroke="#3276F9"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -36,7 +36,7 @@ function MicroCheck() {
       <path
         d="M2.2 6.2 4.6 8.6 9.8 3.2"
         fill="none"
-        stroke="#8A5108"
+        stroke="#1E56D9"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -56,10 +56,7 @@ function FlowPreview({
       className={`v2-featured-micro-flow v2-featured-micro-flow--${steps.length}`}
     >
       {steps.map((step, index) => (
-        <li
-          key={`${step.title}-${index}`}
-          className={index === steps.length - 1 ? 'is-last' : undefined}
-        >
+        <li key={`${step.title}-${index}`}>
           <article className="v2-featured-micro-flow__card">
             <span>{String(index + 1).padStart(2, '0')}</span>
             <strong>{step.title}</strong>

@@ -6,7 +6,7 @@ import {
   LEGACY_MOBILE_PAGES,
 } from '../src/lib/legacy-mobile-routes.mjs';
 
-const SITE_NAME = '宁波银行设计周刊';
+const SITE_NAME = '摸鱼周刊';
 
 // 已生成壳页的路由不会到这里；其余 /m/* 由 404 页兜底回首页。
 const FALLBACK_SCRIPT =

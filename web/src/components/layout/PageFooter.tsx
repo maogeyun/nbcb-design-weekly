@@ -1,12 +1,13 @@
 import Link from 'next/link';
+import { SITE_NAME } from '@/lib/constants';
 import { SiteBrandLogo } from './SiteBrandLogo';
 
 export function PageFooter() {
   return (
     <div className="pc-public-footer-wrap">
       <footer className="pc-public-footer">
-        <Link href="/" aria-label="宁波银行设计周刊" style={{ textDecoration: 'none' }}>
-          <SiteBrandLogo height={26} />
+        <Link href="/" aria-label={SITE_NAME} style={{ textDecoration: 'none' }}>
+          <SiteBrandLogo variant="footer" />
         </Link>
         <div className="pc-public-footer__meta">
           <span className="pc-public-footer__links">
@@ -16,7 +17,7 @@ export function PageFooter() {
           <span className="pc-public-footer__note">
             <span>本文由 AI 辅助摘要，请访问原文获取完整内容</span>
             <span className="pc-public-footer__sep">{' · '}</span>
-            <span>© 宁波银行 UED</span>
+            <span>© {SITE_NAME}</span>
           </span>
         </div>
       </footer>

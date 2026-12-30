@@ -39,7 +39,7 @@ export default function AdminDashboardPage() {
   return (
     <div style={{ maxWidth: 960, margin: '0 auto', padding: 24 }}>
       <Title level={3}>编辑后台</Title>
-      <Paragraph type="secondary">宁波银行设计周刊内容管理</Paragraph>
+      <Paragraph type="secondary">摸鱼周刊内容管理</Paragraph>
 
       <Row gutter={16} style={{ marginTop: 24 }}>
         <Col span={6}>

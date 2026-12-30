@@ -1,28 +1,31 @@
-'use client';
-
 import Image from 'next/image';
-import { Flex } from 'antd';
+import { SITE_NAME } from '@/lib/constants';
 
-const LOGO_NATURAL = { w: 1024, h: 143 };
+const ICON_SIZE = {
+  header: 32,
+  footer: 26,
+  admin: 28,
+  login: 48,
+} as const;
 
-function scaleWidth(naturalW: number, naturalH: number, height: number) {
-  return Math.round((naturalW / naturalH) * height);
-}
+export type SiteBrandVariant = keyof typeof ICON_SIZE;
 
-export function SiteBrandLogo({ height = 30 }: { height?: number }) {
-  const logoW = scaleWidth(LOGO_NATURAL.w, LOGO_NATURAL.h, height);
+export function SiteBrandLogo({ variant = 'header' }: { variant?: SiteBrandVariant }) {
+  const size = ICON_SIZE[variant];
 
   return (
-    <Flex align="center" className="site-brand">
+    <span className={`site-brand site-brand--${variant}`}>
       <Image
-        src="/nbcb-brand-logo.png"
-        alt="宁波银行 UED"
-        width={logoW}
-        height={height}
+        src="/brand/moyu-weekly-icon.svg"
+        alt=""
+        width={size}
+        height={size}
         priority
+        unoptimized
         className="site-brand-logo"
-        style={{ height, width: 'auto' }}
       />
-    </Flex>
+      <span className="site-brand__name">{SITE_NAME}</span>
+      {variant === 'admin' ? <span className="site-brand__badge">管理台</span> : null}
+    </span>
   );
 }

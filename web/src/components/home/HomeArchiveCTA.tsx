@@ -15,7 +15,7 @@ export function HomeArchiveCTA({ skills }: HomeArchiveCTAProps) {
   return (
     <section className="v2-skill-banner v2-glass-3">
       <div>
-        <h2>宁波银行 UED 设计技能库 · 已收录 {skills.length} 项方法工具</h2>
+        <h2>摸鱼周刊设计技能库 · 已收录 {skills.length} 项方法工具</h2>
         <p>覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持按分类检索与下载。</p>
         <div className="v2-skill-chips">
           {chips.map((skill) => (

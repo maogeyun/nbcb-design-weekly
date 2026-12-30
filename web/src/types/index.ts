@@ -82,9 +82,9 @@ export interface Article {
   key_points?: ArticleKeyPoint[];
   /** 详情信息图；缺省或结构不完整时前台隐藏 */
   infographic?: ArticleInfographic;
-  /** 银行 UED 落地启示；缺省或为空时前台隐藏 */
+  /** 设计落地启示；缺省或为空时前台隐藏 */
   ued_takeaway?: string;
-  /** 关联 UED 技能 id；缺省或为空时前台隐藏 */
+  /** 关联设计技能 id；缺省或为空时前台隐藏 */
   related_skill_ids?: string[];
 }
 

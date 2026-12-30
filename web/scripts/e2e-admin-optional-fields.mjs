@@ -190,7 +190,7 @@ async function main() {
     await page.locator('.v2-read-body').getByText('智能 UI 的设计前移').waitFor();
     await page.locator('.v2-keypoint-card').getByText('预制卡片的边界').waitFor();
     await page.getByText('智能UI', { exact: true }).waitFor();
-    await page.getByText('关联 UED 技能').waitFor();
+    await page.getByText('关联设计技能').waitFor();
     await page.locator('.v2-related-skill').getByText('同理心地图', { exact: true }).waitFor();
     const returnButtons = page.getByText(`返回第 ${latest.issue_number} 期`);
     assert((await returnButtons.count()) === 1, '第 1 篇文章出现了重复的返回期次按钮');

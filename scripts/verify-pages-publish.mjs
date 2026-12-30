@@ -3,6 +3,7 @@ import http from 'http';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import zlib from 'zlib';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_PATH = path.join(REPO_ROOT, 'publish.config.json');
@@ -139,6 +140,109 @@ function verifyLegacyMobileRedirects(root, redirects, errors) {
   }
 }
 
+const SITE_NAME = '摸鱼周刊';
+
+// 旧品牌词与旧暖橙色以转义/数值形式保存，避免校验脚本本身成为残留。
+const LEGACY_BRAND_WORDS = ['\u5b81\u6ce2\u94f6\u884c', '\u4f53\u9a8c\u8bbe\u8ba1\u4e2d\u5fc3', ['bank', 'of', ['nin', 'gbo'].join('')].join(' ')];
+const LEGACY_BRAND_ABBR = ['nb', 'cb'].join('');
+const LEGACY_BRAND_RE = new RegExp(
+  [...LEGACY_BRAND_WORDS, `(?<![a-z0-9])${LEGACY_BRAND_ABBR}(?![a-z0-9])`].join('|'),
+  'i',
+);
+const LEGACY_WARM_COLORS = [
+  16754223,
+  15045930,
+  9064712,
+  16774890,
+  16765847,
+].map((value) => [value >> 16, (value >> 8) & 255, value & 255]);
+const LEGACY_WARM_RE = new RegExp(
+  LEGACY_WARM_COLORS.map(
+    (rgb) =>
+      `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}(?![0-9a-f])|` +
+      `(?<![0-9])${rgb.join('(?:\\s*,\\s*|\\s+)')}(?![0-9])`,
+  ).join('|'),
+  'i',
+);
+const BRAND_SCAN_RE = /\.(?:html|txt|css|js|mjs|json|md|svg|xml|webmanifest|csv|py|ya?ml)$/i;
+
+function decodeUnicodeEscapes(text) {
+  return text.includes('\\u')
+    ? text.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    : text;
+}
+
+function findLegacyBrand(text) {
+  const decoded = decodeUnicodeEscapes(text);
+  const problems = [];
+  const word = decoded.match(LEGACY_BRAND_RE);
+  if (word) problems.push({ code: 'LEGACY_BRAND', hit: word[0] });
+  const color = decoded.match(LEGACY_WARM_RE);
+  if (color) problems.push({ code: 'LEGACY_COLOR', hit: color[0] });
+  return problems;
+}
+
+/** 读取 zip 中央目录，返回文本条目内容。 */
+function readZipTextEntries(buffer) {
+  let end = buffer.length - 22;
+  while (end >= 0 && buffer.readUInt32LE(end) !== 0x06054b50) end -= 1;
+  if (end < 0) throw new Error('不是有效的 zip');
+  const entries = [];
+  const count = buffer.readUInt16LE(end + 10);
+  let offset = buffer.readUInt32LE(end + 16);
+  for (let i = 0; i < count; i += 1) {
+    if (buffer.readUInt32LE(offset) !== 0x02014b50) throw new Error('zip 目录损坏');
+    const method = buffer.readUInt16LE(offset + 10);
+    const size = buffer.readUInt32LE(offset + 20);
+    const nameLength = buffer.readUInt16LE(offset + 28);
+    const extraLength = buffer.readUInt16LE(offset + 30);
+    const commentLength = buffer.readUInt16LE(offset + 32);
+    const local = buffer.readUInt32LE(offset + 42);
+    const name = buffer.toString('utf8', offset + 46, offset + 46 + nameLength);
+    offset += 46 + nameLength + extraLength + commentLength;
+    let text = '';
+    if (BRAND_SCAN_RE.test(name)) {
+      const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
+      const raw = buffer.subarray(start, start + size);
+      if (method !== 0 && method !== 8) throw new Error(`不支持的 zip 压缩方式 ${method}`);
+      text = (method === 8 ? zlib.inflateRawSync(raw) : raw).toString('utf8');
+    }
+    entries.push({ name, text });
+  }
+  return entries;
+}
+
+function verifyBrand(root, errors) {
+  const check = (rel, text) => {
+    for (const { code, hit } of findLegacyBrand(`${rel}\n${text}`)) {
+      push(errors, code, `${rel} 含${code === 'LEGACY_BRAND' ? '旧品牌' : '旧暖橙色'}残留: ${hit}`);
+    }
+  };
+  walk(root, (fullPath, entry) => {
+    if (!entry.isFile()) return;
+    const rel = path.relative(root, fullPath).split(path.sep).join('/');
+    if (BRAND_SCAN_RE.test(entry.name)) {
+      check(rel, fs.readFileSync(fullPath, 'utf8'));
+      return;
+    }
+    check(rel, '');
+    if (entry.name.toLowerCase().endsWith('.zip')) {
+      try {
+        for (const item of readZipTextEntries(fs.readFileSync(fullPath))) {
+          check(`${rel}!${item.name}`, item.text);
+        }
+      } catch (error) {
+        push(errors, 'MISSING_ASSET', `资源包无法读取 ${rel}: ${error.message}`);
+      }
+    }
+  });
+
+  const home = path.join(root, 'index.html');
+  if (!fs.existsSync(home) || !decodeUnicodeEscapes(fs.readFileSync(home, 'utf8')).includes(SITE_NAME)) {
+    push(errors, 'MISSING_BRAND', `首页缺少「${SITE_NAME}」`);
+  }
+}
+
 function verifyPublishDir(dir) {
   const errors = [];
   const resolved = path.resolve(dir);
@@ -175,6 +279,8 @@ function verifyPublishDir(dir) {
       }
     }
   });
+
+  verifyBrand(resolved, errors);
 
   const manifestPath = path.join(resolved, 'static-data', 'manifest.json');
   const issuesPath = path.join(resolved, 'static-data', 'issues.json');
@@ -423,7 +529,7 @@ async function httpCheck(dir, summary) {
   const port = server.address().port;
   try {
     const home = await request(port, '/');
-    if (home.status !== 200 || !home.body.includes(Buffer.from('宁波银行设计周刊'))) {
+    if (home.status !== 200 || !home.body.includes(Buffer.from(SITE_NAME))) {
       push(errors, 'HTTP', `首页直开失败: ${home.status}`);
     }
     const checks = ['/archive/', '/skills/', '/weekly/issue-1/', '/weekly/issue-5/'];
@@ -603,6 +709,33 @@ async function selfTest() {
     if (!verifyPublishDir(legacyRoot).errors.some((error) => error.code === 'LEGACY_LINK')) {
       failures.push('指向旧 /m 的站内链接应被拒绝');
     }
+
+    const brandRoot = path.join(temp, 'brand');
+    fs.mkdirSync(brandRoot, { recursive: true });
+    const brandCodes = (body) => {
+      fs.writeFileSync(path.join(brandRoot, 'index.html'), body);
+      const errors = [];
+      verifyBrand(brandRoot, errors);
+      return errors.map((error) => error.code);
+    };
+    const brandedHome = `<html style="color:#3276f9">${SITE_NAME}</html>`;
+    if (brandCodes(brandedHome).length) failures.push('新品牌首页应通过');
+    if (!brandCodes('<html>x</html>').includes('MISSING_BRAND')) failures.push('首页缺少新品牌名应被拒绝');
+    for (const word of [...LEGACY_BRAND_WORDS, LEGACY_BRAND_ABBR.toUpperCase()]) {
+      if (!brandCodes(brandedHome + word).includes('LEGACY_BRAND')) failures.push('旧品牌词应被拒绝');
+    }
+    for (const rgb of LEGACY_WARM_COLORS) {
+      const hex = `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+      for (const color of [hex, `rgba(${rgb.join(', ')}, 0.2)`, `rgba(${rgb.join(',')},.2)`]) {
+        if (!brandCodes(brandedHome + color).includes('LEGACY_COLOR')) failures.push('旧暖橙色应被拒绝');
+      }
+    }
+    const legacyAsset = path.join(brandRoot, `${LEGACY_BRAND_ABBR}-logo.png`);
+    fs.writeFileSync(legacyAsset, 'x');
+    if (!brandCodes(brandedHome).includes('LEGACY_BRAND')) failures.push('旧品牌资源文件应被拒绝');
+    fs.rmSync(legacyAsset);
+    fs.writeFileSync(path.join(brandRoot, 'broken.zip'), 'not a zip');
+    if (!brandCodes(brandedHome).includes('MISSING_ASSET')) failures.push('损坏的资源包应被拒绝');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

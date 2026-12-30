@@ -25,6 +25,23 @@ const PROTECTED_FIELDS = [
   'introduction',
 ];
 
+// 品牌切换时获准改写的引言片段：仅当基线仍是改写前的版本时放行。
+const APPROVED_INTRO_REWRITES = {
+  'art-003': '与主流设计规范高度契合',
+  'art-004': '对设计团队周会',
+  'art-008': '适合作为团队内部 AI 工具试用',
+};
+
+function isApprovedIntroRewrite(article, baseline, field) {
+  const phrase = APPROVED_INTRO_REWRITES[article.id];
+  return (
+    field === 'introduction' &&
+    Boolean(phrase) &&
+    String(article.introduction).includes(phrase) &&
+    !String(baseline.introduction).includes(phrase)
+  );
+}
+
 const INFOGRAPHIC_TYPES = ['flow', 'compare', 'checklist', 'architecture'];
 
 function readJson(filePath) {
@@ -49,7 +66,7 @@ function checkProtected(article, baseline, source, errors) {
     return;
   }
   for (const field of PROTECTED_FIELDS) {
-    if (article[field] !== baseline[field]) {
+    if (article[field] !== baseline[field] && !isApprovedIntroRewrite(article, baseline, field)) {
       fail(errors, `${source} ${article.id} 字段 ${field} 被改动`);
     }
   }

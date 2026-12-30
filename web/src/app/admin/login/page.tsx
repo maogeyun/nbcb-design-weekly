@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { App, Button, Card, Form, Input, Typography } from 'antd';
+import { SiteBrandLogo } from '@/components/layout/SiteBrandLogo';
 
 const { Title, Text } = Typography;
 
@@ -33,9 +34,12 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: '80px auto', padding: 16 }}>
+    <div className="admin-login">
+      <div className="admin-login__brand">
+        <SiteBrandLogo variant="login" />
+      </div>
       <Card>
-        <Title level={3}>编辑后台登录</Title>
+        <Title level={4}>编辑后台登录</Title>
         <Text type="secondary">默认账号见 README</Text>
         <Form layout="vertical" onFinish={onFinish} style={{ marginTop: 24 }}>
           <Form.Item
