@@ -56,10 +56,7 @@ function FlowPreview({
       className={`v2-featured-micro-flow v2-featured-micro-flow--${steps.length}`}
     >
       {steps.map((step, index) => (
-        <li
-          key={`${step.title}-${index}`}
-          className={index === steps.length - 1 ? 'is-last' : undefined}
-        >
+        <li key={`${step.title}-${index}`}>
           <article className="v2-featured-micro-flow__card">
             <span>{String(index + 1).padStart(2, '0')}</span>
             <strong>{step.title}</strong>

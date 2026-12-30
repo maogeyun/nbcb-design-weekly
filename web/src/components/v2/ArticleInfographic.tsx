@@ -98,7 +98,6 @@ function ChecklistBadge({ index }: { index: number }) {
           height="21"
           rx="7"
           fill="#E1ECFF"
-          stroke="#D6E4FF"
         />
         <text
           x="12"

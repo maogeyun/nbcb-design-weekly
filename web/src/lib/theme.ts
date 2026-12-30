@@ -8,6 +8,7 @@ export const appTheme: ThemeConfig = {
     colorPrimaryActive: brandTokens.colorPrimaryActive,
     colorTextLightSolid: brandTokens.colorOnPrimary,
     controlOutline: brandTokens.colorFocusRing,
+    controlOutlineWidth: 3,
     colorPrimaryBg: brandTokens.colorPrimaryBg,
     colorPrimaryBorder: brandTokens.colorPrimaryBorder,
     colorBgLayout: brandTokens.colorBgLayout,

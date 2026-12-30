@@ -210,7 +210,7 @@ export default function SkillsPage() {
             覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持即查即用与 Skill 下载
           </p>
         </div>
-        <div className="v2-stat-row">
+        <div className="v2-stat-row v2-stat-row--skills">
           <div className="v2-stat-card v2-glass-3">
             <strong>{skills.length} 项</strong>
             <span>方法工具</span>

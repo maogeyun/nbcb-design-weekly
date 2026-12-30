@@ -305,6 +305,11 @@ a { color: inherit; text-decoration: none; }
 }
 
 .btn--primary:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px rgba(50, 118, 249, 0.22);
+}
+
 .btn--primary:active { background: var(--color-primary-pressed); border-color: var(--color-primary-pressed); }
 
 .btn--large {
@@ -366,6 +371,20 @@ a { color: inherit; text-decoration: none; }
 .tag--ui_design { color: #1e56d9; background: #eaf1ff; border: 1px solid #c5d9ff; }
 .tag--design_experience { color: #166534; background: #ecfdf5; border: 1px solid #bbf7d0; }
 .tag--ai_frontier { color: #5b21b6; background: #f3eeff; border: 1px solid #ddd6fe; }
+.tag--ui_design::before,
+.tag--design_experience::before,
+.tag--ai_frontier::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.tag--ui_design::before { background: #3276f9; }
+.tag--design_experience::before { background: #16a34a; }
+.tag--ai_frontier::before { background: #7c3aed; }
 
 .tag--requirements_analysis { color: #1e56d9; background: #eaf1ff; }
 .tag--user_analysis { color: #7c3aed; background: #f3e8ff; }
