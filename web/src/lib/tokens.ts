@@ -1,10 +1,15 @@
-/** NBCB / Coffer 品牌令牌（与 theme.ts 对齐） */
+/** 摸鱼周刊品牌令牌（与 theme.ts、pc-public-v2.css 对齐） */
 export const brandTokens = {
-  colorPrimary: '#FFA62F',
-  colorPrimaryHover: '#E5952A',
-  colorPrimaryBg: '#FFF6EA',
-  colorPrimaryBorder: '#FFD397',
-  colorBgLayout: '#F7F7F9',
+  colorPrimary: '#3276F9',
+  colorPrimaryHover: '#2463E6',
+  colorPrimaryActive: '#1D52C4',
+  colorOnPrimary: '#FFFFFF',
+  colorLink: '#1E56D9',
+  colorPrimaryBg: '#EAF1FF',
+  colorPrimaryBorder: '#C5D9FF',
+  shadowPrimary: '0 6px 18px rgba(50, 118, 249, 0.28)',
+  colorFocusRing: 'rgba(50, 118, 249, 0.22)',
+  colorBgLayout: '#F6F7FA',
   colorBgContainer: '#FFFFFF',
   colorBorder: '#E9E9E9',
   colorText: '#222222',
@@ -28,16 +33,22 @@ export const brandTokens = {
 
 export const categoryTagStyles = {
   ui_design: {
-    color: '#CC8524',
-    background: '#FFF6EA',
+    color: '#1E56D9',
+    background: '#EAF1FF',
+    border: '#C5D9FF',
+    dot: '#3276F9',
   },
   design_experience: {
-    color: '#14532D',
-    background: '#F0FDF4',
+    color: '#166534',
+    background: '#ECFDF5',
+    border: '#BBF7D0',
+    dot: '#16A34A',
   },
   ai_frontier: {
-    color: '#1890FF',
-    background: '#EFF6FF',
+    color: '#5B21B6',
+    background: '#F3EEFF',
+    border: '#DDD6FE',
+    dot: '#7C3AED',
   },
 } as const;
 
@@ -49,20 +60,20 @@ export const introStatusTagStyles = {
   },
   pending: {
     label: '待审核',
-    color: '#B45309',
-    background: '#FFF6EA',
+    color: '#1E56D9',
+    background: '#EAF1FF',
   },
   empty: {
     label: '未生成',
     color: '#999999',
-    background: '#F7F7F9',
+    background: '#F6F7FA',
   },
 } as const;
 
 export const skillCategoryTagStyles = {
   requirements_analysis: {
-    color: '#B45309',
-    background: '#FFF6EA',
+    color: '#1E56D9',
+    background: '#EAF1FF',
   },
   user_analysis: {
     color: '#7C3AED',

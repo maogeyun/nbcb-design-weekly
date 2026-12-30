@@ -81,7 +81,7 @@ export function MobileTabBar({ selectedKey }: { selectedKey: NavKey | null }) {
               <Text
                 style={{
                   fontSize: 11,
-                  color: active ? brandTokens.colorPrimary : brandTokens.colorTextTertiary,
+                  color: active ? brandTokens.colorLink : brandTokens.colorTextTertiary,
                 }}
               >
                 {tab.label}

@@ -172,8 +172,8 @@ export function ArticlePageClient({
             <section className="v2-article-guide">
               <ArticleBody content={article.introduction} />
               {uedTakeaway ? (
-                <aside className="v2-ued-takeaway">
-                  <h2>银行 UED 落地启示</h2>
+                <aside className="v2-takeaway">
+                  <h2>设计落地启示</h2>
                   <p>{uedTakeaway}</p>
                 </aside>
               ) : null}

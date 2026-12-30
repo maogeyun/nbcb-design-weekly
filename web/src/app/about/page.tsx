@@ -32,12 +32,12 @@ export default function AboutPage() {
     <div className="v2-page">
       <section className="v2-about-hero v2-glass-3">
         <div className="v2-about-hero__top">
-          <SiteBrandLogo height={36} />
-          <span className="v2-chip v2-chip--neutral">UED 体验设计中心 · 每周内部设计出版物</span>
+          <SiteBrandLogo />
+          <span className="v2-chip v2-chip--neutral">每周更新的设计读物</span>
         </div>
-        <h1 className="v2-page-title">关于宁波银行设计周刊</h1>
+        <h1 className="v2-page-title">关于摸鱼周刊</h1>
         <p className="v2-page-desc" style={{ lineHeight: 1.8, maxWidth: 760 }}>
-          宁波银行设计周刊面向 UED 团队及关注设计趋势的同事，每周精选 UI 设计、设计经验与 AI
+          摸鱼周刊面向设计师及关注设计趋势的读者，每周精选 UI 设计、设计经验与 AI
           前沿领域的公开文章，提供 AI 辅助引言与原文链接，帮助大家在有限时间内完成「浏览 → 判断 → 深读」。
         </p>
         <div className="v2-keypoint-grid">
@@ -51,7 +51,7 @@ export default function AboutPage() {
           </article>
           <article className="v2-keypoint-card v2-glass-2">
             <strong>03 沉淀方法</strong>
-            <p>一键直达原作者原文，并联动 {skills.length} 项 UED 设计技能库辅助项目落地。</p>
+            <p>一键直达原作者原文，并联动 {skills.length} 项设计技能库辅助项目落地。</p>
           </article>
         </div>
       </section>
@@ -114,7 +114,7 @@ export default function AboutPage() {
           <section className="v2-about-copyright v2-glass-2">
             <h2>版权与 AI 辅助摘要声明</h2>
             <p>
-              本站仅提供编辑策展与 AI 辅助摘要（150–300 字），不拥有原文著作权，不全文转载。如需阅读完整内容，请通过「阅读原文」访问原作者页面。若您是版权方且认为收录不当，请联系宁波银行 UED 团队处理。
+              本站仅提供编辑策展与 AI 辅助摘要（150–300 字），不拥有原文著作权，不全文转载。如需阅读完整内容，请通过「阅读原文」访问原作者页面。若您是版权方且认为收录不当，请联系摸鱼周刊编辑团队处理。
             </p>
           </section>
         </div>
@@ -145,7 +145,7 @@ export default function AboutPage() {
               </div>
               <div>
                 <span>策展团队</span>
-                <span>宁波银行 UED 体验设计中心</span>
+                <span>摸鱼周刊编辑团队</span>
               </div>
               <div>
                 <span>多端阅读</span>

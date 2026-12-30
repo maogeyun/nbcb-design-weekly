@@ -1,26 +1,30 @@
 {
   "Primitives/Value": {
-    "orange": {
+    "brand": {
       "50": {
-        "$value": "#FFF6EA",
+        "$value": "#EAF1FF",
         "$type": "color"
       },
       "200": {
-        "$value": "#FFD397",
+        "$value": "#C5D9FF",
         "$type": "color"
       },
       "500": {
-        "$value": "#FFA62F",
+        "$value": "#3276F9",
         "$type": "color"
       },
       "600": {
-        "$value": "#E5952A",
+        "$value": "#2463E6",
+        "$type": "color"
+      },
+      "700": {
+        "$value": "#1E56D9",
         "$type": "color"
       }
     },
     "neutral": {
       "50": {
-        "$value": "#F7F7F9",
+        "$value": "#F6F7FA",
         "$type": "color"
       },
       "100": {
@@ -81,41 +85,41 @@
     "tag": {
       "ui-design": {
         "fg": {
-          "$value": "#CC8524",
+          "$value": "#1E56D9",
           "$type": "color"
         },
         "bg": {
-          "$value": "#FFF6EA",
+          "$value": "#EAF1FF",
           "$type": "color"
         }
       },
       "design-exp": {
         "fg": {
-          "$value": "#14532D",
+          "$value": "#166534",
           "$type": "color"
         },
         "bg": {
-          "$value": "#F0FDF4",
+          "$value": "#ECFDF5",
           "$type": "color"
         }
       },
       "ai-frontier": {
         "fg": {
-          "$value": "#1890FF",
+          "$value": "#5B21B6",
           "$type": "color"
         },
         "bg": {
-          "$value": "#EFF6FF",
+          "$value": "#F3EEFF",
           "$type": "color"
         }
       },
       "skill-req": {
         "fg": {
-          "$value": "#B45309",
+          "$value": "#1E56D9",
           "$type": "color"
         },
         "bg": {
-          "$value": "#FFF6EA",
+          "$value": "#EAF1FF",
           "$type": "color"
         }
       },
@@ -189,31 +193,25 @@
         "$value": "#BE185D",
         "$type": "color"
       }
-    },
-    "amber": {
-      "700": {
-        "$value": "#B45309",
-        "$type": "color"
-      }
     }
   },
   "Color/Light": {
     "color": {
       "action": {
         "bg-primary": {
-          "$value": "{orange.500}",
+          "$value": "{brand.500}",
           "$type": "color"
         },
         "bg-primary-hover": {
-          "$value": "{orange.600}",
+          "$value": "{brand.600}",
           "$type": "color"
         },
         "bg-primary-subtle": {
-          "$value": "{orange.50}",
+          "$value": "{brand.50}",
           "$type": "color"
         },
         "border-primary": {
-          "$value": "{orange.200}",
+          "$value": "{brand.200}",
           "$type": "color"
         }
       },

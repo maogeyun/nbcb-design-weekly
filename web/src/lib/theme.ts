@@ -5,6 +5,9 @@ export const appTheme: ThemeConfig = {
   token: {
     colorPrimary: brandTokens.colorPrimary,
     colorPrimaryHover: brandTokens.colorPrimaryHover,
+    colorPrimaryActive: brandTokens.colorPrimaryActive,
+    colorTextLightSolid: brandTokens.colorOnPrimary,
+    controlOutline: brandTokens.colorFocusRing,
     colorPrimaryBg: brandTokens.colorPrimaryBg,
     colorPrimaryBorder: brandTokens.colorPrimaryBorder,
     colorBgLayout: brandTokens.colorBgLayout,
@@ -13,8 +16,9 @@ export const appTheme: ThemeConfig = {
     colorText: brandTokens.colorText,
     colorTextSecondary: brandTokens.colorTextSecondary,
     colorTextTertiary: brandTokens.colorTextTertiary,
-    colorLink: brandTokens.colorPrimary,
+    colorLink: brandTokens.colorLink,
     colorLinkHover: brandTokens.colorPrimaryHover,
+    colorLinkActive: brandTokens.colorPrimaryActive,
     borderRadius: brandTokens.borderRadius,
     borderRadiusLG: brandTokens.borderRadiusLG,
     fontFamily:
@@ -31,9 +35,10 @@ export const appTheme: ThemeConfig = {
       footerPadding: '24px 24px',
     },
     Menu: {
-      horizontalItemSelectedColor: brandTokens.colorPrimary,
-      itemSelectedColor: brandTokens.colorPrimary,
-      itemHoverColor: brandTokens.colorPrimary,
+      horizontalItemSelectedColor: brandTokens.colorLink,
+      itemSelectedColor: brandTokens.colorLink,
+      itemSelectedBg: brandTokens.colorPrimaryBg,
+      itemHoverColor: brandTokens.colorLink,
       activeBarHeight: 0,
       activeBarBorderWidth: 0,
       iconMarginInlineEnd: 4,
@@ -43,13 +48,14 @@ export const appTheme: ThemeConfig = {
       borderRadiusLG: brandTokens.borderRadiusLG,
     },
     Button: {
-      primaryShadow: 'none',
+      primaryColor: brandTokens.colorOnPrimary,
+      primaryShadow: brandTokens.shadowPrimary,
       defaultShadow: 'none',
       fontWeight: 500,
     },
     Tabs: {
       inkBarColor: brandTokens.colorPrimary,
-      itemSelectedColor: brandTokens.colorPrimary,
+      itemSelectedColor: brandTokens.colorLink,
       itemHoverColor: brandTokens.colorPrimaryHover,
     },
     Tag: {

@@ -12,7 +12,7 @@ export const CATEGORY_ORDER: ArticleCategory[] = [
   'ai_frontier',
 ];
 
-export const SITE_NAME = '宁波银行设计周刊';
+export const SITE_NAME = '摸鱼周刊';
 export const SITE_TAGLINE = '每周精选 UI 设计、设计经验与 AI 前沿';
 
 export const INTRO_MIN = 150;

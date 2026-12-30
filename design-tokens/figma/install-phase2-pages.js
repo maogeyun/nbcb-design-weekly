@@ -84,7 +84,7 @@ if (!coverPage.findOne((n) => n.getSharedPluginData(NS, 'key') === 'frame/cover-
   coverPage.appendChild(coverRoot);
   const title = figma.createText();
   title.fontName = { family: coverFontFamily, style: coverTitleStyle };
-  title.characters = 'NBCB 设计资讯 · Design Tokens';
+  title.characters = '摸鱼周刊 · Design Tokens';
   title.fontSize = 48;
   bindSolidFill(title, semMap['color/text/primary']);
   coverRoot.appendChild(title);

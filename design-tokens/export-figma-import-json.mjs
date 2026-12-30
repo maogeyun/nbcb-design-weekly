@@ -16,7 +16,7 @@ const manifest = JSON.parse(readFileSync(join(__dir, 'manifest.json'), 'utf8'));
 
 const outDir =
   process.argv[2] ??
-  join(homedir(), 'Desktop', 'NBCB-设计资讯-figma-variables');
+  join(homedir(), 'Desktop', '摸鱼周刊-figma-variables');
 
 function hexToSrgb(hex) {
   const c = hex.replace('#', '');
@@ -147,7 +147,7 @@ const manifestPath = join(outDir, 'import-order.txt');
 writeFileSync(
   manifestPath,
   [
-    'NBCB 设计资讯 · Figma 变量导入包（原生 DTCG 格式）',
+    '摸鱼周刊 · Figma 变量导入包（原生 DTCG 格式）',
     '',
     '导入步骤：',
     '1. 打开 Figma → 右侧 Local variables → Open variables',
@@ -166,7 +166,7 @@ writeFileSync(
   'utf8',
 );
 
-const zipPath = join(homedir(), 'Desktop', 'NBCB-设计资讯-figma-variables.zip');
+const zipPath = join(homedir(), 'Desktop', '摸鱼周刊-figma-variables.zip');
 try {
   execSync(`cd "${outDir}" && zip -r "${zipPath}" .`, { stdio: 'pipe' });
   console.log(`\nZip → ${zipPath}`);

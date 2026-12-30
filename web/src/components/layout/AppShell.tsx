@@ -8,6 +8,7 @@ import { PageFooter } from './PageFooter';
 import { SiteBrandLogo } from './SiteBrandLogo';
 import { BreadcrumbBar } from './BreadcrumbBar';
 import { BreadcrumbProvider } from './BreadcrumbProvider';
+import { SITE_NAME } from '@/lib/constants';
 import { fetchLatestIssueId } from '@/lib/public-data-client';
 import { resolveNavKey } from '@/lib/nav-active';
 import { normalizePathname } from '@/lib/path';
@@ -180,21 +181,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <PublicToastProvider>
         <div className="pc-public-shell">
           <div className="pc-public-shell__blobs" aria-hidden>
-            <span className="pc-public-shell__blob pc-public-shell__blob--peach" />
-            <span className="pc-public-shell__blob pc-public-shell__blob--lilac" />
-            <span className="pc-public-shell__blob pc-public-shell__blob--mint" />
-            <span className="pc-public-shell__blob pc-public-shell__blob--sand" />
+            <span className="pc-public-shell__blob pc-public-shell__blob--primary" />
+            <span className="pc-public-shell__blob pc-public-shell__blob--secondary" />
+            <span className="pc-public-shell__blob pc-public-shell__blob--primary-low" />
+            <span className="pc-public-shell__blob pc-public-shell__blob--secondary-low" />
           </div>
           <div className="pc-public-shell__frame">
             <div className={`pc-public-header-wrap${headerScrolled ? ' is-scrolled' : ''}`}>
               <header className="pc-public-header">
                 <Link
                   href="/"
-                  aria-label="宁波银行设计周刊"
+                  aria-label={SITE_NAME}
                   className="pc-public-header__brand"
                   suppressHydrationWarning
                 >
-                  <SiteBrandLogo height={30} />
+                  <SiteBrandLogo />
                 </Link>
                 <Suspense fallback={<HeaderNav selectedKey={fallbackKey} />}>
                   <HeaderNavWithSearchParams latestIssueId={latestIssueId} />

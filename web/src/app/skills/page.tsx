@@ -25,7 +25,7 @@ import { IconDownload, IconSearch, IconView } from '@/components/v2/PublicIcons'
 import { skillApplicabilityLabel } from '@/lib/skill-display';
 
 const PAGE_SIZE = 9;
-const SKILLS_LIST_STATE_KEY = 'nbcb-skills-list-state';
+const SKILLS_LIST_STATE_KEY = 'moyu-skills-list-state';
 
 interface SkillsListState {
   visibleCount: number;
@@ -300,7 +300,7 @@ export default function SkillsPage() {
           </div>
           <div className="v2-skill-more v2-glass-2">
             <span className="v2-section-meta">
-              当前展示第 1–{visible.length} 项 · 共 {filtered.length} 项 UED 设计技能
+              当前展示第 1–{visible.length} 项 · 共 {filtered.length} 项设计技能
             </span>
             {remaining > 0 ? (
               <button

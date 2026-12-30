@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #ffa62f;
-  --color-bg: #f7f7f9;
+  --color-primary: #3276f9;
+  --color-bg: #f6f7fa;
   --color-text: #222222;
   --color-text-secondary: #555555;
   --app-header-height: 64px;
@@ -51,16 +51,152 @@ a {
 }
 
 .site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   flex-shrink: 0;
+  color: #1d2129;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .site-brand-logo {
   display: block;
-  width: auto;
-  height: auto;
-  max-height: 40px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
-  object-fit: contain;
+}
+
+.site-brand--footer {
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.site-brand--footer .site-brand-logo {
+  width: 26px;
+  height: 26px;
+}
+
+.site-brand--admin {
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.site-brand--admin .site-brand-logo {
+  width: 28px;
+  height: 28px;
+}
+
+.site-brand__badge {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #eaf1ff;
+  color: #1e56d9;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.site-brand--login {
+  flex-direction: column;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.site-brand--login .site-brand-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(50, 118, 249, 0.22);
+}
+
+.admin-login {
+  max-width: 400px;
+  margin: 80px auto;
+  padding: 16px;
+}
+
+.admin-login__brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 232px;
+  height: 100vh;
+  padding: 20px 16px;
+  background: #ffffff;
+  border-right: 1px solid #e9ecf2;
+}
+
+.admin-sidebar__brand {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 0 8px;
+  text-decoration: none;
+}
+
+.admin-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-sidebar .admin-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.admin-sidebar .admin-sidebar__link:hover {
+  background: var(--color-bg);
+  color: #1e56d9;
+}
+
+.admin-sidebar .admin-sidebar__link.is-active {
+  background: #eaf1ff;
+  color: #1e56d9;
+  font-weight: 600;
+}
+
+.admin-sidebar .admin-sidebar__link:focus-visible {
+  outline: 1px solid var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(50, 118, 249, 0.22);
+}
+
+.admin-sidebar__back {
+  margin-top: auto;
+}
+
+.admin-shell__main {
+  flex: 1;
+  min-width: 0;
 }
 
 @media (max-width: 767px) {
@@ -72,8 +208,36 @@ a {
     padding-bottom: 56px !important;
   }
 
-  .site-brand-logo {
-    max-height: 32px;
+  .site-brand--header {
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .site-brand--header .site-brand-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .admin-shell {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 12px;
+    border-right: 0;
+    border-bottom: 1px solid #e9ecf2;
+  }
+
+  .admin-sidebar__brand {
+    margin-bottom: 8px;
+  }
+
+  .admin-sidebar__nav {
+    flex-direction: row;
+    overflow-x: auto;
   }
 
   .home-hero {

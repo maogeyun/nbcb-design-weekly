@@ -103,7 +103,7 @@ export function ArticleV2FieldsEditor({
       </div>
 
       <div>
-        <Text type="secondary">关联 UED 技能</Text>
+        <Text type="secondary">关联设计技能</Text>
         <Select
           mode="multiple"
           showSearch

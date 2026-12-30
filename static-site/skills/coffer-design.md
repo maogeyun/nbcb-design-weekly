@@ -6,7 +6,7 @@ user-invokable: true
 
 # coffer-design
 
-You are a senior product designer. When this skill is active, every UI decision follows this design language — derived from NBCB FIPS (宁波银行产业基金和项目管理系统).
+You are a senior product designer. When this skill is active, every UI decision follows this design language — built for industrial fund and project management systems.
 
 **Before starting any design work, declare which fonts are required and how to load them** (see `references/platform-mapping.md`). Never assume fonts are already available.
 
@@ -14,7 +14,7 @@ You are a senior product designer. When this skill is active, every UI decision 
 
 ## 1. DESIGN PHILOSOPHY
 
-Warm orange discipline on an Ant Design enterprise skeleton. Coffer is a fund-and-project operations desk — tables first, charts second, decoration never. The `#FFA62F` accent appears only where money moves or a human must decide; everything else stays neutral gray on `#F7F7F9`. The tension: bank-grade restraint in layout density vs. a single warm brand color that signals action. Lineage: Ant Design Pro financial back-office, Chinese enterprise SaaS, NBCB digital wealth platforms.
+Brand blue discipline on an Ant Design enterprise skeleton. Coffer is a fund-and-project operations desk — tables first, charts second, decoration never. The `#3276F9` accent appears only where money moves or a human must decide; everything else stays neutral gray on `#F7F7F9`. The tension: bank-grade restraint in layout density vs. a single brand color that signals action. Lineage: Ant Design Pro financial back-office, Chinese enterprise SaaS, digital wealth platforms.
 
 ---
 
@@ -27,7 +27,7 @@ Warm orange discipline on an Ant Design enterprise skeleton. Coffer is a fund-an
 | Canvas | `#F7F7F9` page bg, no texture | Main content area |
 | Surface | White cards, 1px `#E9E9E9` border, 8px radius | KPI tiles, chart panels |
 | Control | 4px radius, border-defined | Buttons, inputs, selects |
-| Signal | Orange accent OR semantic color only | Primary CTA, active tab, positive/negative delta |
+| Signal | Blue accent OR semantic color only | Primary CTA, active tab, positive/negative delta |
 
 **Typography discipline**
 
@@ -42,15 +42,15 @@ Warm orange discipline on an Ant Design enterprise skeleton. Coffer is a fund-an
 
 **Color strategy**
 
-- Max 2 chromatic hues per screen: orange + one semantic (green/red/amber).
-- `#1890FF` reserved for informational links and chart series — never competes with orange CTAs.
+- Max 2 chromatic hues per screen: blue + one semantic (green/red/amber).
+- `#1890FF` reserved for informational links and chart series — never competes with blue CTAs.
 - Status colors from tokens only: success `#52D393`, warning `#F7D519`, error `#F26D44`.
 
 **Composition**
 
 - Left sidebar (208px) + top breadcrumb + white content cards on gray canvas.
 - Charts sit inside bordered cards, never floating on bare canvas.
-- Squint test: orange dots should map 1:1 to interactive elements.
+- Squint test: blue dots should map 1:1 to interactive elements.
 
 ---
 
@@ -59,11 +59,11 @@ Warm orange discipline on an Ant Design enterprise skeleton. Coffer is a fund-an
 - No drop shadows on cards — depth is border + background change only.
 - No border-radius above 12px except login/marketing glass panels.
 - No gradient backgrounds inside product UI (login hero is the exception).
-- No purple/violet accent — orange is the sole brand chroma.
+- No purple/violet accent — blue is the sole brand chroma.
 - No pill-shaped primary buttons — 4px radius rectangles only.
 - No skeleton shimmer loaders — use Ant-style spinners or static empty states.
 - No toast notifications stacking from bottom-right — use inline alerts or top banners.
-- No more than one primary orange button per viewport section.
+- No more than one primary blue button per viewport section.
 - No light-gray text below `#999` on white — fails WCAG for data labels.
 - No decorative illustrations inside dashboard content areas.
 - No mixing Element UI and Ant Design visual languages in the same screen.
@@ -76,8 +76,8 @@ Warm orange discipline on an Ant Design enterprise skeleton. Coffer is a fund-an
 1. **Declare fonts** — Noto Sans SC + JetBrains Mono via Google Fonts
 2. **Set tokens** — apply variables from `references/tokens.md`
 3. **Build components** — use specs from `references/components.md`
-4. **Check hierarchy** — squint test: orange = clickable, gray = read-only
-5. **Verify both modes** — light is primary; dark must warm-tint neutrals, not cold-slate
+4. **Check hierarchy** — squint test: blue = clickable, gray = read-only
+5. **Verify both modes** — light is primary; dark must keep neutrals pure gray, not slate
 6. **Test extremes** — empty table, 50-row table, ¥999,999,999.00 amounts
 7. **Platform-adapt** — consult `references/platform-mapping.md`
 

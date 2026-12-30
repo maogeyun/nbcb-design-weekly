@@ -34,7 +34,7 @@ export function renderLayout({
 }) {
   const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
   const cssHref = assetUrl(currentFile, 'style.css');
-  const logoHref = assetUrl(currentFile, 'nbcb-brand-logo.png');
+  const logoHref = assetUrl(currentFile, 'moyu-weekly-icon.svg');
 
   const nav = NAV_ITEMS.map((item) => {
     const isActive = activeNavKey
@@ -50,6 +50,7 @@ export function renderLayout({
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(pageTitle)}</title>
   <meta name="description" content="${escapeHtml(SITE_TAGLINE)}" />
+  <link rel="icon" type="image/svg+xml" href="${logoHref}" />
   <link rel="stylesheet" href="${cssHref}" />
   ${extraHead}
 </head>
@@ -57,8 +58,9 @@ export function renderLayout({
   <div class="layout">
     <header class="site-header">
       <div class="site-header__inner">
-        <a href="${hrefTo(currentFile, 'index.html')}" aria-label="${escapeHtml(SITE_NAME)}">
-          <img class="site-brand-logo" src="${logoHref}" alt="宁波银行 UED" />
+        <a class="site-brand" href="${hrefTo(currentFile, 'index.html')}" aria-label="${escapeHtml(SITE_NAME)}">
+          <img class="site-brand-logo" src="${logoHref}" alt="" width="32" height="32" />
+          <span>${escapeHtml(SITE_NAME)}</span>
         </a>
         <nav class="desktop-nav" aria-label="主导航">${nav}</nav>
       </div>
@@ -67,7 +69,7 @@ export function renderLayout({
     <footer class="site-footer">
       <a href="${hrefTo(currentFile, 'about.html')}">关于</a>
       · 本文由 AI 辅助摘要，请访问原文获取完整内容
-      · © 宁波银行 UED
+      · © ${escapeHtml(SITE_NAME)}
     </footer>
   </div>
   ${extraScript}
@@ -239,22 +241,22 @@ export function renderArticle(currentFile, article, issue) {
 
 export function renderAbout(currentFile) {
   const body = `<div class="page-wrap">
-    <div class="page-header"><h1>关于设计周刊</h1></div>
+    <div class="page-header"><h1>关于摸鱼周刊</h1></div>
     <div class="card">
       <h3>周刊宗旨</h3>
-      <p>宁波银行设计周刊面向 UED 团队及关注设计趋势的同事，每周精选 UI 设计、设计经验与 AI 前沿领域的公开文章，提供 AI 辅助引言与原文链接，帮助大家在有限时间内完成「浏览 → 判断 → 深读」。</p>
+      <p>摸鱼周刊面向设计师及关注设计趋势的读者，每周精选 UI 设计、设计经验与 AI 前沿领域的公开文章，提供 AI 辅助引言与原文链接，帮助大家在有限时间内完成「浏览 → 判断 → 深读」。</p>
       <h3>内容来源</h3>
       <p>收录文章均来自互联网公开发布渠道（如 Figma Blog、NN/g、优设、UX Collective 等），经编辑策展审核后发布。</p>
       <h3>版权声明</h3>
       <p>本站仅提供编辑策展与 AI 辅助摘要（150–300 字），不拥有原文著作权，不全文转载。如需阅读完整内容，请通过「阅读原文」访问原作者页面。</p>
       <h3>反馈</h3>
-      <p>内容建议或链接问题反馈：UED 团队内部渠道</p>
+      <p>内容建议或链接问题反馈：摸鱼周刊编辑团队</p>
     </div>
   </div>`;
 
   return renderLayout({
     currentFile,
-    title: '关于设计周刊',
+    title: '关于摸鱼周刊',
     activeNavKey: 'about.html',
     body,
   });
@@ -370,7 +372,7 @@ export function renderSkillsList(currentFile, skills) {
   const body = `<div class="page-wrap page-wrap--wide">
     <div class="page-header">
       <h1>设计技能库</h1>
-      <p>UED 团队常用设计思维与方法技能，按阶段分类浏览</p>
+      <p>设计团队常用设计思维与方法技能，按阶段分类浏览</p>
     </div>
     <div class="skill-grid">${cards || '<div class="empty">暂无技能</div>'}</div>
   </div>`;

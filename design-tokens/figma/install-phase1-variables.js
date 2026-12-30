@@ -37,21 +37,21 @@ async function getOrCreateVar(name, collection, type, key) {
 }
 
 const primitiveColors = [
-  ['orange/500', '#FFA62F'], ['orange/600', '#E5952A'], ['orange/50', '#FFF6EA'], ['orange/200', '#FFD397'],
-  ['neutral/50', '#F7F7F9'], ['neutral/100', '#F5F5F5'], ['neutral/200', '#F0F0F0'], ['neutral/300', '#E9E9E9'],
+  ['brand/500', '#3276F9'], ['brand/600', '#2463E6'], ['brand/50', '#EAF1FF'], ['brand/200', '#C5D9FF'],
+  ['neutral/50', '#F6F7FA'], ['neutral/100', '#F5F5F5'], ['neutral/200', '#F0F0F0'], ['neutral/300', '#E9E9E9'],
   ['neutral/500', '#888888'], ['neutral/600', '#999999'], ['neutral/700', '#555555'], ['neutral/900', '#222222'],
   ['white/1000', '#FFFFFF'], ['green/900', '#14532D'], ['green/50', '#F0FDF4'], ['blue/500', '#1890FF'], ['blue/50', '#EFF6FF'],
-  ['tag/ui-design/fg', '#CC8524'], ['tag/ui-design/bg', '#FFF6EA'], ['tag/design-exp/fg', '#14532D'], ['tag/design-exp/bg', '#F0FDF4'],
-  ['tag/ai-frontier/fg', '#1890FF'], ['tag/ai-frontier/bg', '#EFF6FF'], ['tag/skill-req/fg', '#B45309'], ['tag/skill-req/bg', '#FFF6EA'],
+  ['tag/ui-design/fg', '#1E56D9'], ['tag/ui-design/bg', '#EAF1FF'], ['tag/design-exp/fg', '#166534'], ['tag/design-exp/bg', '#ECFDF5'],
+  ['tag/ai-frontier/fg', '#5B21B6'], ['tag/ai-frontier/bg', '#F3EEFF'], ['tag/skill-req/fg', '#1E56D9'], ['tag/skill-req/bg', '#EAF1FF'],
   ['tag/skill-user/fg', '#7C3AED'], ['tag/skill-user/bg', '#F3E8FF'], ['tag/skill-solution/fg', '#0891B2'], ['tag/skill-solution/bg', '#ECFEFF'],
   ['tag/skill-acceptance/fg', '#14532D'], ['tag/skill-acceptance/bg', '#F0FDF4'], ['tag/skill-validation/fg', '#BE185D'], ['tag/skill-validation/bg', '#FDF2F8'],
 ];
 
 const semanticColors = [
-  ['color/action/bg-primary', 'orange/500', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-primary)'],
-  ['color/action/bg-primary-hover', 'orange/600', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-primary-hover)'],
-  ['color/action/bg-primary-subtle', 'orange/50', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-primary-bg)'],
-  ['color/action/border-primary', 'orange/200', ['STROKE_COLOR'], 'var(--color-primary-border)'],
+  ['color/action/bg-primary', 'brand/500', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-primary)'],
+  ['color/action/bg-primary-hover', 'brand/600', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-primary-hover)'],
+  ['color/action/bg-primary-subtle', 'brand/50', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-primary-bg)'],
+  ['color/action/border-primary', 'brand/200', ['STROKE_COLOR'], 'var(--color-primary-border)'],
   ['color/surface/page', 'neutral/50', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-bg)'],
   ['color/surface/container', 'white/1000', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-bg-container)'],
   ['color/surface/hero', 'neutral/100', ['FRAME_FILL', 'SHAPE_FILL'], 'var(--color-hero-bg)'],
