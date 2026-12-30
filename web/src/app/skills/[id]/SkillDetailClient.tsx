@@ -24,7 +24,7 @@ function skillPackageHref(skill: Skill, hasPackage: boolean): string | null {
 
 function readingLineOffset(): number {
   const header = document.querySelector('.pc-public-header-wrap');
-  const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 88;
+  const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 96;
   const crumb = document.querySelector('.pc-public-breadcrumb--sticky');
   if (crumb instanceof HTMLElement) {
     const crumbBottom = crumb.getBoundingClientRect().bottom;
