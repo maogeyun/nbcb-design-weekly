@@ -20,7 +20,7 @@
   --v2-radius-xl: 24px;
   --v2-radius-lg: 18px;
   --v2-radius-md: 14px;
-  --app-header-height: 88px;
+  --app-header-height: 96px;
   --content-max-width: 1120px;
   position: relative;
   isolation: isolate;
@@ -89,7 +89,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  padding: 16px 24px 8px;
+  padding: 16px 24px 16px;
 }
 
 .pc-public-header-wrap::after {
@@ -97,13 +97,12 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100% - 14px);
-  height: 52px;
+  top: 100%;
+  height: 16px;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(246, 247, 250, 0.98) 0%,
-    rgba(246, 247, 250, 0.82) 42%,
+    #f6f7fa 0%,
     rgba(246, 247, 250, 0) 100%
   );
   opacity: 0;
@@ -111,12 +110,7 @@
 }
 
 .pc-public-header-wrap.is-scrolled {
-  background: linear-gradient(
-    180deg,
-    #f6f7fa 0%,
-    rgba(246, 247, 250, 0.96) 62%,
-    rgba(246, 247, 250, 0.55) 100%
-  );
+  background: #f6f7fa;
 }
 
 .pc-public-header-wrap.is-scrolled::after {
@@ -421,6 +415,29 @@
 .v2-btn--ghost:hover {
   border-color: var(--v2-primary-border);
   color: var(--v2-link);
+}
+
+.pc-public-shell .v2-btn--more {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #fff7eb;
+  border: 1px solid #ffd69f;
+  color: #cf8b2f;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.pc-public-shell .v2-btn--more:hover {
+  background: #fff1dc;
+  border-color: #ffc878;
+  color: #b8741c;
+}
+
+.pc-public-shell .v2-btn--more:focus-visible {
+  outline: 2px solid #ffa62f;
+  outline-offset: 2px;
 }
 
 .v2-btn--small {
@@ -1747,15 +1764,43 @@
   }
 }
 
-.pc-public-shell .v2-toolbar--sticky {
+.pc-public-shell .v2-toolbar-dock {
   position: sticky;
-  top: calc(var(--app-header-height) + 4px);
+  top: var(--app-header-height);
   z-index: 90;
-  background: rgba(255, 255, 255, 0.81);
+}
+
+.pc-public-shell .v2-toolbar--sticky {
+  position: relative;
+  top: auto;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.98);
   border: 1px solid #ffffff;
   box-shadow: 0 8px 24px rgba(28, 32, 44, 0.06);
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
+}
+
+/* 滚动后用画布色托住吸顶筛选条，避免圆角缺口和条下沿露出被切断的文字。 */
+.pc-public-shell .pc-public-header-wrap.is-scrolled ~ .pc-public-main .v2-toolbar-dock {
+  background: #f6f7fa;
+}
+
+.pc-public-shell .pc-public-header-wrap.is-scrolled ~ .pc-public-main .v2-toolbar-dock::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 32px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    #f6f7fa 0%,
+    #f6f7fa 78%,
+    rgba(246, 247, 250, 0) 100%
+  );
 }
 
 .pc-public-shell .v2-filter-fade {
@@ -1988,8 +2033,8 @@
     bottom: 76px;
   }
 
-  .pc-public-shell .v2-toolbar--sticky {
-    top: 76px;
+  .pc-public-shell .v2-toolbar-dock {
+    top: 96px;
   }
 }
 

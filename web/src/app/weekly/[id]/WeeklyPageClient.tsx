@@ -141,33 +141,35 @@ export function WeeklyPageClient({
         ) : null}
       </section>
 
-      <div className="v2-toolbar v2-toolbar--sticky v2-glass-2">
-        <div className="v2-filter-row">
-          <button
-            type="button"
-            className={`v2-filter-pill${!category ? ' is-active' : ''}`}
-            onClick={() => {
-              syncUrl(null);
-            }}
-          >
-            全部 {issue.article_count}
-          </button>
-          {CATEGORY_ORDER.map((key) => (
+      <div className="v2-toolbar-dock">
+        <div className="v2-toolbar v2-toolbar--sticky v2-glass-2">
+          <div className="v2-filter-row">
             <button
               type="button"
-              key={key}
-              className={`v2-filter-pill${category === key ? ' is-active' : ''}`}
+              className={`v2-filter-pill${!category ? ' is-active' : ''}`}
               onClick={() => {
-                syncUrl(key);
+                syncUrl(null);
               }}
             >
-              {CATEGORY_LABELS[key]} {issue.category_counts[key]}
+              全部 {issue.article_count}
             </button>
-          ))}
+            {CATEGORY_ORDER.map((key) => (
+              <button
+                type="button"
+                key={key}
+                className={`v2-filter-pill${category === key ? ' is-active' : ''}`}
+                onClick={() => {
+                  syncUrl(key);
+                }}
+              >
+                {CATEGORY_LABELS[key]} {issue.category_counts[key]}
+              </button>
+            ))}
+          </div>
+          <span className="v2-section-meta">
+            按编辑部推荐顺序排列 · 共 {filtered.length} 篇深度导读
+          </span>
         </div>
-        <span className="v2-section-meta">
-          按编辑部推荐顺序排列 · 共 {filtered.length} 篇深度导读
-        </span>
       </div>
 
       {filtered.length === 0 ? (
