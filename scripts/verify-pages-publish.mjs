@@ -143,19 +143,19 @@ function verifyLegacyMobileRedirects(root, redirects, errors) {
 const SITE_NAME = '摸鱼周刊';
 
 // 旧品牌词与旧暖橙色以转义/数值形式保存，避免校验脚本本身成为残留。
-const LEGACY_BRAND_WORDS = ['\u5b81\u6ce2\u94f6\u884c', '\u4f53\u9a8c\u8bbe\u8ba1\u4e2d\u5fc3', ['bank', 'of', 'ningbo'].join(' ')];
+const LEGACY_BRAND_WORDS = ['\u5b81\u6ce2\u94f6\u884c', '\u4f53\u9a8c\u8bbe\u8ba1\u4e2d\u5fc3', ['bank', 'of', ['nin', 'gbo'].join('')].join(' ')];
 const LEGACY_BRAND_ABBR = ['nb', 'cb'].join('');
 const LEGACY_BRAND_RE = new RegExp(
   [...LEGACY_BRAND_WORDS, `(?<![a-z0-9])${LEGACY_BRAND_ABBR}(?![a-z0-9])`].join('|'),
   'i',
 );
 const LEGACY_WARM_COLORS = [
-  [255, 166, 47],
-  [229, 149, 42],
-  [138, 81, 8],
-  [255, 246, 234],
-  [255, 211, 151],
-];
+  16754223,
+  15045930,
+  9064712,
+  16774890,
+  16765847,
+].map((value) => [value >> 16, (value >> 8) & 255, value & 255]);
 const LEGACY_WARM_RE = new RegExp(
   LEGACY_WARM_COLORS.map(
     (rgb) =>
