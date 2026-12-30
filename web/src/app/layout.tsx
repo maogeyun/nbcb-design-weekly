@@ -6,7 +6,10 @@ import './globals.css';
 import './pc-public-v2.css';
 
 export const metadata: Metadata = {
-  title: SITE_NAME,
+  title: {
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`,
+  },
   description: SITE_TAGLINE,
 };
 

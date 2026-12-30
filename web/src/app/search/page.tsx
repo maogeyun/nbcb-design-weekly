@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { SearchOutlined } from '@ant-design/icons';
 import type { Skill } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
 import { fetchPublishedIssues, fetchSkillsList } from '@/lib/public-data-client';
@@ -14,6 +13,8 @@ import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
 import { HighlightText } from '@/components/v2/HighlightText';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
+import { IconDownload, IconSearch, IconView } from '@/components/v2/PublicIcons';
+import { skillApplicabilityLabel } from '@/lib/skill-display';
 
 type SearchScope = 'all' | 'articles' | 'skills';
 
@@ -125,7 +126,7 @@ function SearchContent() {
             submit(query);
           }}
         >
-          <SearchOutlined />
+          <IconSearch size={16} />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -199,22 +200,18 @@ function SearchContent() {
       {!loading && !searched ? (
         <div className="v2-empty v2-empty--guide">
           <p>输入关键词，检索已发布文章与设计技能</p>
-          <div className="v2-search-hot" style={{ justifyContent: 'center' }}>
-            <span>热门关键词：</span>
-            {HOT_KEYWORDS.map((keyword) => (
-              <button
-                type="button"
-                key={keyword}
-                className="v2-filter-pill"
-                onClick={() => submit(keyword)}
-              >
-                {keyword}
-              </button>
-            ))}
-          </div>
           <div className="v2-home-hero__actions" style={{ justifyContent: 'center' }}>
             <Link href="/archive" className="v2-btn v2-btn--ghost">
               浏览往期归档
+            </Link>
+            <Link href="/archive?category=ui_design" className="v2-btn v2-btn--ghost">
+              UI 设计
+            </Link>
+            <Link href="/archive?category=design_experience" className="v2-btn v2-btn--ghost">
+              设计经验
+            </Link>
+            <Link href="/archive?category=ai_frontier" className="v2-btn v2-btn--ghost">
+              AI 前沿
             </Link>
             <Link href="/skills" className="v2-btn v2-btn--ghost">
               进入技能库
@@ -226,19 +223,6 @@ function SearchContent() {
       {!loading && searched && articles.length === 0 && skills.length === 0 ? (
         <div className="v2-empty v2-empty--guide">
           <p>未找到与「{initialQ}」相关的文章或技能</p>
-          <div className="v2-search-hot" style={{ justifyContent: 'center' }}>
-            <span>试试这些热门词：</span>
-            {HOT_KEYWORDS.map((keyword) => (
-              <button
-                type="button"
-                key={keyword}
-                className="v2-filter-pill"
-                onClick={() => submit(keyword)}
-              >
-                {keyword}
-              </button>
-            ))}
-          </div>
           <div className="v2-home-hero__actions" style={{ justifyContent: 'center' }}>
             <button
               type="button"
@@ -331,7 +315,7 @@ function SearchContent() {
                 <article className="v2-skill-card v2-glass-2" key={skill.id}>
                   <div className="v2-skill-card__meta">
                     <V2SkillCategoryChip category={skill.category} />
-                    <span>{skill.file_path ?? skill.id}</span>
+                    <span>{skillApplicabilityLabel(skill)}</span>
                   </div>
                   <h3>
                     <Link href={`/skills/${skill.id}`}>
@@ -343,7 +327,8 @@ function SearchContent() {
                   </p>
                   <div className="v2-skill-card__foot">
                     <Link href={`/skills/${skill.id}`} className="v2-link-more">
-                      查看详情 →
+                      <IconView size={14} />
+                      查看详情
                     </Link>
                     {download ? (
                       <a
@@ -354,6 +339,7 @@ function SearchContent() {
                         rel={download.external ? 'noopener noreferrer' : undefined}
                         onClick={() => showToast(downloadToastLabel(download.filename))}
                       >
+                        <IconDownload size={14} />
                         下载 Skill
                       </a>
                     ) : null}

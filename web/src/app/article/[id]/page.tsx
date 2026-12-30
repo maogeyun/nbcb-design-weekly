@@ -1,12 +1,26 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getStaticArticleParams } from '@/lib/static-params';
 import { getIssueById, getPublishedArticleById } from '@/lib/store';
+import { pageTitle } from '@/lib/page-title';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { ArticlePageClient } from './ArticlePageClient';
 
 export function generateStaticParams() {
   return getStaticArticleParams();
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const article = getPublishedArticleById(id);
+  return {
+    title: { absolute: pageTitle(article?.title ?? '文章详情') },
+  };
 }
 
 export default async function ArticlePage({

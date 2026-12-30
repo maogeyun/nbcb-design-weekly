@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getPublishedIssues } from '@/lib/store';
 import { getSkills } from '@/lib/skills-store';
 import { formatIssueLabel, padIssueNumber } from '@/lib/v2-content';
+import { pageTitle } from '@/lib/page-title';
 import { SiteBrandLogo } from '@/components/layout/SiteBrandLogo';
+import { IconArrowRight } from '@/components/v2/PublicIcons';
+
+export const metadata: Metadata = {
+  title: { absolute: pageTitle('关于周刊') },
+};
 
 const SOURCE_CARDS = [
   { name: 'Figma Blog', note: '设计工具' },
@@ -57,18 +64,33 @@ export default function AboutPage() {
             </h2>
             <p className="v2-page-desc">围绕团队日常高频关注的三个领域稳定选文，兼顾视觉细节、工程化经验与 AI 交互演进</p>
             <div className="v2-about-columns">
-              <article className="v2-about-column v2-about-column--ui">
+              <Link href="/archive?category=ui_design" className="v2-about-column v2-about-column--ui">
                 <strong>UI 设计</strong>
                 <p>关注组件规范、Design Tokens、视觉语言打磨与多端一致性体验实践。</p>
-              </article>
-              <article className="v2-about-column v2-about-column--exp">
+                <span className="v2-about-column__more">
+                  查看 UI 设计归档
+                  <IconArrowRight size={14} />
+                </span>
+              </Link>
+              <Link
+                href="/archive?category=design_experience"
+                className="v2-about-column v2-about-column--exp"
+              >
                 <strong>设计经验</strong>
                 <p>精选复杂业务重构、用户研究洞察、评审机制与设计团队协作复盘。</p>
-              </article>
-              <article className="v2-about-column v2-about-column--ai">
+                <span className="v2-about-column__more">
+                  查看设计经验归档
+                  <IconArrowRight size={14} />
+                </span>
+              </Link>
+              <Link href="/archive?category=ai_frontier" className="v2-about-column v2-about-column--ai">
                 <strong>AI 前沿</strong>
                 <p>追踪生成式界面、智能体交互模式、人机协同边界与 AI 辅助设计流。</p>
-              </article>
+                <span className="v2-about-column__more">
+                  查看 AI 前沿归档
+                  <IconArrowRight size={14} />
+                </span>
+              </Link>
             </div>
           </section>
 
@@ -77,7 +99,7 @@ export default function AboutPage() {
               内容来源白名单
             </h2>
             <p className="v2-page-desc">
-              收录文章均来自互联网公开发布渠道，经编辑策展审核后发布，详见项目文档「来源白名单」。以下为周刊高频精选的代表来源：
+              收录文章均来自互联网公开发布渠道，经编辑策展审核后发布。以下为周刊高频精选的代表来源：
             </p>
             <div className="v2-source-grid">
               {SOURCE_CARDS.map((source) => (
@@ -139,10 +161,14 @@ export default function AboutPage() {
             <p className="v2-page-desc">
               欢迎推荐一线设计好文、补充来源白名单，或反馈外链失效与摘要纠偏问题：
             </p>
-            <div className="v2-about-feedback">内容建议或链接问题反馈 · UED 团队内部渠道</div>
+            <Link href="/search" className="v2-about-feedback">
+              前往全站检索，反馈内容建议或链接问题
+              <IconArrowRight size={14} />
+            </Link>
             {latest ? (
               <Link href={`/weekly/${latest.id}`} className="v2-btn v2-btn--primary">
-                浏览最新一期（{formatIssueLabel(latest)}） →
+                浏览最新一期（{formatIssueLabel(latest)}）
+                <IconArrowRight size={14} />
               </Link>
             ) : null}
             <Link href="/skills" className="v2-btn v2-btn--ghost">

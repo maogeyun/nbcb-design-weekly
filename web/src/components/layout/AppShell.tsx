@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { SearchOutlined } from '@ant-design/icons';
 import { MobileTabBar } from './MobileTabBar';
 import { PageFooter } from './PageFooter';
 import { SiteBrandLogo } from './SiteBrandLogo';
@@ -13,7 +12,8 @@ import { fetchLatestIssueId } from '@/lib/public-data-client';
 import { resolveNavKey } from '@/lib/nav-active';
 import { normalizePathname } from '@/lib/path';
 import { CommandSearchPanel } from '@/components/search/CommandSearchPanel';
-import { PublicToastProvider } from '@/components/v2/PublicToast';
+import { PublicToastProvider, PublicToastViewport } from '@/components/v2/PublicToast';
+import { IconSearch } from '@/components/v2/PublicIcons';
 import {
   getShortcutLabelServerSnapshot,
   getShortcutLabelSnapshot,
@@ -84,7 +84,7 @@ function HeaderSearchTrigger({
       aria-haspopup="dialog"
       aria-label="打开全站搜索"
     >
-      <SearchOutlined />
+      <IconSearch size={15} />
       <span className="pc-public-header__search-placeholder">搜索文章、期号或设计技能...</span>
       <kbd className="pc-public-header__search-kbd">{shortcutLabel}</kbd>
     </button>
@@ -98,6 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [latestIssueId, setLatestIssueId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [headerScrolled, setHeaderScrolled] = useState(false);
   const shortcutLabel = useSyncExternalStore(
     subscribeShortcutLabel,
     getShortcutLabelSnapshot,
@@ -143,6 +144,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const onScroll = () => {
+      setHeaderScrolled(window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') {
         return;
@@ -176,7 +186,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="pc-public-shell__blob pc-public-shell__blob--sand" />
           </div>
           <div className="pc-public-shell__frame">
-            <div className="pc-public-header-wrap">
+            <div className={`pc-public-header-wrap${headerScrolled ? ' is-scrolled' : ''}`}>
               <header className="pc-public-header">
                 <Link
                   href="/"
@@ -206,6 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             open={searchOpen}
             onClose={closeSearch}
           />
+          <PublicToastViewport />
         </div>
       </PublicToastProvider>
     </BreadcrumbProvider>
