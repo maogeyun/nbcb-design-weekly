@@ -10,12 +10,15 @@ import {
   estimateReadingMinutes,
   extractMarkdownHeadings,
   resolveFocusTags,
+  resolveInfographic,
   resolveKeyPoints,
   resolveRelatedSkills,
+  resolveUedTakeaway,
 } from '@/lib/v2-content';
 import { preferredSkillSummary } from '@/lib/search-match';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { ArticleBody } from '@/components/v2/ArticleBody';
+import { ArticleInfographic } from '@/components/v2/ArticleInfographic';
 import { ReadOriginalButton } from '@/components/ReadOriginalButton';
 import { ArticleAttachmentDownload } from '@/components/ArticleAttachmentDownload';
 import { IconCopy } from '@/components/v2/PublicIcons';
@@ -46,6 +49,8 @@ export function ArticlePageClient({
   const [copied, setCopied] = useState(false);
   const keyPoints = resolveKeyPoints(article);
   const focusTags = resolveFocusTags(article);
+  const infographic = resolveInfographic(article);
+  const uedTakeaway = resolveUedTakeaway(article);
   const headings = extractMarkdownHeadings(article.introduction);
   const relatedPreview = resolveRelatedSkills(article, skills);
 
@@ -92,7 +97,7 @@ export function ArticlePageClient({
   };
 
   return (
-    <div className="v2-page">
+    <div className="v2-page v2-article-page">
       <section className="v2-article-hero v2-glass-1">
         <div className="v2-article-hero__top">
           <div className="v2-article-card__meta">
@@ -112,33 +117,18 @@ export function ArticlePageClient({
               linkStatus={article.link_status}
               articleId={article.id}
               size="middle"
-              label="阅读原文"
+              label="阅读原文 ↗"
               showIcon={false}
             />
           </div>
         </div>
         <h1>{article.title}</h1>
         {focusTags.length > 0 ? (
-          <div className="v2-skill-chips" style={{ marginBottom: 16 }}>
+          <div className="v2-article-focus-tags">
             {focusTags.map((tag) => (
-              <span className="v2-chip v2-chip--neutral" key={tag}>
+              <span className="v2-article-focus-tag" key={tag}>
                 {tag}
               </span>
-            ))}
-          </div>
-        ) : null}
-        {keyPoints.length > 0 ? (
-          <div className="v2-keypoint-grid">
-            {keyPoints.map((point, index) => (
-              <article
-                key={`${point.title}-${index}`}
-                className={`v2-keypoint-card ${index === keyPoints.length - 1 ? 'v2-glass-3' : 'v2-glass-2'}`}
-              >
-                <strong>
-                  {point.title}
-                </strong>
-                <p>{point.summary}</p>
-              </article>
             ))}
           </div>
         ) : null}
@@ -159,42 +149,62 @@ export function ArticlePageClient({
         ) : null}
 
         <article className="v2-read-card v2-glass-1">
-          <ArticleBody content={article.introduction} />
-          {article.attachment ? (
-            <div style={{ marginTop: 16 }}>
-              <ArticleAttachmentDownload attachment={article.attachment} size="middle" />
+          <div className="v2-read-stack">
+            {keyPoints.length > 0 ? (
+              <section className="v2-article-keypoints" aria-label="核心要点">
+                <h2 className="v2-article-block-title">核心要点</h2>
+                <div className="v2-keypoint-grid">
+                  {keyPoints.map((point, index) => (
+                    <article key={`${point.title}-${index}`} className="v2-keypoint-card">
+                      <span className="v2-keypoint-card__index">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <strong>{point.title}</strong>
+                      <p>{point.summary}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {infographic ? <ArticleInfographic data={infographic} /> : null}
+
+            <section className="v2-article-guide">
+              <ArticleBody content={article.introduction} />
+              {uedTakeaway ? (
+                <aside className="v2-ued-takeaway">
+                  <h2>银行 UED 落地启示</h2>
+                  <p>{uedTakeaway}</p>
+                </aside>
+              ) : null}
+            </section>
+
+            {article.attachment ? (
+              <div>
+                <ArticleAttachmentDownload attachment={article.attachment} size="middle" />
+              </div>
+            ) : null}
+            {article.link_status === 'link_broken' ? (
+              <p className="v2-page-desc">
+                原文链接暂时无法访问，您可复制链接后手动打开：
+                <br />
+                {article.original_url}
+              </p>
+            ) : null}
+
+            <div className="v2-read-cta v2-glass-3">
+              <div>
+                <strong>本文为周刊编辑整理导读，完整内容请见原文</strong>
+                <div className="v2-section-meta">{article.original_url}</div>
+              </div>
+              <ReadOriginalButton
+                url={article.original_url}
+                linkStatus={article.link_status}
+                articleId={article.id}
+                label="阅读原文 ↗"
+                showIcon={false}
+              />
             </div>
-          ) : null}
-          {article.link_status === 'link_broken' ? (
-            <p className="v2-page-desc" style={{ marginTop: 16 }}>
-              原文链接暂时无法访问，您可复制链接后手动打开：
-              <br />
-              {article.original_url}
-            </p>
-          ) : null}
-          <div
-            className="v2-glass-3"
-            style={{
-              marginTop: 24,
-              padding: 16,
-              borderRadius: 16,
-              display: 'flex',
-              justifyContent: 'space-between',
-              gap: 12,
-              alignItems: 'center',
-            }}
-          >
-            <div>
-              <strong>本文为周刊编辑整理导读，完整内容请见原文</strong>
-              <div className="v2-section-meta">{article.original_url}</div>
-            </div>
-            <ReadOriginalButton
-              url={article.original_url}
-              linkStatus={article.link_status}
-              articleId={article.id}
-              label="阅读原文"
-              showIcon={false}
-            />
           </div>
         </article>
 

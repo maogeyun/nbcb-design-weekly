@@ -1,12 +1,14 @@
 import type {
   Article,
   ArticleCategory,
+  ArticleInfographic,
   ArticleKeyPoint,
   ReadingTheme,
   Skill,
   SkillCategory,
   WeeklyIssue,
 } from '@/types';
+import { sanitizeInfographic, sanitizeUedTakeaway } from '@/lib/optional-fields';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 import { hasChineseText, textMatchesQuery } from '@/lib/search-match';
 
@@ -231,6 +233,18 @@ export function resolveKeyPoints(article: Pick<Article, 'key_points'>): ArticleK
 
 export function resolveFocusTags(article: Pick<Article, 'focus_tags'>): string[] {
   return (article.focus_tags ?? []).map((tag) => tag.trim()).filter(Boolean);
+}
+
+export function resolveInfographic(
+  article: Pick<Article, 'infographic'>,
+): ArticleInfographic | undefined {
+  return sanitizeInfographic(article.infographic);
+}
+
+export function resolveUedTakeaway(
+  article: Pick<Article, 'ued_takeaway'>,
+): string | undefined {
+  return sanitizeUedTakeaway(article.ued_takeaway);
 }
 
 const ARTICLE_SKILL_CATEGORY_MAP: Record<ArticleCategory, SkillCategory[]> = {
