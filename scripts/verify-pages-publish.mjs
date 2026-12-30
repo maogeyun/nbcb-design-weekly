@@ -13,13 +13,22 @@ const FIXED_ROUTES = [
   'skills/index.html',
   'about/index.html',
   'search/index.html',
-  'm/index.html',
-  'm/archive/index.html',
-  'm/skills/index.html',
-  'm/search/index.html',
-  'm/about/index.html',
   'weekly/current/index.html',
 ];
+
+// 已退役的 /m/* 只允许保留轻量跳转壳页：[旧路径, V2 目标]。
+const LEGACY_MOBILE_PAGES = [
+  ['m', '/'],
+  ['m/archive', '/archive/'],
+  ['m/skills', '/skills/'],
+  ['m/search', '/search/'],
+  ['m/about', '/about/'],
+  ['m/weekly/current', '/weekly/current/'],
+  ['m/issues/current', '/weekly/current/'],
+];
+const LEGACY_SHELL_MAX_BYTES = 2048;
+const LEGACY_UI_RE = /ios-app|_next\/static|__next_f/;
+const LEGACY_LINK_RE = /href="\/m(?:[/?#"])/;
 
 const FORBIDDEN_DIR_NAMES = new Set(['admin', 'api', 'node_modules']);
 const SECRET_FILE_RE = /^(?:\.env(?:\..*)?|.*\.(?:pem|key)|id_rsa.*|credentials(?:\..*)?)$/i;
@@ -78,6 +87,58 @@ function push(errors, code, message) {
   errors.push({ code, message });
 }
 
+function verifyLegacyShell(html, target) {
+  const problems = [];
+  if (Buffer.byteLength(html) > LEGACY_SHELL_MAX_BYTES || LEGACY_UI_RE.test(html)) {
+    problems.push('含旧移动版页面内容');
+  }
+  if (!html.includes(`<meta http-equiv="refresh" content="0; url=${target}">`)) {
+    problems.push(`缺少指向 ${target} 的 meta refresh`);
+  }
+  if (!html.includes(`window.location.replace("${target}"`)) {
+    problems.push(`缺少指向 ${target} 的 location.replace`);
+  }
+  if (!html.includes(`<link rel="canonical" href="${target}">`)) {
+    problems.push(`缺少指向 ${target} 的 canonical`);
+  }
+  return problems;
+}
+
+function verifyLegacyMobileRedirects(root, redirects, errors) {
+  const expected = new Set();
+  for (const [legacy, target] of redirects) {
+    const rel = `${legacy}/index.html`;
+    expected.add(rel);
+    const filePath = safeChild(root, rel);
+    if (!filePath || !fs.existsSync(filePath)) {
+      push(errors, 'MISSING_REDIRECT', `缺少旧 /m 跳转壳页 ${rel}`);
+      continue;
+    }
+    for (const problem of verifyLegacyShell(fs.readFileSync(filePath, 'utf8'), target)) {
+      push(errors, 'INVALID_REDIRECT', `${rel} ${problem}`);
+    }
+    const targetPage = safeChild(root, `${target}index.html`);
+    if (!targetPage || !fs.existsSync(targetPage)) {
+      push(errors, 'INVALID_REDIRECT', `${rel} 的目标 ${target} 不存在`);
+    }
+  }
+
+  const legacyDir = path.join(root, 'm');
+  if (fs.existsSync(legacyDir)) {
+    walk(legacyDir, (fullPath, entry) => {
+      const rel = path.relative(root, fullPath).split(path.sep).join('/');
+      if (entry.isFile() && !expected.has(rel)) {
+        push(errors, 'INVALID_REDIRECT', `m 目录含多余文件 ${rel}`);
+      }
+    });
+  }
+
+  const notFound = path.join(root, '404.html');
+  if (!fs.existsSync(notFound) || !fs.readFileSync(notFound, 'utf8').includes('data-legacy-mobile-fallback')) {
+    push(errors, 'MISSING_REDIRECT', '404.html 缺少 /m/* 兜底跳转');
+  }
+}
+
 function verifyPublishDir(dir) {
   const errors = [];
   const resolved = path.resolve(dir);
@@ -108,6 +169,9 @@ function verifyPublishDir(dir) {
       }
       if (SECRET_FILE_RE.test(entry.name)) {
         push(errors, 'FORBIDDEN_PATH', `发布目录含凭据文件: ${path.relative(resolved, fullPath)}`);
+      }
+      if (entry.name.endsWith('.html') && LEGACY_LINK_RE.test(fs.readFileSync(fullPath, 'utf8'))) {
+        push(errors, 'LEGACY_LINK', `页面仍链接到旧 /m: ${path.relative(resolved, fullPath)}`);
       }
     }
   });
@@ -173,12 +237,19 @@ function verifyPublishDir(dir) {
   }
 
   const routes = [...FIXED_ROUTES];
+  const redirects = [...LEGACY_MOBILE_PAGES];
   for (const id of issueIds) {
-    routes.push(`weekly/${id}/index.html`, `m/weekly/${id}/index.html`);
+    routes.push(`weekly/${id}/index.html`);
+    redirects.push([`m/weekly/${id}`, `/weekly/${id}/`], [`m/issues/${id}`, `/weekly/${id}/`]);
   }
   for (const id of articleIds) {
-    routes.push(`article/${id}/index.html`, `m/article/${id}/index.html`);
+    routes.push(`article/${id}/index.html`);
+    redirects.push([`m/article/${id}`, `/article/${id}/`]);
   }
+  for (const id of skillIds) {
+    if (id !== 'packages') redirects.push([`m/skills/${id}`, `/skills/${id}/`]);
+  }
+  verifyLegacyMobileRedirects(resolved, redirects, errors);
   for (const rel of routes) {
     const filePath = safeChild(resolved, rel);
     if (!filePath || !fs.existsSync(filePath) || fs.statSync(filePath).size < 200) {
@@ -195,22 +266,14 @@ function verifyPublishDir(dir) {
       .map((entry) => entry.name);
   }
   const weeklyDirs = directoryNames('weekly').filter((name) => name !== 'current').sort();
-  const mobileWeeklyDirs = directoryNames('m/weekly').sort();
   const articleDirs = directoryNames('article').sort();
-  const mobileArticleDirs = directoryNames('m/article').sort();
   const expectedIssues = [...issueIds].sort();
   const expectedArticles = [...articleIds].sort();
   if (JSON.stringify(weeklyDirs) !== JSON.stringify(expectedIssues)) {
     push(errors, 'MISSING_ROUTE', `weekly 目录与已发布期次不一致: ${weeklyDirs.join(',')}`);
   }
-  if (JSON.stringify(mobileWeeklyDirs) !== JSON.stringify(expectedIssues)) {
-    push(errors, 'MISSING_ROUTE', `m/weekly 目录与已发布期次不一致: ${mobileWeeklyDirs.join(',')}`);
-  }
   if (JSON.stringify(articleDirs) !== JSON.stringify(expectedArticles)) {
     push(errors, 'MISSING_ROUTE', 'article 目录与已发布文章不一致');
-  }
-  if (JSON.stringify(mobileArticleDirs) !== JSON.stringify(expectedArticles)) {
-    push(errors, 'MISSING_ROUTE', 'm/article 目录与已发布文章不一致');
   }
 
   const pdfs = [];
@@ -267,6 +330,7 @@ function verifyPublishDir(dir) {
       publishedIssues: issues.length,
       publishedArticles: articles.length,
       skills: skills.length,
+      legacyRedirects: redirects.length,
       pdfs,
     },
   };
@@ -362,9 +426,30 @@ async function httpCheck(dir, summary) {
     if (home.status !== 200 || !home.body.includes(Buffer.from('宁波银行设计周刊'))) {
       push(errors, 'HTTP', `首页直开失败: ${home.status}`);
     }
-    const checks = ['/archive/', '/skills/', '/weekly/issue-1/', '/weekly/issue-5/', '/m/', '/m/archive/'];
+    const checks = ['/archive/', '/skills/', '/weekly/issue-1/', '/weekly/issue-5/'];
+    const redirectChecks = [...LEGACY_MOBILE_PAGES, ['m/weekly/issue-1', '/weekly/issue-1/']];
     const firstArticle = fs.readdirSync(path.join(dir, 'article')).find((name) => name.startsWith('art-'));
-    if (firstArticle) checks.push(`/article/${firstArticle}/`, `/m/article/${firstArticle}/`);
+    if (firstArticle) {
+      checks.push(`/article/${firstArticle}/`);
+      redirectChecks.push([`m/article/${firstArticle}`, `/article/${firstArticle}/`]);
+    }
+    const firstSkill = fs
+      .readdirSync(path.join(dir, 'skills'))
+      .find((name) => fs.existsSync(path.join(dir, 'skills', name, 'index.html')));
+    if (firstSkill) redirectChecks.push([`m/skills/${firstSkill}`, `/skills/${firstSkill}/`]);
+    for (const [legacy, target] of redirectChecks) {
+      const shell = await request(port, `/${legacy}`);
+      const problems =
+        shell.status === 200 ? verifyLegacyShell(shell.body.toString('utf8'), target) : [`HTTP ${shell.status}`];
+      if (problems.length) {
+        push(errors, 'HTTP', `/${legacy} 跳转壳页无效: ${problems.join('；')}`);
+        continue;
+      }
+      const landing = await request(port, target);
+      if (landing.status !== 200) {
+        push(errors, 'HTTP', `/${legacy} 的目标 ${target} 无法打开: ${landing.status}`);
+      }
+    }
     for (const route of checks) {
       const response = await request(port, route);
       if (response.status !== 200 || response.type.includes('text/html') === false) {
@@ -410,7 +495,7 @@ function printResult(result) {
   if (result.summary) {
     const pdfBytes = result.summary.pdfs.reduce((sum, pdf) => sum + pdf.bytes, 0);
     console.log(
-      `[pages-publish] ${result.summary.generatedAt} issues=${result.summary.publishedIssues} articles=${result.summary.publishedArticles} skills=${result.summary.skills} pdfs=${result.summary.pdfs.length} pdf_bytes=${pdfBytes}`,
+      `[pages-publish] ${result.summary.generatedAt} issues=${result.summary.publishedIssues} articles=${result.summary.publishedArticles} skills=${result.summary.skills} pdfs=${result.summary.pdfs.length} pdf_bytes=${pdfBytes} legacy_redirects=${result.summary.legacyRedirects}`,
     );
   }
   for (const error of result.errors) {
@@ -486,6 +571,37 @@ async function selfTest() {
     const store = verifyPublishDir(storeRoot);
     if (!store.errors.some((error) => error.code === 'REPO_ROOT' || error.code === 'FORBIDDEN_PATH')) {
       failures.push('store.json 应被拒绝');
+    }
+
+    const legacyRoot = path.join(temp, 'legacy');
+    const shell =
+      '<link rel="canonical" href="/archive/"><script>window.location.replace("/archive/");</script>' +
+      '<meta http-equiv="refresh" content="0; url=/archive/">';
+    fs.mkdirSync(path.join(legacyRoot, 'm', 'archive'), { recursive: true });
+    fs.mkdirSync(path.join(legacyRoot, 'archive'), { recursive: true });
+    fs.writeFileSync(path.join(legacyRoot, 'archive', 'index.html'), '<html>archive</html>');
+    fs.writeFileSync(path.join(legacyRoot, '404.html'), '<script data-legacy-mobile-fallback></script>');
+    const legacyCodes = (body, redirects = [['m/archive', '/archive/']]) => {
+      fs.writeFileSync(path.join(legacyRoot, 'm', 'archive', 'index.html'), body);
+      const errors = [];
+      verifyLegacyMobileRedirects(legacyRoot, redirects, errors);
+      return errors.map((error) => error.code);
+    };
+    if (legacyCodes(shell).length) failures.push('合规的 /m 跳转壳页应通过');
+    if (!legacyCodes('<div class="ios-app">旧移动版</div>').includes('INVALID_REDIRECT')) {
+      failures.push('残留的旧移动版页面应被拒绝');
+    }
+    if (!legacyCodes(shell.replaceAll('/archive/', '/')).includes('INVALID_REDIRECT')) {
+      failures.push('目标错误的 /m 跳转壳页应被拒绝');
+    }
+    if (!legacyCodes(shell, [['m/archive', '/archive/'], ['m/about', '/about/']]).includes('MISSING_REDIRECT')) {
+      failures.push('缺失的 /m 跳转壳页应被拒绝');
+    }
+    fs.writeFileSync(path.join(legacyRoot, 'm', 'index.txt'), 'stale');
+    if (!legacyCodes(shell).includes('INVALID_REDIRECT')) failures.push('m 目录多余文件应被拒绝');
+    fs.writeFileSync(path.join(legacyRoot, 'index.html'), '<a href="/m/">移动版</a>');
+    if (!verifyPublishDir(legacyRoot).errors.some((error) => error.code === 'LEGACY_LINK')) {
+      failures.push('指向旧 /m 的站内链接应被拒绝');
     }
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });

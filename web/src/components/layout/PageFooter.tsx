@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { toMobileHref } from '@/lib/app-link';
 import { SiteBrandLogo } from './SiteBrandLogo';
 
 export function PageFooter() {
@@ -12,8 +11,6 @@ export function PageFooter() {
         <div className="pc-public-footer__meta">
           <span className="pc-public-footer__links">
             <Link href="/about">关于</Link>
-            <span className="pc-public-footer__sep">{' · '}</span>
-            <Link href={toMobileHref('/')}>移动版</Link>
           </span>
           <span className="pc-public-footer__sep">{' · '}</span>
           <span className="pc-public-footer__note">
