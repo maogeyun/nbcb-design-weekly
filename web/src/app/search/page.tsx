@@ -16,6 +16,7 @@ import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast'
 import { IconDownload, IconSearch, IconView } from '@/components/v2/PublicIcons';
 import { skillApplicabilityLabel } from '@/lib/skill-display';
 import { SectionHead } from '@/components/v3/PrintMarks';
+import { ArrowRight } from '@/components/v3/V3Arrows';
 
 type SearchScope = 'all' | 'articles' | 'skills';
 
@@ -261,7 +262,7 @@ function SearchContent() {
                 className="v2-link-more"
                 onClick={() => setShowAllArticles(true)}
               >
-                查看全部 {articles.length} 篇 →
+                查看全部 {articles.length} 篇<ArrowRight />
               </button>
             ) : null}
               </>
@@ -311,7 +312,7 @@ function SearchContent() {
                 className="v2-link-more"
                 onClick={() => setShowAllSkills(true)}
               >
-                查看全部 {skills.length} 项 →
+                查看全部 {skills.length} 项<ArrowRight />
               </button>
             ) : null}
               </>

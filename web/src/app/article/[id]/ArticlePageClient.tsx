@@ -24,6 +24,7 @@ import { ArticleAttachmentDownload } from '@/components/ArticleAttachmentDownloa
 import { BlockTitle, SectionHead } from '@/components/v3/PrintMarks';
 import { RelatedSkill } from '@/components/v3/RelatedSkill';
 import { FeaturedArticleCard } from '@/components/home/FeaturedArticleCard';
+import { ArrowLeft, ArrowRight } from '@/components/v3/V3Arrows';
 
 export function ArticlePageClient({
   article,
@@ -119,7 +120,6 @@ export function ArticlePageClient({
               linkStatus={article.link_status}
               articleId={article.id}
               size="middle"
-              label="阅读原文 ↗"
               showIcon={false}
             />
           </div>
@@ -194,7 +194,6 @@ export function ArticlePageClient({
                 linkStatus={article.link_status}
                 articleId={article.id}
                 size="large"
-                label="阅读原文 ↗"
                 showIcon={false}
               />
             </div>
@@ -227,18 +226,18 @@ export function ArticlePageClient({
       <div className="v2-pager">
         {prev ? (
           <Link href={articleHref(prev)}>
-            <span>← 返回上一篇</span>
+            <span><ArrowLeft /> 返回上一篇</span>
             <strong>{prev.title}</strong>
           </Link>
         ) : (
           <Link href={issueHref}>
-            <span>← 返回第 {issueNumber} 期</span>
+            <span><ArrowLeft /> 返回第 {issueNumber} 期</span>
             <strong>{issueTitle}</strong>
           </Link>
         )}
         {next ? (
           <Link href={articleHref(next)} className="v3-pager__next">
-            <span>下一篇 →</span>
+            <span>下一篇 <ArrowRight /></span>
             <strong>{next.title}</strong>
           </Link>
         ) : (
@@ -254,7 +253,7 @@ export function ArticlePageClient({
             extra={
               prev ? (
                 <Link href={issueHref} className="v3-text-link">
-                  返回第 {issueNumber} 期 →
+                  返回第 {issueNumber} 期<ArrowRight />
                 </Link>
               ) : null
             }

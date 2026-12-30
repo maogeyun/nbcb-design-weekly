@@ -16,6 +16,7 @@ import {
   subscribeWindowSearch,
 } from '@/lib/url-state';
 import { IconSearch } from '@/components/v2/PublicIcons';
+import { ArrowRight } from '@/components/v3/V3Arrows';
 
 type ArchiveFilter = 'all' | 'year' | ArticleCategory;
 
@@ -250,8 +251,9 @@ export default function ArchivePage() {
                       className={`v2-section-meta v2-issue-row__count${isCategoryFilter(filter) ? ' v2-issue-row__count--filtered' : ''}`}
                     >
                       {isCategoryFilter(filter)
-                        ? `${categoryCount} 篇${CATEGORY_LABELS[filter]} →`
-                        : `${issue.article_count} 篇 →`}
+                        ? `${categoryCount} 篇${CATEGORY_LABELS[filter]}`
+                        : `${issue.article_count} 篇`}{' '}
+                      <ArrowRight />
                     </span>
                   </Link>
                 );

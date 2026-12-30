@@ -13,6 +13,7 @@ import { SkillBody } from '@/components/v2/SkillBody';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 import { RelatedSkill } from '@/components/v3/RelatedSkill';
 import { SKILL_APPLICABLE_ROLE, skillApplicabilityLabel } from '@/lib/skill-display';
+import { ArrowLeft, ArrowRight } from '@/components/v3/V3Arrows';
 
 function skillMarkdownHref(skill: Skill): string | null {
   if (!skill.file_path) return null;
@@ -256,25 +257,25 @@ export function SkillDetailClient({
       <div className="v2-pager">
         {prev ? (
           <Link href={`/skills/${prev.id}`}>
-            <span>← 返回技能库 / 上一项</span>
+            <span><ArrowLeft /> 返回技能库 / 上一项</span>
             <strong>{prev.name}</strong>
           </Link>
         ) : (
           <Link href="/skills">
-            <span>← 返回技能库</span>
+            <span><ArrowLeft /> 返回技能库</span>
             <strong>浏览全部技能</strong>
           </Link>
         )}
         {next ? (
           <Link href={`/skills/${next.id}`} className="v3-pager__next">
-            <span>下一项技能 →</span>
+            <span>下一项技能 <ArrowRight /></span>
             <strong>
               {next.name} · {SKILL_CATEGORY_LABELS[next.category]}
             </strong>
           </Link>
         ) : (
           <Link href="/skills" className="v3-pager__next">
-            <span>技能库 →</span>
+            <span>技能库 <ArrowRight /></span>
             <strong>返回全部技能</strong>
           </Link>
         )}

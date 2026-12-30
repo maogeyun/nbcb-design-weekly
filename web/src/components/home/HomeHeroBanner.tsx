@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Article, IssueHomePreview } from '@/types';
 import { splitCoverSummaryParagraphs, truncateHomeSummary } from '@/lib/v2-content';
 import { IssueCover } from './IssueCover';
+import { ArrowDown, ArrowUpRight } from '@/components/v3/V3Arrows';
 
 export const READINGS_ANCHOR = 'readings';
 
@@ -26,10 +27,10 @@ export function HomeHeroBanner({ issue, articles }: HomeHeroBannerProps) {
       actions={
         <>
           <a href={`#${READINGS_ANCHOR}`} className="v2-btn v3-btn-ink v3-btn-cover">
-            阅读本期内容 <span aria-hidden="true">↓</span>
+            阅读本期内容<ArrowDown />
           </a>
           <Link href="/archive" className="v2-btn v3-btn-line v3-btn-cover">
-            浏览往期归档 <span aria-hidden="true">↗</span>
+            浏览往期归档<ArrowUpRight />
           </Link>
         </>
       }

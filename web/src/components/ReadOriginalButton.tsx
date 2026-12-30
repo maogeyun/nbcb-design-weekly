@@ -3,6 +3,7 @@
 import type { LinkStatus } from '@/types';
 import { isStaticExportMode } from '@/lib/public-data-client';
 import { IconExternal } from '@/components/v2/PublicIcons';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
 
 interface ReadOriginalButtonProps {
   url: string;
@@ -20,7 +21,7 @@ export function ReadOriginalButton({
   articleId,
   size = 'middle',
   block = false,
-  label = '阅读原文 ↗',
+  label = '阅读原文',
   showIcon = true,
 }: ReadOriginalButtonProps) {
   const broken = linkStatus === 'link_broken' || !url.trim();
@@ -49,6 +50,7 @@ export function ReadOriginalButton({
     >
       {showIcon ? <IconExternal size={14} /> : null}
       {label}
+      {showIcon ? null : <ArrowUpRight />}
     </button>
   );
 }

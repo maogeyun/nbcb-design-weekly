@@ -7,6 +7,7 @@ import { CATEGORY_LABELS } from '@/lib/constants';
 import { estimateReadingMinutes, resolveInfographic, resolveKeyPoints } from '@/lib/v2-content';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { FeaturedMicroPreview } from './FeaturedMicroPreview';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
 
 interface FeaturedLeadCardProps {
   article: Article;
@@ -38,7 +39,7 @@ export function FeaturedLeadCard({ article, issueId, issueNumber }: FeaturedLead
       <div className="v3-lead__summary">
         <p>{article.introduction}</p>
         <Link href={href} className="v3-read-link">
-          阅读全文 ↗
+          阅读全文<ArrowUpRight />
         </Link>
       </div>
       <FeaturedMicroPreview

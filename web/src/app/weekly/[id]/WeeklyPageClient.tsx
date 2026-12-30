@@ -16,6 +16,7 @@ import {
   subscribeWindowSearch,
 } from '@/lib/url-state';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from '@/components/v3/V3Arrows';
 
 export function WeeklyPageClient({
   issue,
@@ -99,7 +100,8 @@ export function WeeklyPageClient({
               aria-controls="issue-editorial"
               onClick={() => setExpanded((open) => !open)}
             >
-              {expanded ? '收起编者导语 ↑' : '展开完整编者导语 ↓'}
+              {expanded ? '收起编者导语' : '展开完整编者导语'}
+              {expanded ? <ArrowUp /> : <ArrowDown />}
             </button>
           ) : null}
         </div>
@@ -115,12 +117,12 @@ export function WeeklyPageClient({
           <div className="v3-actions">
             {prevIssue ? (
               <Link href={issueHref(prevIssue.id)} className="v2-btn v2-btn--ghost v2-btn--small">
-                ← 第 {prevIssue.issue_number} 期
+                <ArrowLeft />第 {prevIssue.issue_number} 期
               </Link>
             ) : null}
             {nextIssue ? (
               <Link href={issueHref(nextIssue.id)} className="v2-btn v2-btn--ghost v2-btn--small">
-                第 {nextIssue.issue_number} 期 →
+                第 {nextIssue.issue_number} 期<ArrowRight />
               </Link>
             ) : null}
             <Link href="/archive" className="v2-btn v2-btn--ghost v2-btn--small">
@@ -188,7 +190,7 @@ export function WeeklyPageClient({
               </span>
               <h2>{article.title}</h2>
               <p>{preferredArticleSummary(article)}</p>
-              <span className="v3-cell__go">阅读导读 ↗</span>
+              <span className="v3-cell__go">阅读导读 <ArrowUpRight /></span>
             </Link>
           ))}
         </div>
@@ -197,18 +199,18 @@ export function WeeklyPageClient({
       <nav className="v3-issue-bar" aria-label="期次切换">
         {prevIssue ? (
           <Link href={issueHref(prevIssue.id)} className="v3-text-link">
-            ← 上一期：{formatIssueYearLabel(prevIssue)}
+            <ArrowLeft />上一期：{formatIssueYearLabel(prevIssue)}
           </Link>
         ) : (
           <span className="v3-issue-bar__end">已是最早一期</span>
         )}
         {nextIssue ? (
           <Link href={issueHref(nextIssue.id)} className="v3-text-link">
-            下一期：{formatIssueYearLabel(nextIssue)} →
+            下一期：{formatIssueYearLabel(nextIssue)}<ArrowRight />
           </Link>
         ) : null}
         <Link href="/archive" className="v3-text-link v3-issue-bar__all">
-          浏览全部 {publishedCount} 期归档 →
+          浏览全部 {publishedCount} 期归档<ArrowRight />
         </Link>
       </nav>
     </div>

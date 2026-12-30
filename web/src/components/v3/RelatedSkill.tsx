@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Skill } from '@/types';
 import { SKILL_CATEGORY_LABELS } from '@/lib/constants';
 import { preferredSkillSummary } from '@/lib/search-match';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
 
 export function RelatedSkill({
   skill,
@@ -19,7 +20,7 @@ export function RelatedSkill({
           {code ? <b>{code}</b> : null}
           {showStage ? `${code ? ' · ' : ''}${SKILL_CATEGORY_LABELS[skill.category]}` : null}
         </span>
-        <span aria-hidden="true">↗</span>
+        <span aria-hidden="true"><ArrowUpRight /></span>
       </span>
       <strong>{skill.name}</strong>
       <span className="v2-related-skill__desc">{preferredSkillSummary(skill)}</span>
