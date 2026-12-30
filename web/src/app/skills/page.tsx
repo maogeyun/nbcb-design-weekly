@@ -247,40 +247,42 @@ export default function SkillsPage() {
         </section>
       ) : null}
 
-      <div className="v2-toolbar v2-toolbar--sticky v2-glass-2">
-        <div className="v2-filter-row">
-          <button
-            type="button"
-            className={`v2-filter-pill${!category ? ' is-active' : ''}`}
-            onClick={() => {
-              syncUrl(undefined, draftKeyword);
-            }}
-          >
-            全部 {tabCounts.all ?? 0}
-          </button>
-          {SKILL_CATEGORY_ORDER.map((item) => (
+      <div className="v2-toolbar-dock">
+        <div className="v2-toolbar v2-toolbar--sticky v2-glass-2">
+          <div className="v2-filter-row">
             <button
               type="button"
-              key={item}
-              className={`v2-filter-pill${category === item ? ' is-active' : ''}`}
+              className={`v2-filter-pill${!category ? ' is-active' : ''}`}
               onClick={() => {
-                syncUrl(item, draftKeyword);
+                syncUrl(undefined, draftKeyword);
               }}
             >
-              {SKILL_CATEGORY_LABELS[item]} {tabCounts[item] ?? 0}
+              全部 {tabCounts.all ?? 0}
             </button>
-          ))}
+            {SKILL_CATEGORY_ORDER.map((item) => (
+              <button
+                type="button"
+                key={item}
+                className={`v2-filter-pill${category === item ? ' is-active' : ''}`}
+                onClick={() => {
+                  syncUrl(item, draftKeyword);
+                }}
+              >
+                {SKILL_CATEGORY_LABELS[item]} {tabCounts[item] ?? 0}
+              </button>
+            ))}
+          </div>
+          <label className="v2-toolbar__search">
+            <IconSearch size={15} />
+            <input
+              value={draftKeyword}
+              onChange={(event) => {
+                syncUrl(category, event.target.value);
+              }}
+              placeholder="按关键词筛选技能名称或场景..."
+            />
+          </label>
         </div>
-        <label className="v2-toolbar__search">
-          <IconSearch size={15} />
-          <input
-            value={draftKeyword}
-            onChange={(event) => {
-              syncUrl(category, event.target.value);
-            }}
-            placeholder="按关键词筛选技能名称或场景..."
-          />
-        </label>
       </div>
 
       {filtered.length === 0 ? (
@@ -303,7 +305,7 @@ export default function SkillsPage() {
             {remaining > 0 ? (
               <button
                 type="button"
-                className="v2-btn v2-btn--ghost"
+                className="v2-btn v2-btn--more"
                 onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)}
               >
                 加载更多技能（剩余 {remaining} 项）

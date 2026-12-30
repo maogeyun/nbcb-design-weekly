@@ -1,4 +1,4 @@
-:HL["/_next/static/css/23eab3559836aefa.css","style"]
+:HL["/_next/static/css/aa5ca510c9d3b990.css","style"]
 :HL["/_next/static/css/e61efec1f27cb883.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"skills","param":null,"prefetchHints":0,"slots":{"children":{"name":"id","param":{"type":"d","key":"visual-acceptance-check","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"0bAZvp_p_D3iZ-LqOwvVY"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"skills","param":null,"prefetchHints":0,"slots":{"children":{"name":"id","param":{"type":"d","key":"visual-acceptance-check","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"xZUtPDWCsliYpcnHEKs2J"}
