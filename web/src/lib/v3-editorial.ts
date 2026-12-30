@@ -32,6 +32,15 @@ export function pad2(value: number): string {
   return String(value).padStart(2, '0');
 }
 
+/** 技能编号取技能库中的固定顺序，各页面保持一致。 */
+export function skillCode(index: number): string {
+  return `S-${String(index + 1).padStart(3, '0')}`;
+}
+
+export function buildSkillCodes(skills: Pick<Skill, 'id'>[]): Record<string, string> {
+  return Object.fromEntries(skills.map((skill, index) => [skill.id, skillCode(index)]));
+}
+
 export function issueYear(issue: Pick<WeeklyIssue, 'publish_date'>): string {
   return issue.publish_date.slice(0, 4);
 }
@@ -117,6 +126,22 @@ export function resolveCoverHeadline(
     : FALLBACK_HEADLINE;
 }
 
+/** 单行封面短句，去掉句末标点。 */
+export function coverPhrase(headline: CoverHeadline): string {
+  const gap = /[\u4e00-\u9fff，：；！？—]$/.test(headline.lead) ? '' : ' ';
+  return `${headline.lead}${gap}${headline.turn}`.replace(/[。！!？?]+$/, '');
+}
+
+export function resolveStoredCoverPhrase(issueId: string): string | null {
+  const copy = COVER_COPY[issueId];
+  return copy ? coverPhrase(copy.headline) : null;
+}
+
+/** 期次名统一为「2026 年第 N 期」。 */
+export function formatIssueYearLabel(issue: Pick<WeeklyIssue, 'publish_date' | 'issue_number'>): string {
+  return `${issueYear(issue)} 年第 ${issue.issue_number} 期`;
+}
+
 export interface CoverTheme {
   title: string;
   meta: string;
@@ -147,7 +172,13 @@ export function resolveCoverThemes(
   }));
 }
 
-const HOME_INDEX_SKILLS = ['empathy-map', 'jtbd', 'now-next-later', 'five-why', 'scamper'];
+const HOME_INDEX_SKILLS = [
+  'empathy-map',
+  'jtbd',
+  'affinity-diagram',
+  'visual-acceptance-check',
+  'usability-testing-five-users',
+];
 
 /** 后台标记的推荐技能优先；没有标记时取常用方法。 */
 export function pickIndexSkills(skills: Skill[], limit = 5): Skill[] {

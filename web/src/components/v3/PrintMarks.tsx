@@ -66,3 +66,12 @@ export function SectionHead({
     </div>
   );
 }
+
+/** 正文区块标头：中文名 + 等宽英文副标。 */
+export function BlockTitle({ title, en, muted = false }: { title: string; en: string; muted?: boolean }) {
+  return (
+    <h2 className={`v2-article-block-title${muted ? ' v3-block-title--muted' : ''}`}>
+      {title} · <span lang="en">{en}</span>
+    </h2>
+  );
+}

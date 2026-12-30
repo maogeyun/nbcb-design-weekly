@@ -19,11 +19,10 @@ import {
   replaceWindowSearch,
   subscribeWindowSearch,
 } from '@/lib/url-state';
-import { V2SkillCategoryChip } from '@/components/v2/V2SkillCategoryChip';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
-import { IconDownload, IconSearch, IconView } from '@/components/v2/PublicIcons';
-import { skillApplicabilityLabel } from '@/lib/skill-display';
-import { SectionHead } from '@/components/v3/PrintMarks';
+import { IconSearch } from '@/components/v2/PublicIcons';
+import { SKILL_APPLICABLE_ROLE, skillDownloadLabel } from '@/lib/skill-display';
+import { pad2, skillCode } from '@/lib/v3-editorial';
 import { IndexTab, type IndexTabTone } from '@/components/v3/IndexTab';
 
 const FEATURED_TONES: IndexTabTone[] = ['blue', 'ink', 'wash'];
@@ -48,11 +47,11 @@ function persistSkillsListState(state: SkillsListState) {
 
 function SkillSpecimenCard({
   skill,
-  number,
+  code,
   onOpenDetail,
 }: {
   skill: Skill;
-  number: number;
+  code: string;
   onOpenDetail: () => void;
 }) {
   const download = getSkillDownload(skill);
@@ -60,8 +59,11 @@ function SkillSpecimenCard({
   return (
     <article className={`v2-skill-card v3-stage--${skill.category}`}>
       <div className="v2-skill-card__meta">
-        <V2SkillCategoryChip category={skill.category} />
-        <span className="v3-skill-no">NO.{String(number).padStart(3, '0')}</span>
+        <span className="v3-skill-id">
+          <b className="v3-skill-no">{code}</b>
+          <span>{SKILL_CATEGORY_LABELS[skill.category]}</span>
+        </span>
+        <span className="v3-skill-scope">{SKILL_APPLICABLE_ROLE}</span>
       </div>
       <h3>
         <Link href={`/skills/${skill.id}`} onClick={onOpenDetail}>
@@ -69,11 +71,9 @@ function SkillSpecimenCard({
         </Link>
       </h3>
       <p>{skill.introduction}</p>
-      <span className="v3-skill-scope">{skillApplicabilityLabel(skill)}</span>
       <div className="v2-skill-card__foot">
         <Link href={`/skills/${skill.id}`} className="v2-link-more" onClick={onOpenDetail}>
-          <IconView size={14} />
-          查看详情
+          查看详情 ↗
         </Link>
         {download ? (
           <a
@@ -84,8 +84,7 @@ function SkillSpecimenCard({
             rel={download.external ? 'noopener noreferrer' : undefined}
             onClick={() => showToast(downloadToastLabel(download.filename))}
           >
-            <IconDownload size={14} />
-            下载 Skill
+            {skillDownloadLabel(download.filename)}
           </a>
         ) : null}
       </div>
@@ -209,10 +208,12 @@ export default function SkillsPage() {
   }
 
   return (
-    <div className="v2-page">
+    <div className="v2-page v3-skills">
       <div className="v2-archive-hero">
         <div>
-          <h1 className="v2-page-title">设计技能库</h1>
+          <h1 className="v2-page-title">
+            设计技能库 <em lang="en">Methods &amp; Skills</em>
+          </h1>
           <p className="v2-page-desc">
             覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持即查即用与 Skill 下载
           </p>
@@ -235,11 +236,11 @@ export default function SkillsPage() {
 
       {showFeatured ? (
         <section className="v2-skill-featured">
-          <SectionHead
-            title="高频推荐方法"
-            en="Frequently used"
-            extra={<span className="v2-section-meta">编辑部精选 · {featured.length} 项</span>}
-          />
+          <h2 className="v3-eyebrow">
+            <i aria-hidden="true" />
+            高频推荐样张
+            <span lang="en">FEATURED SAMPLES · {pad2(featured.length)}</span>
+          </h2>
           <div className="v3-tabs v3-tabs--wide">
             {featured.map((skill, index) => (
               <IndexTab
@@ -247,11 +248,13 @@ export default function SkillsPage() {
                 skill={skill}
                 index={index + 1}
                 tone={FEATURED_TONES[index % FEATURED_TONES.length]}
-                slot={[1, 3, 5][index % 3]}
+                prefix="TOP"
                 onClick={saveListState}
               >
-                <span className="v3-tab__desc">{skill.introduction}</span>
-                <span className="v3-tab__stage">{SKILL_CATEGORY_LABELS[skill.category]}</span>
+                <span className="v3-tab__foot">
+                  <span className="v3-tab__stage">适用：{SKILL_APPLICABLE_ROLE}</span>
+                  <span className="v3-tab__cta">查看详情 ↗</span>
+                </span>
               </IndexTab>
             ))}
           </div>
@@ -310,7 +313,7 @@ export default function SkillsPage() {
               <SkillSpecimenCard
                 key={skill.id}
                 skill={skill}
-                number={skills.indexOf(skill) + 1}
+                code={skillCode(skills.indexOf(skill))}
                 onOpenDetail={saveListState}
               />
             ))}

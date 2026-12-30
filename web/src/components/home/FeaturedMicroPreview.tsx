@@ -157,7 +157,9 @@ export function FeaturedMicroPreview({
       <div className="v3-micro__frame">
         <RegisterMarks />
         <div className="v2-featured-micro__head v3-micro__head">
-          <span className="v2-featured-micro__title">FIG. 01 — {infographic?.title ?? '核心要点'}</span>
+          <span className="v2-featured-micro__title">
+            <b className="v3-fig-no">FIG. 01</b> — {infographic?.title ?? '核心要点'}
+          </span>
           {infographic ? (
             <span className="v2-featured-micro__type">{INFOGRAPHIC_LABELS[infographic.type]}</span>
           ) : null}

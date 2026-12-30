@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { Article, IssueSummary } from '@/types';
 import { buildAppHref, type AppLinkContext } from '@/lib/app-link';
 import { formatIssueLabel } from '@/lib/v2-content';
-import { pad2, resolveCoverHeadline, resolveCoverThemes } from '@/lib/v3-editorial';
+import { issueYear, pad2, resolveCoverHeadline, resolveCoverThemes } from '@/lib/v3-editorial';
 import { OCTOPUS_PATH } from '@/components/v3/octopus-path';
 import { RegisterMarks } from '@/components/v3/PrintMarks';
 
@@ -26,10 +26,10 @@ function plateArtSrc(
 }
 
 const PLATE_ART = plateArtSrc(
-  [480, 560],
-  'xMidYMin slice',
-  `${rings(340, 190, [150, 196, 242, 288])}<path d="M340 -10V570M0 190H480" stroke-dasharray="3 5"/>`,
-  'translate(92 18) rotate(9 250 260) scale(0.74)',
+  [640, 360],
+  'xMaxYMin slice',
+  `${rings(480, 170, [130, 176, 222, 268, 314])}<path d="M480 -10V370M0 170H640" stroke-dasharray="3 5"/>`,
+  'translate(360 56) rotate(6 160 160) scale(0.46)',
   '14 12',
 );
 
@@ -37,7 +37,7 @@ const BANNER_ART = plateArtSrc(
   [360, 160],
   'xMaxYMid slice',
   `${rings(280, 80, [70, 100, 130])}<path d="M280 -10V170M0 80H360" stroke-dasharray="3 5"/>`,
-  'translate(196 -6) rotate(9 100 100) scale(0.3)',
+  'translate(214 2) rotate(6 100 100) scale(0.27)',
   '16 14',
 );
 
@@ -55,31 +55,33 @@ export function IssueCover({
   articles,
   paragraphs,
   actions,
-  compact = false,
   linkContext,
 }: {
   issue: IssueSummary;
   articles: Article[];
   paragraphs: string[];
   actions: ReactNode;
-  compact?: boolean;
   linkContext: AppLinkContext;
 }) {
   const number = pad2(issue.issue_number);
   const headline = resolveCoverHeadline(issue, articles);
   const themes = resolveCoverThemes(issue, articles);
-  const visibleParagraphs = compact ? paragraphs.slice(0, 1) : paragraphs;
-  const moreParagraphs = compact ? paragraphs.slice(1) : [];
 
   return (
-    <section className={`v2-home-hero v3-cover${compact ? ' v3-cover--compact' : ''}`}>
+    <section className="v2-home-hero v3-cover">
       <div className="v3-cover__copy">
-        <p className="v3-meta v3-cover__meta">
-          VOL.{number} / {issue.publish_date} / {pad2(issue.article_count)} ESSAYS
-        </p>
-        <p className="v3-cover__kicker">
+        <div className="v3-cover__top v3-only-desk">
+          <p className="v3-meta v3-cover__meta">
+            VOL.{number} / {issue.publish_date} / {pad2(issue.article_count)} ESSAYS
+          </p>
+          <p className="v3-cover__kicker">
+            <i aria-hidden="true" />
+            {formatIssueLabel(issue)} · 编者按
+          </p>
+        </div>
+        <p className="v3-cover__kicker v3-cover__kicker--mob v3-only-mob">
           <i aria-hidden="true" />
-          {formatIssueLabel(issue)} · 编者按
+          VOL.{number} · {issue.publish_date} · {issue.article_count} 篇深度导读
         </p>
         <h1 className="v3-cover__title">
           <span>{headline.lead}</span> <em>{headline.turn}</em>
@@ -90,26 +92,11 @@ export function IssueCover({
               编者导语<span>EDITORIAL</span>
             </div>
             <div className="v3-cover__lead-body">
-              {visibleParagraphs.map((paragraph) => (
+              {paragraphs.map((paragraph) => (
                 <p className="v2-home-hero__summary" key={paragraph}>
                   {paragraph}
                 </p>
               ))}
-              {moreParagraphs.length > 0 ? (
-                <details className="v3-cover__more">
-                  <summary>
-                    <span className="v3-cover__more-open">展开完整编者按 ↓</span>
-                    <span className="v3-cover__more-close">收起编者按 ↑</span>
-                  </summary>
-                  <div className="v3-cover__lead-body">
-                    {moreParagraphs.map((paragraph) => (
-                      <p className="v2-home-hero__summary" key={paragraph}>
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
-                </details>
-              ) : null}
             </div>
           </div>
         ) : null}
@@ -118,17 +105,20 @@ export function IssueCover({
 
       <div className={`v3-cover__art${themes.length === 0 ? ' v3-cover__art--solo' : ''}`}>
         <div className="v3-plate" aria-hidden="true">
-          {compact ? null : <PlateArt />}
+          <PlateArt />
           <PlateArt banner />
           <span className="v3-plate__grid" />
-          <span className="v3-plate__label">PLATE {number} / BLUE</span>
+          <span className="v3-plate__label">
+            <span>PLATE {number} / COBALT BLUE</span>
+            <span className="v3-only-desk">RISO PRINT · ED. {issueYear(issue)}</span>
+          </span>
         </div>
         {themes.length > 0 ? (
           <aside className="v2-theme-panel v3-vellum" aria-label="本期阅读主线">
             <RegisterMarks />
             <div className="v3-vellum__head">
-              <h2>本期阅读主线</h2>
-              <span className="v3-meta">CONTENTS / {number}</span>
+              <h2>本期阅读主线 · ISSUE {number} INDEX</h2>
+              <span className="v3-vellum__count v3-only-desk">{issue.article_count} 篇精读</span>
             </div>
             {themes.map((theme, index) => (
               <Link

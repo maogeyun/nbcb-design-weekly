@@ -76,3 +76,9 @@ export function splitSkillContent(content: string): SkillContentChunk[] {
 export function skillTemplateCopyText(chunk: SkillTemplateChunk): string {
   return [chunk.title, chunk.body].filter(Boolean).join('\n\n');
 }
+
+/** 下载按钮带上真实文件后缀，例如「下载 Skill (.md)」。 */
+export function skillDownloadLabel(filename?: string): string {
+  const ext = filename?.match(/\.[a-z0-9]+$/i)?.[0];
+  return ext ? `下载 Skill (${ext.toLowerCase()})` : '下载 Skill';
+}

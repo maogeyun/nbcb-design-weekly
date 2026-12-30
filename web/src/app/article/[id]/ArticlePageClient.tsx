@@ -15,14 +15,14 @@ import {
   resolveRelatedSkills,
   resolveUedTakeaway,
 } from '@/lib/v2-content';
-import { preferredSkillSummary } from '@/lib/search-match';
+import { buildSkillCodes, pad2 } from '@/lib/v3-editorial';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { ArticleBody } from '@/components/v2/ArticleBody';
 import { ArticleInfographic } from '@/components/v2/ArticleInfographic';
 import { ReadOriginalButton } from '@/components/ReadOriginalButton';
 import { ArticleAttachmentDownload } from '@/components/ArticleAttachmentDownload';
-import { IconCopy } from '@/components/v2/PublicIcons';
-import { SectionHead } from '@/components/v3/PrintMarks';
+import { BlockTitle, SectionHead } from '@/components/v3/PrintMarks';
+import { RelatedSkill } from '@/components/v3/RelatedSkill';
 import { FeaturedArticleCard } from '@/components/home/FeaturedArticleCard';
 
 export function ArticlePageClient({
@@ -55,6 +55,7 @@ export function ArticlePageClient({
   const uedTakeaway = resolveUedTakeaway(article);
   const headings = extractMarkdownHeadings(article.introduction);
   const relatedPreview = resolveRelatedSkills(article, skills);
+  const skillCodes = useMemo(() => buildSkillCodes(skills), [skills]);
 
   useEffect(() => {
     fetchSkillsList()
@@ -104,14 +105,13 @@ export function ArticlePageClient({
         <div className="v2-article-hero__top">
           <div className="v2-article-card__meta">
             <V2CategoryChip category={article.category} />
+            <strong className="v3-source">{article.source_name}</strong>
             <span>
-              来源：{article.source_name} · {article.published_at} · 预计阅读{' '}
-              {estimateReadingMinutes(article.introduction)} 分钟
+              · {article.published_at} · 预计阅读 {estimateReadingMinutes(article.introduction)} 分钟
             </span>
           </div>
           <div className="v2-home-hero__actions v3-actions">
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
-              <IconCopy size={14} />
               {copied ? '已复制' : '复制链接'}
             </button>
             <ReadOriginalButton
@@ -129,7 +129,7 @@ export function ArticlePageClient({
           <div className="v2-article-focus-tags">
             {focusTags.map((tag) => (
               <span className="v2-article-focus-tag" key={tag}>
-                {tag}
+                # {tag}
               </span>
             ))}
           </div>
@@ -141,14 +141,14 @@ export function ArticlePageClient({
           <div className="v2-read-stack">
             {keyPoints.length > 0 ? (
               <section className="v2-article-keypoints" aria-label="核心要点">
-                <h2 className="v2-article-block-title">核心要点</h2>
+                <BlockTitle title="核心要点" en="KEY TAKEAWAYS" />
                 <div className="v2-keypoint-grid">
                   {keyPoints.map((point, index) => (
                     <article key={`${point.title}-${index}`} className="v2-keypoint-card">
-                      <span className="v2-keypoint-card__index">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <strong>{point.title}</strong>
+                      <div className="v3-keypoint__head">
+                        <span className="v2-keypoint-card__index">{pad2(index + 1)}</span>
+                        <strong>{point.title}</strong>
+                      </div>
                       <p>{point.summary}</p>
                     </article>
                   ))}
@@ -159,10 +159,13 @@ export function ArticlePageClient({
             {infographic ? <ArticleInfographic data={infographic} /> : null}
 
             <section className="v2-article-guide">
-              <ArticleBody content={article.introduction} />
+              <div>
+                <BlockTitle title="导读正文" en="SUMMARY" muted />
+                <ArticleBody content={article.introduction} />
+              </div>
               {uedTakeaway ? (
                 <aside className="v2-takeaway">
-                  <h2>EDITORIAL NOTE · 设计落地启示</h2>
+                  <BlockTitle title="设计落地启示" en="DESIGN TAKEAWAY" />
                   <p>{uedTakeaway}</p>
                 </aside>
               ) : null}
@@ -183,7 +186,7 @@ export function ArticlePageClient({
 
             <div className="v2-read-cta">
               <div>
-                <strong>本文为周刊编辑整理导读，完整内容请见原文</strong>
+                <strong>原文出处：{article.source_name}</strong>
                 <div className="v2-section-meta">{article.original_url}</div>
               </div>
               <ReadOriginalButton
@@ -212,18 +215,9 @@ export function ArticlePageClient({
           {relatedPreview.length > 0 ? (
             <section className="v2-side-card">
               <h2>同主题技能</h2>
-              {relatedPreview.map((skill, index) => (
-                <Link
-                  key={skill.id}
-                  href={`/skills/${encodeURIComponent(skill.id)}`}
-                  className="v2-related-skill"
-                >
-                  <span className="v3-rail__num">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="v3-rail__text">
-                    <strong>{skill.name}</strong>
-                    <span className="v2-related-skill__desc">{preferredSkillSummary(skill)}</span>
-                  </span>
-                </Link>
+              <p className="v3-rail__sub">RELATED METHODS · {pad2(relatedPreview.length)}</p>
+              {relatedPreview.map((skill) => (
+                <RelatedSkill key={skill.id} skill={skill} code={skillCodes[skill.id]} showStage />
               ))}
             </section>
           ) : null}

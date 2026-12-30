@@ -16,6 +16,7 @@ import type { SkillCategory } from '@/types';
 export interface BreadcrumbPageData {
   issueNumber?: number;
   issueId?: string;
+  issueYear?: string;
   title?: string;
   skillName?: string;
   skillCategory?: SkillCategory;
@@ -27,15 +28,12 @@ export interface ResolveBreadcrumbsInput {
   pageData?: BreadcrumbPageData | null;
 }
 
-function resolveWeeklyBreadcrumbs(
-  from: ParsedBreadcrumbContext['from'],
-  issueNumber: number,
-): BreadcrumbItem[] {
-  const issueCrumb: BreadcrumbItem = { label: `第 ${issueNumber} 期` };
-  if (from === 'archive') {
-    return [HOME_CRUMB, ARCHIVE_CRUMB, issueCrumb];
-  }
-  return [HOME_CRUMB, issueCrumb];
+function resolveWeeklyBreadcrumbs(issueNumber: number, year?: string): BreadcrumbItem[] {
+  return [
+    HOME_CRUMB,
+    { ...ARCHIVE_CRUMB, label: '往期归档' },
+    { label: `${year ? `${year} 年` : ''}第 ${issueNumber} 期` },
+  ];
 }
 
 function resolveArticleBreadcrumbs(
@@ -96,7 +94,7 @@ export function resolveBreadcrumbs({
   if (weeklyMatch) {
     const issueNumber = pageData?.issueNumber;
     if (issueNumber == null) return null;
-    return resolveWeeklyBreadcrumbs(ctx.from, issueNumber);
+    return resolveWeeklyBreadcrumbs(issueNumber, pageData?.issueYear);
   }
 
   const skillMatch = path.match(/^\/skills\/([^/]+)$/);
@@ -105,7 +103,10 @@ export function resolveBreadcrumbs({
     if (!skillName) return null;
     const crumbs: BreadcrumbItem[] = [HOME_CRUMB, SKILLS_CRUMB];
     if (pageData?.skillCategory) {
-      crumbs.push({ label: SKILL_CATEGORY_LABELS[pageData.skillCategory] });
+      crumbs.push({
+        label: SKILL_CATEGORY_LABELS[pageData.skillCategory],
+        href: `/skills?category=${pageData.skillCategory}`,
+      });
     }
     crumbs.push({
       label: truncateBreadcrumbLabel(skillName),

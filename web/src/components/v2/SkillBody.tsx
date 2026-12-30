@@ -1,19 +1,18 @@
 'use client';
 
-import { Children, isValidElement, useState, type ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
+import { Children, Fragment, isValidElement, useState, type CSSProperties, type ReactNode } from 'react';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { looksLikeMarkdown } from '@/lib/v2-content';
+import { pad2 } from '@/lib/v3-editorial';
+import { skillTemplateCopyText, type SkillTemplateChunk } from '@/lib/skill-display';
 import {
-  extractSkillHeadings,
-  looksLikeMarkdown,
-  type MarkdownHeading,
-} from '@/lib/v2-content';
-import {
-  skillTemplateCopyText,
-  splitSkillContent,
-  type SkillTemplateChunk,
-} from '@/lib/skill-display';
-import { IconCheck, IconCopy, IconCross, IconWarn } from '@/components/v2/PublicIcons';
+  splitStepHeading,
+  type SkillCompareSide,
+  type SkillOutline,
+  type SkillSection,
+} from '@/lib/skill-outline';
+import { IconCheck, IconCross, IconWarn } from '@/components/v2/PublicIcons';
 
 function flattenText(node: ReactNode): string {
   if (node == null || typeof node === 'boolean') return '';
@@ -23,18 +22,6 @@ function flattenText(node: ReactNode): string {
     return flattenText((node as { props?: { children?: ReactNode } }).props?.children);
   }
   return '';
-}
-
-function takeHeadingId(
-  headings: MarkdownHeading[],
-  used: Set<string>,
-  children: ReactNode,
-): string | undefined {
-  const text = flattenText(children).trim();
-  const heading = headings.find((item) => item.text === text && !used.has(item.id));
-  if (!heading) return undefined;
-  used.add(heading.id);
-  return heading.id;
 }
 
 function decorateEmojiText(text: string): ReactNode[] {
@@ -91,14 +78,20 @@ function decorateChildren(children: ReactNode): ReactNode {
   });
 }
 
+const NO_SECTIONS: SkillSection[] = [];
+
+function SectionNumber({ section }: { section: SkillSection }) {
+  return <span className="v3-sec-no">{pad2(section.number)}</span>;
+}
+
 function SkillMarkdownBlock({
   content,
-  headings,
-  used,
+  sections = NO_SECTIONS,
+  level = 2,
 }: {
   content: string;
-  headings: MarkdownHeading[];
-  used: Set<string>;
+  sections?: SkillSection[];
+  level?: number;
 }) {
   if (!looksLikeMarkdown(content)) {
     return (
@@ -114,18 +107,50 @@ function SkillMarkdownBlock({
     );
   }
 
+  // 渲染函数按出现顺序取章节；以源码行号记忆，重复调用时结果不变。
+  const byLine = new Map<number, SkillSection | undefined>();
+  const sectionAt = (line: number | undefined) => {
+    if (line == null) return undefined;
+    if (!byLine.has(line)) byLine.set(line, sections[byLine.size]);
+    return byLine.get(line);
+  };
+
+  const renderSection: Components['h2'] = ({ node, children }) => {
+    const section = sectionAt(node?.position?.start.line);
+    if (!section) return <h2>{decorateChildren(children)}</h2>;
+    return (
+      <h2 id={section.id} className="v3-sec">
+        <SectionNumber section={section} />
+        <span>{decorateEmojiText(section.title)}</span>
+      </h2>
+    );
+  };
+
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        h1: ({ children }) => <h2>{decorateChildren(children)}</h2>,
-        h2: ({ children }) => (
-          <h2 id={takeHeadingId(headings, used, children)}>{decorateChildren(children)}</h2>
-        ),
-        h3: ({ children }) => (
-          <h3 id={takeHeadingId(headings, used, children)}>{decorateChildren(children)}</h3>
-        ),
+        h1: ({ children }) => <h2 className="v3-sec v3-sec--plain">{decorateChildren(children)}</h2>,
+        h2: renderSection,
+        h3:
+          level === 3 && sections.length > 0
+            ? (renderSection as Components['h3'])
+            : ({ children }) => {
+                const step = splitStepHeading(flattenText(children));
+                if (!step) return <h3>{decorateChildren(children)}</h3>;
+                return (
+                  <h3 className="v3-step">
+                    <span className="v3-step__no">{step.step}</span>
+                    <span>{decorateEmojiText(step.title)}</span>
+                  </h3>
+                );
+              },
         h4: ({ children }) => <h4>{decorateChildren(children)}</h4>,
+        ol: ({ children, start }) => (
+          <ol style={start && start !== 1 ? ({ counterReset: `v3-step ${start - 1}` } as CSSProperties) : undefined}>
+            {children}
+          </ol>
+        ),
         p: ({ children }) => <p>{decorateChildren(children)}</p>,
         li: ({ children }) => <li>{decorateChildren(children)}</li>,
         strong: ({ children }) => <strong>{decorateChildren(children)}</strong>,
@@ -136,17 +161,31 @@ function SkillMarkdownBlock({
   );
 }
 
-function SkillTemplateBlock({
-  chunk,
-  headings,
-  used,
+function CompareCard({
+  side,
+  tone,
+  section,
 }: {
-  chunk: SkillTemplateChunk;
-  headings: MarkdownHeading[];
-  used: Set<string>;
+  side: SkillCompareSide;
+  tone: 'do' | 'dont';
+  section?: SkillSection;
 }) {
+  const title = (
+    <>
+      {section ? <SectionNumber section={section} /> : null}
+      <span>{side.title}</span>
+    </>
+  );
+  return (
+    <section className={`v3-dodont__card v3-dodont__card--${tone}`}>
+      {section ? <h2 id={section.id}>{title}</h2> : <h3>{title}</h3>}
+      <SkillMarkdownBlock content={side.body} />
+    </section>
+  );
+}
+
+function SkillTemplateBlock({ chunk, section }: { chunk: SkillTemplateChunk; section: SkillSection }) {
   const [copied, setCopied] = useState(false);
-  const headingId = takeHeadingId(headings, used, chunk.title);
 
   const handleCopy = async () => {
     try {
@@ -159,55 +198,60 @@ function SkillTemplateBlock({
   };
 
   return (
-    <section className="v2-skill-template">
-      <span className="v3-template__label">TEMPLATE · 可直接复用模板</span>
-      <div className="v2-skill-template__head">
-        <h2 id={headingId}>{chunk.title}</h2>
-        <div className="v2-skill-template__actions">
-          <span className="v2-chip v2-chip--neutral">Markdown</span>
-          <button
-            type="button"
-            className="v2-btn v2-btn--ghost v2-btn--small v3-btn-mono"
-            onClick={handleCopy}
-          >
-            <IconCopy size={15} />
-            {copied ? '已复制' : '复制模板'}
-          </button>
+    <Fragment>
+      <h2 id={section.id || undefined} className="v3-sec">
+        {section.number > 0 ? <SectionNumber section={section} /> : null}
+        <span>{section.title}</span>
+      </h2>
+      <section className="v2-skill-template" aria-label={chunk.title}>
+        <div className="v2-skill-template__head">
+          <span className="v3-template__label">TEMPLATE · 可直接复用模板</span>
+          <div className="v2-skill-template__actions">
+            <span className="v3-template__tag">Markdown</span>
+            <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
+              {copied ? '已复制' : '复制模板'}
+            </button>
+          </div>
         </div>
-      </div>
-      {chunk.body ? (
-        <div className="v2-skill-template__body">
-          <SkillMarkdownBlock content={chunk.body} headings={headings} used={used} />
-        </div>
-      ) : null}
-    </section>
+        {chunk.body ? (
+          <div className="v2-skill-template__body">
+            <SkillMarkdownBlock content={chunk.body} />
+          </div>
+        ) : null}
+      </section>
+    </Fragment>
   );
 }
 
-export function SkillBody({ content }: { content: string }) {
-  const headings = extractSkillHeadings(content);
-  const used = new Set<string>();
-  const chunks = splitSkillContent(content);
-
+export function SkillBody({ outline }: { outline: SkillOutline }) {
   return (
-    <div className="v2-read-body">
-      {chunks.map((chunk, index) =>
-        chunk.type === 'template' ? (
-          <SkillTemplateBlock
-            key={`template-${chunk.title}-${index}`}
-            chunk={chunk}
-            headings={headings}
-            used={used}
-          />
-        ) : (
-          <SkillMarkdownBlock
-            key={`md-${index}`}
-            content={chunk.text}
-            headings={headings}
-            used={used}
-          />
-        ),
-      )}
+    <div className="v2-read-body v3-skill-body">
+      {outline.blocks.map((block, index) => {
+        switch (block.type) {
+          case 'template':
+            return <SkillTemplateBlock key={index} chunk={block.chunk} section={block.section} />;
+          case 'compare':
+            return (
+              <div key={index} className="v3-dodont">
+                <CompareCard side={block.good} tone="do" section={block.sections[0]} />
+                <CompareCard side={block.bad} tone="dont" section={block.sections[1]} />
+              </div>
+            );
+          case 'markdown':
+            return (
+              <SkillMarkdownBlock
+                key={index}
+                content={block.text}
+                sections={block.sections}
+                level={outline.level}
+              />
+            );
+          default: {
+            const exhaustive: never = block;
+            return exhaustive;
+          }
+        }
+      })}
     </div>
   );
 }

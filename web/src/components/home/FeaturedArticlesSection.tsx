@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Article } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
 import { pad2, resolveMiniFlow } from '@/lib/v3-editorial';
+import { CATEGORY_LABELS } from '@/lib/constants';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { SectionHead } from '@/components/v3/PrintMarks';
 import { FeaturedLeadCard } from './FeaturedLeadCard';
@@ -30,28 +31,36 @@ function SecondaryReading({
     <article className={`v3-second v3-second--${index}`}>
       <div className="v3-second__top">
         <span className="v3-second__num">{pad2(index)}</span>
-        <div className="v3-second__meta">
+        <div className="v3-second__meta v3-only-desk">
           <V2CategoryChip category={article.category} />
           <span>{article.published_at}</span>
         </div>
+        <Link
+          href={href}
+          className="v3-second__cat v3-only-mob"
+          aria-label={`阅读：${article.title}`}
+        >
+          {CATEGORY_LABELS[article.category]} ↗
+        </Link>
       </div>
       <h3>
         <Link href={href}>{article.title}</Link>
       </h3>
       <p>{article.introduction}</p>
-      <div className="v3-second__foot">
-        <div className="v3-miniflow">
+      <Link href={href} className="v3-second__foot" aria-label={`阅读：${article.title}`}>
+        <span className="v3-miniflow">
+          {flow.steps.length === 0 ? '阅读全文' : null}
           {flow.steps.map((step, stepIndex) => (
             <b key={`${step}-${stepIndex}`}>
-              {flow.linked && stepIndex > 0 ? <i aria-hidden="true">→</i> : null}
+              {stepIndex > 0 ? <i aria-hidden="true">{flow.linked ? '→' : '·'}</i> : null}
               <span>{step}</span>
             </b>
           ))}
-        </div>
-        <Link href={href} className="v3-second__go" aria-label={`阅读：${article.title}`}>
+        </span>
+        <span className="v3-second__go" aria-hidden="true">
           ↗
-        </Link>
-      </div>
+        </span>
+      </Link>
     </article>
   );
 }
@@ -72,7 +81,7 @@ export function FeaturedArticlesSection({
         en="Selected readings"
         extra={
           <Link href={buildAppHref(`/weekly/${issueId}`, { from: 'home' })} className="v3-text-link v3-meta">
-            第 {issueNumber} 期 · 全部 {issueArticleCount} 篇 →
+            VOL.{pad2(issueNumber)} · 共 {issueArticleCount} 篇深度导读
           </Link>
         }
       />

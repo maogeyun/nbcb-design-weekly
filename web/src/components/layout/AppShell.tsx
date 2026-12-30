@@ -244,7 +244,12 @@ export function AppShell({
                 {children}
               </div>
             </main>
-            <PageFooter issueCount={stats.issueCount} articleCount={stats.articleCount} />
+            <PageFooter
+              issueCount={stats.issueCount}
+              articleCount={stats.articleCount}
+              skillCount={stats.skillCount}
+              year={stats.latest?.year ?? '2026'}
+            />
           </div>
           <MobileTabBar selectedKey={fallbackKey} />
           <CommandSearchPanel

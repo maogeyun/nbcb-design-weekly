@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import type { ArticleCategory, IssueSummary, Skill } from '@/types';
+import type { ArticleCategory, IssueSummary } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 import { parseArticleCategory } from '@/lib/article-utils';
 import { buildAppHref } from '@/lib/app-link';
-import { fetchPublishedIssues, fetchSkillsList } from '@/lib/public-data-client';
-import { formatIssueLabel, padIssueNumber } from '@/lib/v2-content';
+import { fetchPublishedIssues } from '@/lib/public-data-client';
+import { padIssueNumber } from '@/lib/v2-content';
+import { formatIssueYearLabel, resolveStoredCoverPhrase } from '@/lib/v3-editorial';
 import {
   getServerSearchSnapshot,
   getWindowSearchSnapshot,
@@ -34,7 +35,6 @@ const COUNT_TONE: Record<ArticleCategory, string> = {
 
 export default function ArchivePage() {
   const [issues, setIssues] = useState<IssueSummary[]>([]);
-  const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
   const search = useSyncExternalStore(
     subscribeWindowSearch,
@@ -58,10 +58,9 @@ export default function ArchivePage() {
   };
 
   useEffect(() => {
-    Promise.all([fetchPublishedIssues(), fetchSkillsList()])
-      .then(([issueList, skillList]) => {
+    fetchPublishedIssues()
+      .then((issueList) => {
         setIssues(issueList ?? []);
-        setSkills(skillList ?? []);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -93,6 +92,7 @@ export default function ArchivePage() {
       if (!keyword) return true;
       const haystack = [
         issue.title,
+        resolveStoredCoverPhrase(issue.id) ?? '',
         issue.cover_summary ?? '',
         String(issue.issue_number),
         issue.publish_date,
@@ -137,28 +137,24 @@ export default function ArchivePage() {
   };
 
   return (
-    <div className="v2-page">
-      <div className="v2-archive-hero">
+    <div className="v2-page v3-archive">
+      <div className="v2-archive-hero v3-archive__hero">
         <div>
-          <h1 className="v2-page-title">往期周刊归档</h1>
+          <h1 className="v2-page-title">
+            往期归档 <em lang="en">Archive</em>
+          </h1>
           <p className="v2-page-desc">
             按期次浏览摸鱼周刊历期精选，支持按主题与关键词快速定位。
           </p>
         </div>
-        <div className="v2-stat-row">
-          <div className="v2-stat-card">
-            <strong>{padIssueNumber(published.length)}</strong>
-            <span>期 累计发布</span>
+        {years[0] ? (
+          <div className="v3-archive__year">
+            <em>{years[0]}</em>
+            <span>
+              共 {published.length} 期 · {articleTotal} 篇文章
+            </span>
           </div>
-          <div className="v2-stat-card">
-            <strong>{articleTotal}</strong>
-            <span>篇 精选文章</span>
-          </div>
-          <div className="v2-stat-card">
-            <strong>{skills.length}</strong>
-            <span>项设计技能</span>
-          </div>
-        </div>
+        ) : null}
       </div>
 
       <div className="v2-toolbar">
@@ -195,7 +191,7 @@ export default function ArchivePage() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={`在 ${published.length} 期 ${articleTotal} 篇文章中筛选关键词...`}
+            placeholder={`筛选 ${published.length} 期 ${articleTotal} 篇文章...`}
             aria-label="筛选归档"
           />
         </label>
@@ -206,13 +202,16 @@ export default function ArchivePage() {
       ) : (
         grouped.map(([year, yearIssues]) => (
           <section key={year}>
-            <h2 className="v2-year-label">
-              <em>{year}</em>
-              <span>{yearCountLabel(yearIssues)}</span>
-            </h2>
+            {years.length > 1 ? (
+              <h2 className="v2-year-label">
+                <em>{year}</em>
+                <span>{yearCountLabel(yearIssues)}</span>
+              </h2>
+            ) : null}
             <div className="v2-issue-list">
               {yearIssues.map((issue) => {
                 const isLatest = latest?.id === issue.id;
+                const phrase = resolveStoredCoverPhrase(issue.id);
                 const categoryCount = isCategoryFilter(filter)
                   ? issueCategoryCount(issue, filter)
                   : issue.article_count;
@@ -227,8 +226,12 @@ export default function ArchivePage() {
                     </div>
                     <div className="v3-issue-body">
                       <h3>
-                        {formatIssueLabel(issue)}
-                        {isLatest ? <span className="v3-latest-mark">最新期</span> : null}
+                        <span>
+                          {phrase
+                            ? `第 ${issue.issue_number} 期 · ${phrase}`
+                            : issue.title?.trim() || formatIssueYearLabel(issue)}
+                        </span>
+                        {isLatest ? <span className="v3-latest-mark">最新一期</span> : null}
                       </h3>
                       <div className="v3-issue-meta">
                         <span>{issue.publish_date}</span>
@@ -262,7 +265,7 @@ export default function ArchivePage() {
         <p className="v2-section-meta" style={{ textAlign: 'center' }}>
           {isCategoryFilter(filter)
             ? `已显示 ${visible.length} 期 · ${visibleArticleCount} 篇${CATEGORY_LABELS[filter]}`
-            : `已显示全部 ${visible.length} 期归档`}
+            : `已显示 ${visible.length} 期 · ${visibleArticleCount} 篇文章`}
         </p>
       ) : null}
     </div>

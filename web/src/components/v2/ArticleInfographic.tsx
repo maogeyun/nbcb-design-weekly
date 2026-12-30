@@ -35,10 +35,12 @@ function FlowInfographic({
       {data.steps.map((step, index) => (
         <li
           key={`${step.title}-${index}`}
-          className={`v2-infographic-flow__step${index === data.steps.length - 1 ? ' is-last' : ''}`}
+          className={`v2-infographic-flow__step${
+            index === data.steps.length - 1 ? ' is-last' : index === 0 ? ' is-first' : ''
+          }`}
         >
           <article className="v2-infographic-flow__card">
-            <span className="v2-infographic-flow__index">{pad2(index + 1)}</span>
+            <span className="v2-infographic-flow__index">STEP {pad2(index + 1)}</span>
             <div className="v3-flow__text">
               <strong>{step.title}</strong>
               <p>{step.desc}</p>
