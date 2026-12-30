@@ -1,4 +1,4 @@
-/* PC 公开壳 V2 Glass。所有规则必须挂在 .pc-public-shell 下，避免串扰 /admin 与 /m。 */
+/* PC 公开壳 V2 Glass。所有规则必须挂在 .pc-public-shell 下，避免串扰 /admin。 */
 
 .pc-public-shell {
   --v2-canvas: #f6f7fa;

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { writeLegacyMobileRedirects } from './legacy-mobile-redirects.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(__dirname, '..');
@@ -55,13 +56,14 @@ function copyStaticSite() {
   }
 
   fs.cpSync(OUT_DIR, STATIC_SITE_DIR, { recursive: true });
+  const redirectCount = writeLegacyMobileRedirects(STATIC_SITE_DIR);
   const htmlCount = countHtmlFiles(STATIC_SITE_DIR);
   const manifest = fs.existsSync(MANIFEST_PATH)
     ? JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8'))
     : null;
 
   console.log(`[static-export] copied to ${STATIC_SITE_DIR}`);
-  console.log(`[static-export] html files: ${htmlCount}`);
+  console.log(`[static-export] html files: ${htmlCount} (legacy /m redirects: ${redirectCount})`);
   if (manifest) {
     console.log(
       `[static-export] snapshot: ${manifest.published_issues} issues, ${manifest.published_articles} articles, ${manifest.skills} skills @ ${manifest.generated_at}`,
