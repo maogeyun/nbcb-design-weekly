@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Article } from '@/types';
 import { buildAppHref } from '@/lib/app-link';
 import { FeaturedArticleCard } from './FeaturedArticleCard';
+import { FeaturedLeadCard } from './FeaturedLeadCard';
 
 interface FeaturedArticlesSectionProps {
   issueId: string;
@@ -31,21 +32,19 @@ export function FeaturedArticlesSection({
         </span>
       </div>
       {rest.length === 0 ? (
-        <FeaturedArticleCard
+        <FeaturedLeadCard
           article={lead}
           issueId={issueId}
           issueNumber={issueNumber}
-          lead
         />
       ) : (
         <div className="v2-featured-grid">
-          <FeaturedArticleCard
+          <FeaturedLeadCard
             article={lead}
             issueId={issueId}
             issueNumber={issueNumber}
-            lead
           />
-          <div className="v2-featured-stack">
+          <div className="v2-featured-stack" data-featured-stack="true">
             {rest.map((article) => (
               <FeaturedArticleCard
                 key={article.id}
