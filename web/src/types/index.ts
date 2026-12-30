@@ -22,6 +22,44 @@ export interface ArticleKeyPoint {
   summary: string;
 }
 
+export interface ArticleInfographicFlow {
+  type: 'flow';
+  title: string;
+  caption?: string;
+  steps: Array<{ title: string; desc: string }>;
+}
+
+export interface ArticleInfographicCompare {
+  type: 'compare';
+  title: string;
+  caption?: string;
+  left: { title: string; items: string[] };
+  right: { title: string; items: string[] };
+}
+
+export interface ArticleInfographicChecklist {
+  type: 'checklist';
+  title: string;
+  caption?: string;
+  items: Array<{ title: string; desc: string }>;
+}
+
+export interface ArticleInfographicArchitecture {
+  type: 'architecture';
+  title: string;
+  caption?: string;
+  layers: Array<{
+    name: string;
+    blocks: Array<{ name: string; note?: string }>;
+  }>;
+}
+
+export type ArticleInfographic =
+  | ArticleInfographicFlow
+  | ArticleInfographicCompare
+  | ArticleInfographicChecklist
+  | ArticleInfographicArchitecture;
+
 export interface Article {
   id: string;
   title: string;
@@ -42,6 +80,10 @@ export interface Article {
   focus_tags?: string[];
   /** 详情顶部要点卡，最多 3 条；缺省或为空时前台隐藏 */
   key_points?: ArticleKeyPoint[];
+  /** 详情信息图；缺省或结构不完整时前台隐藏 */
+  infographic?: ArticleInfographic;
+  /** 银行 UED 落地启示；缺省或为空时前台隐藏 */
+  ued_takeaway?: string;
   /** 关联 UED 技能 id；缺省或为空时前台隐藏 */
   related_skill_ids?: string[];
 }
