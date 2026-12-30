@@ -21,6 +21,7 @@
   --v2-radius-lg: 18px;
   --v2-radius-md: 14px;
   --app-header-height: 96px;
+  --pc-public-sticky-breadcrumb-height: 0px;
   --content-max-width: 1120px;
   position: relative;
   isolation: isolate;
@@ -310,6 +311,46 @@
 .pc-public-main__inner {
   max-width: var(--v2-layout);
   margin: 0 auto;
+}
+
+.pc-public-shell .pc-public-breadcrumb .pc-public-breadcrumb__nav,
+.pc-public-shell .pc-public-breadcrumb .ant-breadcrumb {
+  margin-bottom: 16px;
+}
+
+.pc-public-shell .pc-public-breadcrumb--sticky {
+  position: sticky;
+  top: var(--app-header-height);
+  z-index: 98;
+  padding: 8px 0 10px;
+  background: linear-gradient(
+    180deg,
+    #f6f7fa 0%,
+    rgba(246, 247, 250, 0.97) 68%,
+    rgba(246, 247, 250, 0.9) 100%
+  );
+}
+
+.pc-public-shell .pc-public-breadcrumb--sticky .pc-public-breadcrumb__nav,
+.pc-public-shell .pc-public-breadcrumb--sticky .ant-breadcrumb {
+  margin-bottom: 0;
+}
+
+.pc-public-shell:has(.pc-public-breadcrumb--sticky) {
+  --pc-public-sticky-breadcrumb-height: 40px;
+}
+
+.pc-public-shell:has(.pc-public-breadcrumb--sticky) .v2-read-progress {
+  top: calc(var(--app-header-height) + var(--pc-public-sticky-breadcrumb-height));
+}
+
+.pc-public-shell:has(.pc-public-breadcrumb--sticky) .v2-sticky-side {
+  top: calc(108px + var(--pc-public-sticky-breadcrumb-height));
+}
+
+.pc-public-shell:has(.pc-public-breadcrumb--sticky) .v2-read-body h2,
+.pc-public-shell:has(.pc-public-breadcrumb--sticky) .v2-read-body h3 {
+  scroll-margin-top: calc(108px + var(--pc-public-sticky-breadcrumb-height));
 }
 
 .pc-public-footer-wrap {
