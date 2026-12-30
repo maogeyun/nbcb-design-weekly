@@ -1056,14 +1056,14 @@
 
 .v2-article-layout {
   display: grid;
-  grid-template-columns: 188px minmax(0, 720px) 228px;
+  grid-template-columns: 188px minmax(0, 1fr) 228px;
   gap: 16px;
   align-items: start;
   justify-content: center;
 }
 
 .v2-article-layout--no-toc {
-  grid-template-columns: minmax(0, 720px) 228px;
+  grid-template-columns: minmax(0, 1fr) 228px;
 }
 
 .v2-side-card,
@@ -1097,7 +1097,8 @@
   color: var(--v2-text);
   font-size: 16px;
   line-height: 1.85;
-  max-width: 720px;
+  max-width: none;
+  width: 100%;
 }
 
 .v2-read-body h2,
@@ -1633,8 +1634,6 @@
 @media (max-width: 1023px) {
   .v2-home-hero,
   .v2-featured-grid,
-  .v2-article-layout,
-  .v2-article-layout--no-toc,
   .v2-keypoint-grid,
   .v2-article-grid,
   .v2-skill-grid,
@@ -1644,6 +1643,11 @@
   .v2-search-article-grid,
   .v2-issue-hero-head {
     grid-template-columns: 1fr;
+  }
+
+  .v2-article-layout,
+  .v2-article-layout--no-toc {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .v2-archive-hero,
@@ -2143,7 +2147,7 @@
 }
 
 .pc-public-shell .v2-read-card {
-  max-width: 720px;
+  max-width: none;
   width: 100%;
 }
 
@@ -2265,12 +2269,15 @@
 @media (max-width: 1023px) {
   .pc-public-shell .v2-article-layout,
   .pc-public-shell .v2-article-layout--no-toc {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .pc-public-shell .v2-article-layout > *,
   .pc-public-shell .v2-read-card,
   .pc-public-shell .v2-read-body {
-    max-width: 720px;
+    max-width: none;
+    width: 100%;
+    min-width: 0;
   }
 }
 
@@ -2330,6 +2337,10 @@
 
 .pc-public-shell .v2-article-layout {
   grid-template-columns: 188px minmax(0, 1fr) 228px;
+}
+
+.pc-public-shell .v2-article-layout > * {
+  min-width: 0;
 }
 
 .pc-public-shell .v2-article-layout--no-toc {
@@ -2673,10 +2684,52 @@
   margin: 4px auto;
 }
 
+.pc-public-shell .v2-read-body,
 .pc-public-shell .v2-article-guide .v2-read-body {
   max-width: none;
+  width: 100%;
+}
+
+.pc-public-shell .v2-article-guide .v2-read-body {
   font-size: 15px;
   line-height: 1.8;
+}
+
+.pc-public-shell .v2-read-card > *,
+.pc-public-shell .v2-read-stack > *,
+.pc-public-shell .v2-article-keypoints,
+.pc-public-shell .v2-keypoint-grid,
+.pc-public-shell .v2-infographic,
+.pc-public-shell .v2-article-guide,
+.pc-public-shell .v2-ued-takeaway,
+.pc-public-shell .v2-read-cta,
+.pc-public-shell .v2-skill-template,
+.pc-public-shell .v2-skill-download-bar {
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pc-public-shell .v2-read-body pre,
+.pc-public-shell .v2-read-body table,
+.pc-public-shell .v2-skill-template pre,
+.pc-public-shell .v2-skill-template table {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pc-public-shell .v2-read-body pre,
+.pc-public-shell .v2-skill-template pre {
+  overflow-x: auto;
+}
+
+.pc-public-shell .v2-read-body table,
+.pc-public-shell .v2-skill-template table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
 }
 
 .pc-public-shell .v2-ued-takeaway {
@@ -2715,7 +2768,7 @@
 @media (max-width: 1023px) {
   .pc-public-shell .v2-article-layout,
   .pc-public-shell .v2-article-layout--no-toc {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
