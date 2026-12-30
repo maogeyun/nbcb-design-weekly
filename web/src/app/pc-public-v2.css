@@ -85,35 +85,58 @@
   min-height: 100vh;
 }
 
-.pc-public-header-wrap {
+.pc-public-shell .pc-public-header-wrap {
   position: sticky;
   top: 0;
   z-index: 100;
   padding: 16px 24px 16px;
 }
 
-.pc-public-header-wrap::after {
+/* 滚动后不用实心底托住顶栏，改用模糊加渐隐，避免内容在 96px 下沿被硬切。 */
+.pc-public-shell .pc-public-header-wrap::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  height: 16px;
+  top: 0;
+  height: calc(100% + 28px);
   pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.2s ease;
   background: linear-gradient(
     180deg,
-    #f6f7fa 0%,
+    rgba(246, 247, 250, 0.97) 0%,
+    rgba(246, 247, 250, 0.94) 52%,
+    rgba(246, 247, 250, 0.78) 72%,
+    rgba(246, 247, 250, 0.36) 88%,
     rgba(246, 247, 250, 0) 100%
   );
-  opacity: 0;
-  transition: opacity 0.18s ease;
+  backdrop-filter: blur(28px) saturate(1.25);
+  -webkit-backdrop-filter: blur(28px) saturate(1.25);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.7) 78%,
+    rgba(0, 0, 0, 0.22) 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.7) 78%,
+    rgba(0, 0, 0, 0.22) 92%,
+    transparent 100%
+  );
 }
 
-.pc-public-header-wrap.is-scrolled {
-  background: #f6f7fa;
+.pc-public-shell .pc-public-header-wrap.is-scrolled {
+  background: transparent;
 }
 
-.pc-public-header-wrap.is-scrolled::after {
+.pc-public-shell .pc-public-header-wrap.is-scrolled::after {
   opacity: 1;
 }
 
@@ -1232,6 +1255,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-top: 24px;
   padding: 14px 18px;
   border-radius: 18px;
 }
@@ -1774,7 +1798,7 @@
 .pc-public-shell .v2-toolbar--sticky {
   position: relative;
   top: auto;
-  z-index: 1;
+  z-index: 3;
   background: rgba(255, 255, 255, 0.98);
   border: 1px solid #ffffff;
   box-shadow: 0 8px 24px rgba(28, 32, 44, 0.06);
@@ -1782,9 +1806,9 @@
   -webkit-backdrop-filter: blur(28px);
 }
 
-/* 滚动后用画布色托住吸顶筛选条，避免圆角缺口和条下沿露出被切断的文字。 */
+/* 吸顶筛选条下沿同样用模糊渐隐，避免卡片上沿被硬切。 */
 .pc-public-shell .pc-public-header-wrap.is-scrolled ~ .pc-public-main .v2-toolbar-dock {
-  background: #f6f7fa;
+  background: transparent;
 }
 
 .pc-public-shell .pc-public-header-wrap.is-scrolled ~ .pc-public-main .v2-toolbar-dock::after {
@@ -1792,15 +1816,32 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  height: 32px;
+  top: calc(100% - 10px);
+  height: 56px;
   pointer-events: none;
   z-index: 2;
   background: linear-gradient(
     180deg,
-    #f6f7fa 0%,
-    #f6f7fa 78%,
+    rgba(246, 247, 250, 0.96) 0%,
+    rgba(246, 247, 250, 0.78) 36%,
+    rgba(246, 247, 250, 0.34) 70%,
     rgba(246, 247, 250, 0) 100%
+  );
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 28%,
+    rgba(0, 0, 0, 0.62) 62%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 28%,
+    rgba(0, 0, 0, 0.62) 62%,
+    transparent 100%
   );
 }
 
