@@ -34,7 +34,6 @@ export function MobileTabBar({ selectedKey }: { selectedKey: NavKey | null }) {
         bottom: 0,
         left: 0,
         right: 0,
-        height: 56,
         background: brandTokens.colorBgContainer,
         borderTop: `1px solid ${brandTokens.colorBorder}`,
         zIndex: 100,
