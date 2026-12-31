@@ -1,0 +1,556 @@
+{
+  "data": {
+    "aarrr": {
+      "name": "AARRR Growth Funnel",
+      "introduction": "Break growth down with the AARRR pirate metrics (acquisition, activation, retention, referral, revenue), pinpoint the biggest drop-off, and prioritize fixes."
+    },
+    "ab-testing": {
+      "name": "A/B Testing",
+      "introduction": "Compare versions through randomized controlled tests. Write the hypothesis first, change one variable, set the sample size and success criteria up front, then analyze the results and decide."
+    },
+    "adapt": {
+      "name": "Responsive Adaptation",
+      "introduction": "Adapt designs to work across different screen sizes, devices, contexts, or platforms. Implements breakpoints, fluid layouts, and touch targets. Use when the user mentions responsive design, mobile layouts, breakpoints, viewport adaptation, or cross-device compatibility."
+    },
+    "affinity-diagram": {
+      "name": "Affinity Diagram",
+      "introduction": "Turn large volumes of qualitative data into sticky notes, cluster them silently (the KJ method), then name the themes and draw out insights and priorities."
+    },
+    "ai-interaction-mode-selection": {
+      "name": "AI Interaction Mode Selection",
+      "introduction": "Select an AI interaction mode (human-led, assistive, delegated, or defer) for a product scenario using a simple scoring model (Suit/SROI) and threshold rules. Use when the user asks how to choose AI interaction mode, decide between human vs AI vs agent, evaluate scenario suitability, or mentions Suit/SROI/ROI/risk/controllability/intent/data standards/maturity."
+    },
+    "analogical-thinking": {
+      "name": "Analogical Thinking",
+      "introduction": "Borrow solutions from other fields: generate analogies across domains, map their structure, and translate them into product equivalents that break industry sameness."
+    },
+    "animate": {
+      "name": "Animation & Micro-interactions",
+      "introduction": "Review a feature and enhance it with purposeful animations, micro-interactions, and motion effects that improve usability and delight. Use when the user mentions adding animation, transitions, micro-interactions, motion design, hover effects, or making the UI feel more alive."
+    },
+    "ansoff-matrix": {
+      "name": "Ansoff Matrix",
+      "introduction": "Assess growth paths across existing/new products and existing/new markets: penetration, market development, product development, and diversification. Makes the risk and resource weighting of each path explicit."
+    },
+    "ant-design": {
+      "name": "Ant Design",
+      "introduction": "Decision guide for antd 6.x, Ant Design Pro 5/ProComponents, Ant Design X v2, and the offline `@ant-design/cli`. Use for component selection, theming/tokens, SSR, a11y, performance, routing/access/CRUD, AI/chat UI patterns, local API lookup, debugging, migration, and usage analysis."
+    },
+    "antifragile-design": {
+      "name": "Antifragile Design",
+      "introduction": "Inspired by Taleb's concept of antifragility: good systems don't just withstand stress, they improve through volatility. Design for it with redundancy, optionality, and small, safe-to-fail experiments."
+    },
+    "assumption-validation-board": {
+      "name": "Assumption Validation Board",
+      "introduction": "List the assumptions your product depends on and rank them by risk. Design the cheapest possible experiment for each, fix the minimum success criteria in advance, and record what you learn."
+    },
+    "audit": {
+      "name": "Technical Quality Audit",
+      "introduction": "Run technical quality checks across accessibility, performance, theming, responsive design, and anti-patterns. Generates a scored report with P0-P3 severity ratings and actionable plan. Use when the user wants an accessibility check, performance audit, or technical quality review."
+    },
+    "blue-ocean-errc": {
+      "name": "Blue Ocean ERRC",
+      "introduction": "Redraw the industry value curve with ERRC (eliminate, reduce, raise, create) to escape red-ocean competition. Pair it with a strategy canvas to test differentiation and find growth among noncustomers."
+    },
+    "bolder": {
+      "name": "Bolder Visual Impact",
+      "introduction": "Amplify safe or boring designs to make them more visually interesting and stimulating. Increases impact while maintaining usability. Use when the user says the design looks bland, generic, too safe, lacks personality, or wants more visual impact and character."
+    },
+    "business-model-canvas": {
+      "name": "Business Model Canvas",
+      "introduction": "Show who you create value for, how you deliver it, and how you make money in nine blocks on a single page. Also useful for comparing competitors and diagnosing gaps."
+    },
+    "carbon-builder": {
+      "name": "Carbon Design System",
+      "introduction": "'Carbon Design System expert for React and Web Components. Use for: Carbon components (Button, Modal, DataTable, etc.), IBM Products UI, Carbon Charts (React/Angular/Vue/Svelte/vanilla JS), Carbon icons and pictograms, Carbon design tokens and IBM Plex font, Carbon usage and accessibility documentation, AI Chat / watsonx integration, or any Carbon code generation.'"
+    },
+    "circles": {
+      "name": "CIRCLES Method",
+      "introduction": "Move from problem to solution in a structured way with CIRCLES (Comprehend→Identify→Report→Cut→List→Evaluate→Summarize), so you don't jump to answers before understanding the problem."
+    },
+    "ckm-banner-design": {
+      "name": "CKM Banner Design",
+      "introduction": "\"Design banners for social media, ads, website heroes, creative assets, and print. Multiple art direction options with AI-generated visuals. Actions: design, create, generate banner. Platforms: Facebook, Twitter/X, LinkedIn, YouTube, Instagram, Google Display, website hero, print. Styles: minimalist, gradient, bold typography, photo-based, illustrated, geometric, retro, glassmorphism, 3D, neon, duotone, editorial, collage. Uses ui-ux-pro-max, frontend-design, ai-artist, ai-multimodal skills.\""
+    },
+    "ckm-brand": {
+      "name": "CKM Brand",
+      "introduction": "Brand voice, visual identity, messaging frameworks, asset management, brand consistency. Activate for branded content, tone of voice, marketing assets, brand compliance, style guides."
+    },
+    "ckm-design": {
+      "name": "CKM Design Suite",
+      "introduction": "\"Comprehensive design skill: brand identity, design tokens, UI styling, logo generation (55 styles, Gemini AI), corporate identity program (50 deliverables, CIP mockups), HTML presentations (Chart.js), banner design (22 styles, social/ads/web/print), icon design (15 styles, SVG, Gemini 3.1 Pro), social photos (HTML→screenshot, multi-platform). Actions: design logo, create CIP, generate mockups, build slides, design banner, generate icon, create social photos, social media images, brand identity, design system. Platforms: Facebook, Twitter, LinkedIn, YouTube, Instagram, Pinterest, TikTok, Threads, Google Ads.\""
+    },
+    "ckm-design-system": {
+      "name": "CKM Design System",
+      "introduction": "Token architecture, component specifications, and slide generation. Three-layer tokens (primitive→semantic→component), CSS variables, spacing/typography scales, component specs, strategic slide creation. Use for design tokens, systematic design, brand-compliant presentations."
+    },
+    "ckm-slides": {
+      "name": "CKM Slides",
+      "introduction": "Create strategic HTML presentations with Chart.js, design tokens, responsive layouts, copywriting formulas, and contextual slide strategies."
+    },
+    "ckm-ui-styling": {
+      "name": "CKM UI Styling",
+      "introduction": "Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling, and canvas-based visual designs. Use when building user interfaces, implementing design systems, creating responsive layouts, adding accessible components (dialogs, dropdowns, forms, tables), customizing themes and colors, implementing dark mode, generating visual designs and posters, or establishing consistent styling patterns across applications."
+    },
+    "clarify": {
+      "name": "UX Copy Refinement",
+      "introduction": "Improve unclear UX copy, error messages, microcopy, labels, and instructions to make interfaces easier to understand. Use when the user mentions confusing text, unclear labels, bad error messages, hard-to-follow instructions, or wanting better UX writing."
+    },
+    "coffer-design": {
+      "name": "Coffer Design System",
+      "introduction": "\"This skill should be used when the user explicitly says 'Coffer style', 'Coffer design', '/coffer-design', or directly asks to use/apply the Coffer design system. NEVER trigger automatically for generic UI or design tasks.\""
+    },
+    "colorize": {
+      "name": "Strategic Color",
+      "introduction": "Add strategic color to features that are too monochromatic or lack visual interest, making interfaces more engaging and expressive. Use when the user mentions the design looking gray, dull, lacking warmth, needing more color, or wanting a more vibrant or expressive palette."
+    },
+    "competitive-analysis": {
+      "name": "Competitive Analysis",
+      "introduction": "Cover direct, indirect, and substitute competitors in one framework. Build a comparison matrix across positioning, features, experience, business model, market share, and technical moats, then distill differentiation opportunities and risks."
+    },
+    "competitive-positioning-map": {
+      "name": "Competitive Positioning Map",
+      "introduction": "Plot competitors on two axes that customers care about and that set players apart. Use the map to spot white space and a differentiated position for brand storytelling, fundraising, or repositioning."
+    },
+    "contextual-inquiry": {
+      "name": "Contextual Inquiry",
+      "introduction": "Observe and interview users in their real environment to uncover hidden workflows and behavioral insights."
+    },
+    "coss": {
+      "name": "COSS UI",
+      "introduction": "Helps implement coss UI components correctly. Use when building UIs with coss primitives (buttons, dialogs, selects, forms, menus, tabs, inputs, toasts, etc.), migrating from shadcn/Radix to coss/Base UI, composing trigger-based overlays, or troubleshooting coss component behavior. Covers imports, accessibility, Tailwind styling, and common pitfalls."
+    },
+    "coss-particles": {
+      "name": "COSS Particles",
+      "introduction": "Index of all COSS UI particle examples. Use when implementing UI features to find copy-paste-ready component patterns built on coss primitives. Each particle has a description and a JSON URL for easy installation."
+    },
+    "crazy-eights": {
+      "name": "Crazy 8s",
+      "introduction": "Sketch eight different directions in eight minutes. The time pressure bypasses overthinking and meeting-room hierarchy, so ideas diverge fast."
+    },
+    "critique": {
+      "name": "UX Design Critique",
+      "introduction": "Evaluate design from a UX perspective, assessing visual hierarchy, information architecture, emotional resonance, cognitive load, and overall quality with quantitative scoring, persona-based testing, automated anti-pattern detection, and actionable feedback. Use when the user asks to review, critique, evaluate, or give feedback on a design or component."
+    },
+    "cynefin": {
+      "name": "Cynefin Framework",
+      "introduction": "Sort problems into five domains (clear, complicated, complex, chaotic, confused) and match each with the right decision logic: rules, analysis, experiments, or action. Keeps you from applying the wrong method."
+    },
+    "daci": {
+      "name": "DACI Framework",
+      "introduction": "Clarify decision roles: the Driver moves it forward, the Approver makes the call, Contributors give input, and the Informed are kept in the loop. Makes cross-team decisions faster and clearer."
+    },
+    "delight": {
+      "name": "Designing for Delight",
+      "introduction": "Add moments of joy, personality, and unexpected touches that make interfaces memorable and enjoyable to use. Elevates functional to delightful. Use when the user asks to add polish, personality, animations, micro-interactions, delight, or make an interface feel fun or memorable."
+    },
+    "design-annotation": {
+      "name": "Design Annotation",
+      "introduction": "Annotate design mockups and output visual callouts with documentation. The core deliverable is a split-view sheet: the original design on the left, the full annotation spec (sections 1-13, unabridged) on the right. Also generates visuals for each section and fills in implicit annotations. Use for design annotation, design handoff, or a one-sheet visual spec for developers."
+    },
+    "design-thinking": {
+      "name": "Design Thinking",
+      "introduction": "When the problem is unclear, explore and learn iteratively through a human-centered five-step loop: empathize, define, ideate, prototype, test."
+    },
+    "diary-study": {
+      "name": "Diary Study",
+      "introduction": "Have users log their experience as they go about daily life, capturing how context, emotion, and behavior shift over days or weeks."
+    },
+    "distill": {
+      "name": "Design Simplification",
+      "introduction": "Strip designs to their essence by removing unnecessary complexity. Great design is simple, powerful, and clean. Use when the user asks to simplify, declutter, reduce noise, remove elements, or make a UI cleaner and more focused."
+    },
+    "double-diamond": {
+      "name": "Double Diamond",
+      "introduction": "Split the design process into two rounds of diverging and converging: first find the right problem (Discover/Define), then the right solution (Develop/Deliver)."
+    },
+    "elevator-pitch": {
+      "name": "Elevator Pitch",
+      "introduction": "A 30-second template covering target user, core pain point, product category, key value, differentiation, and next step. Use it for team alignment, recruiting, and pitching."
+    },
+    "empathy-driven-roadmap": {
+      "name": "Empathy-Driven Roadmap",
+      "introduction": "Rank the roadmap by how much users are hurting. The most painful problems get resources first, and data tracks whether the pain actually eases."
+    },
+    "empathy-map": {
+      "name": "Empathy Map",
+      "introduction": "Structure interview and observation notes into Says, Thinks, Does, and Feels. Summarize pains and gains, and flag assumptions that still need validation."
+    },
+    "event-storming": {
+      "name": "Event Storming",
+      "introduction": "A collaborative DDD workshop that maps a business process quickly with orange domain-event sticky notes, revealing aggregates, bounded contexts, and system boundaries."
+    },
+    "extract": {
+      "name": "Design System Extraction",
+      "introduction": "Extract and consolidate reusable components, design tokens, and patterns into your design system. Identifies opportunities for systematic reuse and enriches your component library."
+    },
+    "feature-priority-pyramid": {
+      "name": "feature priority pyramid",
+      "introduction": "Sequence investment with a five-level pyramid: functionality, reliability, usability, experience polish, then differentiating innovation. Prevents teams from skipping levels and building on a shaky foundation."
+    },
+    "find-skills": {
+      "name": "Find Agent Skills",
+      "introduction": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill."
+    },
+    "first-principles": {
+      "name": "First Principles",
+      "introduction": "Break a problem down to irreducible facts (physical or logical limits), expose hidden assumptions, and rebuild the solution from there. Aims for 10x improvement rather than a 10% tweak."
+    },
+    "five-why": {
+      "name": "Five Whys",
+      "introduction": "Keep asking why along the causal chain until you reach a root cause that can be removed systemically, usually a gap in process, rules, or ownership. Ends the cycle of repeated firefighting."
+    },
+    "fogg-behavior-model": {
+      "name": "Fogg Behavior Model",
+      "introduction": "Diagnose conversion and retention blockers with B=MAP (motivation, ability, prompt). Start by reducing friction to raise ability, then use well-timed prompts to drive the target behavior."
+    },
+    "four-actions-framework": {
+      "name": "Four Actions Framework",
+      "introduction": "Reshape the industry value curve with ERRC (eliminate, reduce, raise, create), cutting costs while raising user value. Gives blue ocean strategy and differentiation an actionable decision grid."
+    },
+    "google-design-sprint": {
+      "name": "Google Design Sprint",
+      "introduction": "A five-day method from Google Ventures that runs a full validation cycle, from problem definition to user testing, in one week. Same as Design Sprint; named to match the PMFrame slug."
+    },
+    "growth-flywheel": {
+      "name": "Growth Flywheel",
+      "introduction": "Design core user behaviors into a self-reinforcing loop. Identify the rate-limiting step, test each causal link with experiments, and build compounding growth."
+    },
+    "gtm": {
+      "name": "Go-to-Market",
+      "introduction": "Build a launch plan with a five-part go-to-market canvas: target market (ICP), value proposition, pricing and packaging, distribution channels, and acquisition model (PLG/SLG)."
+    },
+    "harden": {
+      "name": "Production Hardening",
+      "introduction": "Make interfaces production-ready: error handling, empty states, onboarding flows, i18n, text overflow, and edge case management. Use when the user asks to harden, make production-ready, handle edge cases, add error states, design empty states, improve onboarding, or fix overflow and i18n issues."
+    },
+    "heart": {
+      "name": "HEART Metrics",
+      "introduction": "Define UX metrics using the HEART framework for user-centered measurement"
+    },
+    "hmw": {
+      "name": "How Might We",
+      "introduction": "Reframe user insights as How Might We questions that are neither too broad nor too narrow, sparking ideas and aligning the team on direction."
+    },
+    "hook-model": {
+      "name": "Hook Model",
+      "introduction": "Design habit-forming return loops with trigger, action, variable reward, and investment, gradually shifting from external triggers to internal, emotion-driven ones."
+    },
+    "how-now-wow": {
+      "name": "How/Now/Wow Matrix",
+      "introduction": "Sort brainstormed ideas by originality and feasibility: pursue WOW ideas first, take NOW ideas as quick wins, and park HOW ideas for later."
+    },
+    "ice": {
+      "name": "ICE Prioritization",
+      "introduction": "Score and rank experiments and ideas quickly by Impact × Confidence × Ease. Same content as ice-prioritization; named to match the PMFrame slug \"ice\"."
+    },
+    "iceberg-model": {
+      "name": "Iceberg Model",
+      "introduction": "Work down from events to patterns, structures, and mental models to find the root cause of recurring problems, then design high-leverage interventions at the structural and mental-model levels."
+    },
+    "impact-effort-matrix": {
+      "name": "Impact/Effort Matrix",
+      "introduction": "Triage tasks quickly by impact and effort into Quick Wins, Major Projects, Fill-ins, and Time Sinks."
+    },
+    "impeccable": {
+      "name": "High-Quality Frontend",
+      "introduction": "Create distinctive, production-grade frontend interfaces with high design quality. Generates creative, polished code that avoids generic AI aesthetics. Use when the user asks to build web components, pages, artifacts, posters, or applications, or when any design skill requires project context. Call with 'craft' for shape-then-build, 'teach' for design context setup, or 'extract' to pull reusable components and tokens into the design system."
+    },
+    "innovation-diffusion-curve": {
+      "name": "Innovation Diffusion Curve",
+      "introduction": "Identify adopter segments, from innovators to laggards, and the risk of falling into the chasm. Plan the beachhead market, reference cases, product stability, and shifts in channel and messaging."
+    },
+    "issue-tree": {
+      "name": "Issue Tree",
+      "introduction": "Break a complex problem into mutually exclusive, collectively exhaustive (MECE) sub-questions, drilling down until each leaf can be tested with data. Works for both diagnostic and solution trees."
+    },
+    "jobs-portfolio": {
+      "name": "Jobs Portfolio",
+      "introduction": "Map the user's full set of core, related, and emotional jobs by importance and satisfaction. Find high-importance, low-satisfaction gaps and plan an expansion roadmap around them."
+    },
+    "jobs-scoping": {
+      "name": "Jobs Scoping",
+      "introduction": "Start from every job a user might need done, then define exactly which one the product will solve. Guards against scope creep and drifting direction."
+    },
+    "jtbd": {
+      "name": "Jobs to be Done",
+      "introduction": "Identify the job users really \"hire\" your product to do, then redefine competition and success criteria around it."
+    },
+    "jtbd-growth-matrix": {
+      "name": "JTBD Growth Matrix",
+      "introduction": "Plot all user jobs by importance and current satisfaction, then treat the underserved zone (high importance, low satisfaction) as your growth lever."
+    },
+    "kano": {
+      "name": "Kano Model",
+      "introduction": "Classify requirements as must-be, performance, attractive, and so on. Paired-question surveys reveal each feature's nonlinear effect on satisfaction and guide release trade-offs."
+    },
+    "layout": {
+      "name": "Layout Refinement",
+      "introduction": "Improve layout, spacing, and visual rhythm. Fixes monotonous grids, inconsistent spacing, and weak visual hierarchy. Use when the user mentions layout feeling off, spacing issues, visual hierarchy, crowded UI, alignment problems, or wanting better composition."
+    },
+    "lean-canvas": {
+      "name": "Lean Canvas",
+      "introduction": "Lay out early business assumptions on one nine-block page: problem, customers, solution, UVP, metrics, revenue, costs, and more. Mark the items that still need validation."
+    },
+    "lean-startup-mvp": {
+      "name": "Lean Startup MVP",
+      "introduction": "Test your riskiest business assumption at the lowest possible cost with a minimum viable product, running a fast Build→Measure→Learn loop."
+    },
+    "lean-ux-canvas": {
+      "name": "Lean UX Canvas",
+      "introduction": "Combine Lean Startup with UX: one canvas aligns the business problem, assumptions, target users, MVP, and success metrics to drive fast validation."
+    },
+    "ltv-cac": {
+      "name": "LTV:CAC",
+      "introduction": "Diagnose the growth health of a subscription or SaaS business with LTV:CAC and CAC payback period. Calculate by segment to find the best lever for raising LTV or lowering CAC."
+    },
+    "mental-models": {
+      "name": "Mental Models",
+      "introduction": "When a product matches users' assumptions about how the world works, the learning cost approaches zero; when it fights them, users get confused and leave. Use research and walkthroughs to align the two explicitly."
+    },
+    "morphological-chart": {
+      "name": "Morphological Chart",
+      "introduction": "Split a problem into independent dimensions, list options for each, and combine them systematically to map the full solution space. Then shortlist and develop the best."
+    },
+    "moscow": {
+      "name": "MoSCoW Prioritization",
+      "introduction": "Sort requirements into Must, Should, Could, and Won't (this time). Asking what happens if we don't do it keeps scope creep in check and delivery on schedule."
+    },
+    "musk-five-steps": {
+      "name": "Musk's Five-Step Process",
+      "introduction": "Use when simplifying a process or product by eliminating unnecessary complexity"
+    },
+    "network-effects": {
+      "name": "Network Effects",
+      "introduction": "Identify and design direct, indirect, data, and social network effects. Solve cold start and critical mass, and build a moat that strengthens with scale."
+    },
+    "north-star-metric": {
+      "name": "North Star Metric",
+      "introduction": "Choose and roll out a North Star Metric (NSM), then align the team on growth through three layers: North Star, input metrics, and output metrics."
+    },
+    "now-next-later": {
+      "name": "NOW/NEXT/LATER",
+      "introduction": "Replace the date-based timeline with a roadmap that signals priority through relative order. The further out an item is, the more it is framed as an outcome rather than a feature, avoiding false precision."
+    },
+    "ogsm": {
+      "name": "OGSM Strategy",
+      "introduction": "Translate strategy into execution on one page: Objective→Goals→Strategies→Measures. The result is a traceable chain of logic you can revisit in quarterly reviews."
+    },
+    "onboard": {
+      "name": "Onboarding Design",
+      "introduction": "Design or improve onboarding flows, empty states, and first-time user experiences. Helps users get started successfully and understand value quickly."
+    },
+    "opportunity-solution-tree": {
+      "name": "Opportunity Solution Tree",
+      "introduction": "Start from a desired outcome and work systematically through opportunities, solutions, and experiments, so the team doesn't jump straight to a solution."
+    },
+    "optimize": {
+      "name": "UI Performance",
+      "introduction": "Diagnoses and fixes UI performance across loading speed, rendering, animations, images, and bundle size. Use when the user mentions slow, laggy, janky, performance, bundle size, load time, or wants a faster, smoother experience."
+    },
+    "overdrive": {
+      "name": "Ambitious Visual Effects",
+      "introduction": "Pushes interfaces past conventional limits with technically ambitious implementations — shaders, spring physics, scroll-driven reveals, 60fps animations. Use when the user wants to wow, impress, go all-out, or make something that feels extraordinary."
+    },
+    "pain-solution-matrix": {
+      "name": "Pain-Solution Matrix",
+      "introduction": "Compare how severe a pain point is with how complete existing solutions are. The high-pain, low-completeness zone marks the best opportunities and guides priorities."
+    },
+    "persona": {
+      "name": "Persona",
+      "introduction": "Build personas from user research, using behavior and motivation to give the team a shared reference for who the user is."
+    },
+    "pestle": {
+      "name": "PESTLE Analysis",
+      "introduction": "Scan the macro environment across political, economic, social, technological, legal, and environmental factors. Assess impact and certainty, then turn findings into product opportunities, threats, and monitoring."
+    },
+    "platform-ecosystem-canvas": {
+      "name": "Platform Ecosystem Canvas",
+      "introduction": "Break a platform down into core interaction, participants, value units, and filters. Guides new platform design, platform transformation, cold start, and ecosystem health checks."
+    },
+    "pmf": {
+      "name": "Product-Market Fit",
+      "introduction": "Measure and improve product-market fit with the Sean Ellis 40% test, retention curves, and qualitative interviews, then build and iterate on a repeatable “PMF engine.”"
+    },
+    "polish": {
+      "name": "Pre-Launch Polish",
+      "introduction": "Performs a final quality pass fixing alignment, spacing, consistency, and micro-detail issues before shipping. Use when the user mentions polish, finishing touches, pre-launch review, something looks off, or wants to go from good to great."
+    },
+    "porter-five-forces": {
+      "name": "Porter’s Five Forces",
+      "introduction": "Assess industry structure and profit potential across five forces (rivalry, new entrants, substitutes, suppliers, and buyers) to find the strongest pressure and the strategic levers you can pull."
+    },
+    "pov-statement": {
+      "name": "POV Statement",
+      "introduction": "Frame the core design problem in three parts: user, need, and insight. Aligns the team on what it is solving and gives HMW questions and ideation a north star."
+    },
+    "priority-quadrant": {
+      "name": "Priority Quadrant",
+      "introduction": "Sort a backlog quickly by importance and urgency (do now, schedule, delegate, drop) while protecting long-term work that is important but not urgent."
+    },
+    "problem-solution-fit": {
+      "name": "Problem-Solution Fit",
+      "introduction": "Validate Problem-Solution Fit before chasing PMF: is the problem real and painful enough, and does the solution actually solve it and earn genuine commitment?"
+    },
+    "product-lifecycle": {
+      "name": "Product Lifecycle",
+      "introduction": "Products move through introduction, growth, maturity, and decline, each calling for its own strategy and resource mix. (Same content as product-lifecycle-management; matches the PMFrame slug.)"
+    },
+    "pure": {
+      "name": "PURE Walkthrough",
+      "introduction": "An expert review framework that quickly rates experience quality on four dimensions: Purposeful, Usable, Reliable, and Enjoyable. Yields directional findings without recruiting users."
+    },
+    "quieter": {
+      "name": "Visual Quieting",
+      "introduction": "Tones down visually aggressive or overstimulating designs, reducing intensity while preserving quality. Use when the user mentions too bold, too loud, overwhelming, aggressive, garish, or wants a calmer, more refined aesthetic."
+    },
+    "rca": {
+      "name": "Root Cause Analysis",
+      "introduction": "Separate direct, contributing, and root causes with RCA. Combines fishbone diagrams, 5 Whys, and similar tools to pinpoint systemic causes and set trackable corrective actions that prevent recurrence."
+    },
+    "req-to-design": {
+      "name": "Requirements to Design",
+      "introduction": "Turn a vague request into a feasible, verifiable design in four steps: requirements → design goals → design strategy → design solution, then export the analysis as an MD or PDF deliverable. Use when the user shares a requirement, request, or problem and wants requirements analysis, design goals, a design strategy, interaction or visual concepts, a design rationale, or an exported design document. Also useful for checking whether an existing design is consistent across goals, strategy, and solution."
+    },
+    "reverse-brainstorming": {
+      "name": "Reverse Brainstorming",
+      "introduction": "Ask how to make the problem worse, then flip each bad idea into a solution. Breaks through self-censorship and exposes hidden risks."
+    },
+    "rice": {
+      "name": "RICE Prioritization",
+      "introduction": "Score features and projects with RICE (Reach × Impact × Confidence ÷ Effort). Turns “I think” into numbers people can challenge, supporting quarterly planning and resource allocation."
+    },
+    "scamper": {
+      "name": "SCAMPER",
+      "introduction": "Rework an existing product or process through seven lenses (substitute, combine, adapt, modify, put to other uses, eliminate, reverse) to surface new directions."
+    },
+    "semantic-token-naming": {
+      "name": "Semantic Token Naming",
+      "introduction": "Names design tokens by semantic intent (not appearance) in a three-layer cascade—semantic, component, and Oklch-derived state tokens. Use when creating or auditing design tokens, Figma variables, CSS custom properties, DLS foundations, or before AI builds components from a design system."
+    },
+    "service-blueprint": {
+      "name": "Service Blueprint",
+      "introduction": "Map a service in five swimlanes, linking frontstage touchpoints to backstage work and support systems, to locate failure points, waits, and broken handoffs."
+    },
+    "shape": {
+      "name": "UX/UI Planning",
+      "introduction": "Plan the UX and UI for a feature before writing code. Runs a structured discovery interview, then produces a design brief that guides implementation. Use during the planning phase to establish design direction, constraints, and strategy before any code is written."
+    },
+    "shape-up": {
+      "name": "Shape Up",
+      "introduction": "Replace Scrum with Basecamp’s Shape Up: fixed six-week cycles plus a two-week cooldown. Shape the problem, bet on it, then build, with fixed time and variable scope."
+    },
+    "six-thinking-hats": {
+      "name": "Six Thinking Hats",
+      "introduction": "Give each mode of thinking its own time slot so meetings don’t turn into debates, and decisions and reviews get better."
+    },
+    "snap": {
+      "name": "SNAP Decisions",
+      "introduction": "Make faster product or sales decisions using SNAP criteria"
+    },
+    "sprint": {
+      "name": "Scrum Sprint",
+      "introduction": "Deliver and gather feedback continuously in one- to two-week Scrum Sprints. Plan, execute, review, and reflect to build a fast loop of iteration and improvement."
+    },
+    "story-spine": {
+      "name": "Story Spine",
+      "introduction": "Turn a feature list into a cause-and-effect user story with six sentence starters (Once upon a time / Every day / Until one day / Because of that / Until finally / Ever since then). Use for PRDs, pitches, onboarding, and insight synthesis."
+    },
+    "storybrand": {
+      "name": "StoryBrand",
+      "introduction": "Rework brand and product messaging with StoryBrand SB7 (hero, problem, guide, plan, call to action, failure avoided, success). Casts the customer as hero and the brand as guide to improve conversion and consistency."
+    },
+    "stp": {
+      "name": "STP Marketing",
+      "introduction": "Segment the market, choose where to compete, then stake out a differentiated position with STP (Segmentation, Targeting, Positioning). Avoids the blurry positioning that comes from serving everyone."
+    },
+    "swot": {
+      "name": "SWOT Analysis",
+      "introduction": "Give strategy discussions a shared language with SWOT (strengths, weaknesses, opportunities, threats), then turn the diagnosis into actionable strategies through SO, ST, WO, and WT pairings."
+    },
+    "systems-archetypes": {
+      "name": "Systems Archetypes",
+      "introduction": "Recognize recurring problem structures through systems archetypes such as fixes that fail, limits to growth, shifting the burden, eroding goals, and escalation. Find high-leverage points and replace symptomatic fixes with structural ones."
+    },
+    "systems-thinking": {
+      "name": "Systems Thinking",
+      "introduction": "Diagnose recurring problems through feedback loops, stocks and flows, delays, and leverage points. Avoids linear cause-and-effect errors and targets interventions where leverage is highest."
+    },
+    "task-completion-rate": {
+      "name": "Task Completion Rate",
+      "introduction": "Measure the share of users who complete a core task unaided in a given scenario. One of the most direct objective measures of usability."
+    },
+    "theory-of-constraints": {
+      "name": "Theory of Constraints",
+      "introduction": "Find the system’s bottleneck with TOC’s five focusing steps, then speed up delivery by optimizing throughput rather than local efficiency. WIP limits make the backlog visible."
+    },
+    "three-horizons": {
+      "name": "Three Horizons",
+      "introduction": "Manage a product or business portfolio across three horizons (H1 core, H2 growth, H3 exploration), and weigh resource splits such as 70/20/10 and the risk of gaps between horizons."
+    },
+    "threshold-of-viable-ideas": {
+      "name": "Idea Viability Threshold",
+      "introduction": "Set a minimum overall score and per-dimension thresholds for ideas. Filters out weak ones systematically and saves resources for high-potential directions."
+    },
+    "triz": {
+      "name": "TRIZ Principles",
+      "introduction": "Identify and state design contradictions (improving A inevitably worsens B), consult the contradiction matrix and inventive principles, then generate breakthrough solutions and validate them at small scale."
+    },
+    "typeset": {
+      "name": "Typography Tuning",
+      "introduction": "Improves typography by fixing font choices, hierarchy, sizing, weight, and readability so text feels intentional. Use when the user mentions fonts, type, readability, text hierarchy, sizing looks off, or wants more polished, intentional typography."
+    },
+    "ui-ux-pro-max": {
+      "name": "UI/UX Pro Max",
+      "introduction": "\"UI/UX design intelligence for web and mobile. Includes 50+ styles, 161 color palettes, 57 font pairings, 161 product types, 99 UX guidelines, and 25 chart types across 10 stacks (React, Next.js, Vue, Svelte, SwiftUI, React Native, Flutter, Tailwind, shadcn/ui, and HTML/CSS). Actions: plan, build, create, design, implement, review, fix, improve, optimize, enhance, refactor, and check UI/UX code. Projects: website, landing page, dashboard, admin panel, e-commerce, SaaS, portfolio, blog, and mobile app. Elements: button, modal, navbar, sidebar, card, table, form, and chart. Styles: glassmorphism, claymorphism, minimalism, brutalism, neumorphism, bento grid, dark mode, responsive, skeuomorphism, and flat design. Topics: color systems, accessibility, animation, layout, typography, font pairing, spacing, interaction states, shadow, and gradient. Integrations: shadcn/ui MCP for component search and examples.\""
+    },
+    "usability-testing-five-users": {
+      "name": "Five-User Usability Test",
+      "introduction": "Nielsen’s rule of thumb: about five users will uncover most usability problems. Favor more iterations over a larger sample in any single round."
+    },
+    "user-feedback-loop": {
+      "name": "User Feedback Loop",
+      "introduction": "Close the loop from collecting feedback to categorizing it, finding causes, scheduling fixes, and reporting back. Users feel heard, which lifts retention and word of mouth."
+    },
+    "user-interview-five-questions": {
+      "name": "Five-Question Interview",
+      "introduction": "Move step by step from context to behavior, motivation, pain points, and the ideal state to uncover what truly drives users and the value they expect."
+    },
+    "user-journey-map": {
+      "name": "User Journey Map",
+      "introduction": "Plot touchpoints, actions, the emotional curve, pain points, and opportunities on a single timeline to decide what to improve first."
+    },
+    "user-story-map": {
+      "name": "User Story Map",
+      "introduction": "Organize requirements by activity, task, and subtask, with the user journey on the horizontal axis and priority on the vertical. Release lines then carve out a meaningful MVP."
+    },
+    "validated-learning-loop": {
+      "name": "Validated Learning Loop",
+      "introduction": "Turn building into learning with Build → Measure → Learn. Each cycle tests one hypothesis, and criteria set in advance decide whether to persevere or pivot."
+    },
+    "value-chain-analysis": {
+      "name": "Value Chain Analysis",
+      "introduction": "Porter’s value chain splits a company’s work into primary and support activities. Find what is costly, weakly differentiated, or ready to outsource, and direct strategic investment accordingly."
+    },
+    "value-proposition-canvas": {
+      "name": "Value Proposition Canvas",
+      "introduction": "Match customer jobs, pains, and gains with product features, pain relievers, and gain creators to test and strengthen fit."
+    },
+    "visual-acceptance-check": {
+      "name": "Visual Acceptance",
+      "introduction": "Checks a built page against its MasterGo design, using a design link plus a page screenshot (or a URL captured after login). Covers every VA-* checkpoint in the Visual Acceptance PDF, extracts the design baseline from the DSL, scores each point pass/fail/na with bbox annotations, and outputs an HTML report. Use when the user mentions visual acceptance, MasterGo, design links, uploaded screenshots, page screenshots, visual differences, full checkpoints, or acceptance reports."
+    },
+    "wardley-mapping": {
+      "name": "Wardley Map",
+      "introduction": "Visualize the value chain and each component’s stage of evolution (Genesis → Custom → Product → Commodity) on one map to guide build, buy, or outsource decisions and spot strategic windows."
+    },
+    "wizard-of-oz": {
+      "name": "Wizard of Oz",
+      "introduction": "Pair a real front-end interface with people simulating the “smart” or automated parts behind the scenes, and learn whether the full experience is worth building before development starts."
+    },
+    "working-backwards": {
+      "name": "Working Backwards",
+      "introduction": "Write the press release and FAQ before any code (Amazon’s PR/FAQ). Working back from customer value defines scope and feasibility and forces vague assumptions into the open."
+    }
+  }
+}

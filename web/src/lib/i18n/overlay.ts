@@ -60,6 +60,8 @@ const LOCKED_KEYS = new Set([
   'original_name',
   'articles',
   'preview_articles',
+  /** 信息图是否按原稿逐字保留的结构标记，不可被译文改写 */
+  'verbatim',
 ]);
 
 function isLocked(key: string): boolean {
