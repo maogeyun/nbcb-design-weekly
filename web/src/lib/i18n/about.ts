@@ -1,5 +1,6 @@
-import type { ArticleCategory } from '@/types';
 import type { Locale } from './locale';
+
+export const ABOUT_EMAIL = 'yunduan@mail.grokbot.com';
 
 interface Item {
   title: string;
@@ -7,190 +8,206 @@ interface Item {
 }
 
 export interface AboutCopy {
-  title: string;
-  intro: string;
-  steps: (skills: number) => Item[];
-  sections: string;
-  sectionsMeta: string;
-  columns: Record<ArticleCategory, string>;
-  columnLink: (category: string) => string;
-  numbers: string;
-  issueStat: (n: string) => string;
-  statIssues: string;
-  statArticles: string;
-  statSkills: string;
-  cadence: string;
-  cadenceLabel: string;
-  sources: string;
-  sourcesIntro: string;
-  sourceHead: [string, string, string];
-  sourceRows: [string, string][];
-  publishing: string;
-  publishingRows: [string, string][];
-  feedback: string;
-  feedbackIntro: string;
-  feedbackLink: string;
-  latest: (label: string) => string;
-  explore: (n: number) => string;
-  copyright: string;
-  copyrightBody: string;
+  kicker: string;
+  titleLead: string;
+  titleTurn: string;
+  lead: string;
+  leadSkills: (n: number) => string;
+  inboxLabel: string;
+  inboxSectionLabel: string;
+  sendMail: string;
+  copyEmail: string;
+  copyEmailLong: string;
+  copied: string;
+  posterTape: string;
+  posterSkills: string;
+  posterSkillsEn: string;
+  posterDownload: string;
+  posterIssues: string;
+  posterArticles: string;
+  posterLangs: string;
+  posterLangNote: string;
+  posterEdition: string;
+  posterStamp: string;
+  publishIndex: string;
+  publishTitle: string;
+  publishItems: (n: number) => Item[];
+  criteriaIndex: string;
+  criteriaTitle: string;
+  criteria: Item[];
+  contactIndex: string;
+  contactTitle: string;
+  contactBody: string;
+  scenes: Item[];
 }
 
 export const ABOUT_I18N: Record<Locale, AboutCopy> = {
   zh: {
-    title: '关于摸鱼周刊',
-    intro:
-      '摸鱼周刊面向设计师及关注设计趋势的读者，每周精选 UI 设计、设计经验与 AI 前沿领域的公开文章，提供 AI 辅助引言与原文链接，帮助大家在有限时间内完成「浏览 → 判断 → 深读」。',
-    steps: (n) => [
-      { title: '浏览精选', desc: '每周筛选一线设计资讯与实践案例，过滤噪音，聚焦高价值主题。' },
-      { title: '形成判断', desc: '提供 150–300 字 AI 辅助摘要与编辑策展引言，快速判断是否值得深读。' },
-      { title: '沉淀方法', desc: `一键直达原作者原文，并联动 ${n} 项设计技能库辅助项目落地。` },
+    kicker: 'ABOUT · 编辑部手记',
+    titleLead: '做一份可以反复翻看的',
+    titleTurn: '设计方法与判断档案。',
+    lead: '每周围绕 UI 设计、设计实践与 AI 前沿做精读，留下可以反复翻看的判断，而不是一次性的资讯流。',
+    leadSkills: (n) => `同时沉淀可下载的 ${n} 项设计技能库，把方法、清单与案例收进同一份刊物档案。`,
+    inboxLabel: 'GROK 编辑部邮箱',
+    inboxSectionLabel: 'GROK 专属联络邮箱 · EDITORIAL INBOX',
+    sendMail: '发送邮件',
+    copyEmail: '复制邮箱',
+    copyEmailLong: '复制邮箱地址',
+    copied: '已复制',
+    posterTape: 'ATELIER RISO · ISSUE 01+SP',
+    posterSkills: '项设计技能',
+    posterSkillsEn: 'DESIGN SKILLS',
+    posterDownload: 'DOWNLOADABLE .MD',
+    posterIssues: '期发行',
+    posterArticles: '篇精读',
+    posterLangs: '中 · EN · 日',
+    posterLangNote: '三语同构',
+    posterEdition: 'TRILINGUAL EDITION',
+    posterStamp: 'V3.0',
+    publishIndex: '01 · 刊物构成',
+    publishTitle: 'WHAT WE PUBLISH',
+    publishItems: (n) => [
+      {
+        title: '每周精选',
+        desc: '每周从 UI 设计、设计实践与 AI 前沿选出值得反复阅读的文章，配编辑判断与原文入口。',
+      },
+      {
+        title: '设计技能库',
+        desc: `把可复用的方法、清单与 Skill 收成 ${n} 项索引，方便在项目里直接取用。`,
+      },
+      {
+        title: '多语与蓝图体系',
+        desc: '以蓝图压印的编辑视觉统一中、英、日三语阅读，让刊物在不同语言里保持同一套判断。',
+      },
     ],
-    sections: '三大栏目',
-    sectionsMeta: '兼顾视觉细节、工程化经验与 AI 交互演进',
-    columns: {
-      ui_design: '关注组件规范、Design Tokens、视觉语言打磨与多端一致性体验实践。',
-      design_experience: '精选复杂业务重构、用户研究洞察、评审机制与设计团队协作复盘。',
-      ai_frontier: '追踪生成式界面、智能体交互模式、人机协同边界与 AI 辅助设计流。',
-    },
-    columnLink: (c) => `查看${c}归档`,
-    numbers: '出版数据',
-    issueStat: (n) => `${n} 期`,
-    statIssues: '已发布周刊',
-    statArticles: '精选文章',
-    statSkills: '技能工具',
-    cadence: '每周一期',
-    cadenceLabel: '更新节奏',
-    sources: '内容来源白名单',
-    sourcesIntro: '收录文章均来自互联网公开发布渠道，经编辑策展审核后发布。以下为周刊高频精选的代表来源：',
-    sourceHead: ['编号', '来源', '侧重'],
-    sourceRows: [
-      ['Figma Blog', '设计工具'],
-      ['NN/g（尼尔森诺曼）', '可用性探究'],
-      ['UX Collective', '交互洞察'],
-      ['Smashing Magazine', '前端与体验'],
-      ['优设网 UISDC', '国内一线'],
-      ['淘宝设计 / 阿里 UED', '大厂实践'],
-      ['Apple Design', '平台规范'],
-      ['国际金融机构设计博客', '金融体验'],
+    criteriaIndex: '02 · 选稿口径',
+    criteriaTitle: 'EDITORIAL PRINCIPLES',
+    criteria: [
+      { title: '重判断，轻搬运', desc: '只收录能形成判断的文章。摘要服务于取舍，不替代原文。' },
+      { title: '图文同构，拿来即用', desc: '图示、清单与正文对齐，读完就能带回项目里使用。' },
+      { title: '持续归档，可检索', desc: '每一期进入归档与技能索引，方便按主题回看，而不是沉在时间线底部。' },
+      { title: '开放交流，共创演进', desc: '欢迎投稿、勘误与方法补充，刊物随读者的反馈继续修订。' },
     ],
-    publishing: '出版信息',
-    publishingRows: [
-      ['更新节奏', '每周固定更新一期'],
-      ['策展团队', '摸鱼周刊编辑团队'],
-      ['多端阅读', 'PC 桌面端 · 移动端 H5'],
+    contactIndex: '03 · 联系我们',
+    contactTitle: 'CONTACT & SUBMISSIONS',
+    contactBody: '通过 Grok 邮箱直达编辑部，欢迎投稿、推荐好文、提交勘误或交流设计方法。',
+    scenes: [
+      { title: '投稿与选题推荐', desc: '附文章链接与推荐理由即可' },
+      { title: '技能库补充', desc: '共创 {n}+ 设计方法与 .md Skill' },
+      { title: '勘误与多语反馈', desc: '中/英/日文案、链接与排版纠错' },
+      { title: '交流与合作', desc: '设计体系、AI 工作流交流与合作洽谈' },
     ],
-    feedback: '内容建议与反馈',
-    feedbackIntro: '欢迎推荐一线设计好文、补充来源白名单，或反馈外链失效与摘要纠偏问题：',
-    feedbackLink: '前往全站检索，反馈内容建议或链接问题',
-    latest: (label) => `浏览最新一期（${label}）`,
-    explore: (n) => `探索 ${n} 项设计技能库`,
-    copyright: '版权与 AI 辅助摘要声明',
-    copyrightBody:
-      '本站仅提供编辑策展与 AI 辅助摘要（150–300 字），不拥有原文著作权，不全文转载。如需阅读完整内容，请通过「阅读原文」访问原作者页面。若您是版权方且认为收录不当，请联系摸鱼周刊编辑团队处理。',
   },
   en: {
-    title: 'About Moyu Weekly',
-    intro:
-      'Moyu Weekly is for designers and anyone following design trends. Each week we pick public articles on UI design, design practice and the AI frontier, with AI-assisted intros and links to the originals, so you can browse → decide → read deeply in the time you have.',
-    steps: (n) => [
-      { title: 'Browse the picks', desc: 'We sift through frontline design news and case studies each week to cut the noise and focus on what matters.' },
-      { title: 'Form a view', desc: 'Short AI-assisted summaries and editorial intros help you decide quickly what deserves a closer read.' },
-      { title: 'Build your toolkit', desc: `Jump straight to the author's original, and use ${n} design skills to put ideas to work.` },
+    kicker: 'ABOUT · Editors’ notes',
+    titleLead: 'A design archive',
+    titleTurn: 'you can return to.',
+    lead: 'Each week we read closely across UI design, design practice and the AI frontier, and keep judgments you can reopen, not a one-time news feed.',
+    leadSkills: (n) => `We also keep ${n} downloadable design skills in the same archive, so methods, checklists and cases stay together.`,
+    inboxLabel: 'GROK EDITORIAL INBOX',
+    inboxSectionLabel: 'GROK EDITORIAL INBOX',
+    sendMail: 'Send email',
+    copyEmail: 'Copy email',
+    copyEmailLong: 'Copy email address',
+    copied: 'Copied',
+    posterTape: 'ATELIER RISO · ISSUE 01+SP',
+    posterSkills: 'design skills',
+    posterSkillsEn: 'DESIGN SKILLS',
+    posterDownload: 'DOWNLOADABLE .MD',
+    posterIssues: 'issues',
+    posterArticles: 'close reads',
+    posterLangs: 'ZH · EN · JA',
+    posterLangNote: 'Same structure',
+    posterEdition: 'TRILINGUAL EDITION',
+    posterStamp: 'V3.0',
+    publishIndex: '01 · What we publish',
+    publishTitle: 'WHAT WE PUBLISH',
+    publishItems: (n) => [
+      {
+        title: 'Weekly picks',
+        desc: 'Each week we choose articles on UI design, design practice and the AI frontier that are worth rereading, with an editorial take and a link to the original.',
+      },
+      {
+        title: 'Design skills',
+        desc: `Reusable methods, checklists and Skills live in a ${n}-item index you can take straight into a project.`,
+      },
+      {
+        title: 'Languages & blueprint',
+        desc: 'A blueprint-print editorial system holds Chinese, English and Japanese together, so the same judgment reads across languages.',
+      },
     ],
-    sections: 'Three sections',
-    sectionsMeta: 'Visual detail, engineering know-how and evolving AI interaction',
-    columns: {
-      ui_design: 'Component guidelines, design tokens, refined visual language and consistent experiences across devices.',
-      design_experience: 'Redesigns of complex products, user research insights, review practices and lessons from team collaboration.',
-      ai_frontier: 'Generative interfaces, agent interaction patterns, the limits of human-AI collaboration and AI-assisted workflows.',
-    },
-    columnLink: (c) => `Browse ${c}`,
-    numbers: 'By the numbers',
-    issueStat: (n) => n,
-    statIssues: 'Issues published',
-    statArticles: 'Curated articles',
-    statSkills: 'Skills & tools',
-    cadence: 'Weekly',
-    cadenceLabel: 'Cadence',
-    sources: 'Approved sources',
-    sourcesIntro: 'Every article comes from a public source and is reviewed by our editors before publication. These are some of the sources we feature most:',
-    sourceHead: ['No.', 'Source', 'Focus'],
-    sourceRows: [
-      ['Figma Blog', 'Design tools'],
-      ['NN/g (Nielsen Norman)', 'Usability research'],
-      ['UX Collective', 'Interaction insights'],
-      ['Smashing Magazine', 'Front end & UX'],
-      ['UISDC', 'China design scene'],
-      ['Taobao Design / Alibaba UED', 'Big tech practice'],
-      ['Apple Design', 'Platform guidelines'],
-      ['Global fintech design blogs', 'Financial UX'],
+    criteriaIndex: '02 · How we choose',
+    criteriaTitle: 'EDITORIAL PRINCIPLES',
+    criteria: [
+      { title: 'Judgment over reprint', desc: 'We keep pieces that form a judgment. Summaries help you choose; they do not replace the original.' },
+      { title: 'Text and figure, ready to use', desc: 'Diagrams, checklists and body copy stay aligned, so you can take them back to the project.' },
+      { title: 'Archive that stays searchable', desc: 'Every issue enters the archive and skill index, so you can return by theme instead of sinking to the bottom of a timeline.' },
+      { title: 'Open exchange, shared revision', desc: 'Submissions, corrections and method notes are welcome. The issue keeps revising with reader feedback.' },
     ],
-    publishing: 'Publication',
-    publishingRows: [
-      ['Cadence', 'One issue every week'],
-      ['Curation', 'Moyu Weekly editors'],
-      ['Devices', 'Desktop · Mobile web'],
+    contactIndex: '03 · Contact',
+    contactTitle: 'CONTACT & SUBMISSIONS',
+    contactBody: 'Write to the Grok inbox to reach the editors. Pitches, article tips, corrections and notes on design method are all welcome.',
+    scenes: [
+      { title: 'Pitch or topic tip', desc: 'A link and a short reason are enough' },
+      { title: 'Add to the skill library', desc: 'Co-build {n}+ methods and .md Skills' },
+      { title: 'Corrections & languages', desc: 'Copy, links and layout in ZH / EN / JA' },
+      { title: 'Talk or collaborate', desc: 'Design systems, AI workflows and joint work' },
     ],
-    feedback: 'Suggestions & feedback',
-    feedbackIntro: 'Recommend a great design article, suggest a new source, or report a broken link or an off-target summary:',
-    feedbackLink: 'Go to search to share feedback or report a link',
-    latest: (label) => `Read the latest issue (${label})`,
-    explore: (n) => `Explore ${n} design skills`,
-    copyright: 'Copyright & AI-assisted summaries',
-    copyrightBody:
-      'This site offers editorial curation and short AI-assisted summaries only. We do not own the copyright of the originals and never republish them in full. Use “Read original” to visit the author’s page. If you hold the rights and believe something was included improperly, please contact the Moyu Weekly editors.',
   },
   ja: {
-    title: 'Moyu週刊について',
-    intro:
-      'Moyu週刊は、デザイナーとデザインの潮流に関心のある読者のための週刊誌です。UIデザイン、デザイン実践、AI最前線の公開記事を毎週厳選し、AI支援の紹介文と元記事へのリンクを添えて、限られた時間で「眺める → 見極める → 読み込む」を後押しします。',
-    steps: (n) => [
-      { title: '厳選記事を眺める', desc: '第一線のデザイン情報と実践事例を毎週ふるいにかけ、価値あるテーマに絞ります。' },
-      { title: '見極める', desc: '150〜300字のAI支援要約と編集部の紹介文で、読み込む価値があるかをすぐに判断できます。' },
-      { title: '手法を蓄える', desc: `ワンクリックで元記事へ。${n}のデザインスキルが実務への落とし込みを助けます。` },
+    kicker: 'ABOUT · 編集部ノート',
+    titleLead: '何度でも開ける、',
+    titleTurn: 'デザインの判断アーカイブ。',
+    lead: '毎週、UIデザイン、デザイン実践、AI最前線を精読し、一度きりの情報ではなく、あとから開き直せる判断を残します。',
+    leadSkills: (n) => `あわせてダウンロードできる${n}のデザインスキルを同じ誌面アーカイブに収め、手法、チェックリスト、事例をひとまとめにします。`,
+    inboxLabel: 'GROK 編集部メール',
+    inboxSectionLabel: 'GROK 編集部メール · EDITORIAL INBOX',
+    sendMail: 'メールを送る',
+    copyEmail: 'メールをコピー',
+    copyEmailLong: 'メールアドレスをコピー',
+    copied: 'コピー済み',
+    posterTape: 'ATELIER RISO · ISSUE 01+SP',
+    posterSkills: 'デザインスキル',
+    posterSkillsEn: 'DESIGN SKILLS',
+    posterDownload: 'DOWNLOADABLE .MD',
+    posterIssues: '号発行',
+    posterArticles: '本の精読',
+    posterLangs: '中 · EN · 日',
+    posterLangNote: '三言語で同じ構成',
+    posterEdition: 'TRILINGUAL EDITION',
+    posterStamp: 'V3.0',
+    publishIndex: '01 · 誌面の構成',
+    publishTitle: 'WHAT WE PUBLISH',
+    publishItems: (n) => [
+      {
+        title: '毎週の厳選',
+        desc: 'UIデザイン、デザイン実践、AI最前線から、何度でも読み返せる記事を選び、編集部の判断と元記事への入口を添えます。',
+      },
+      {
+        title: 'デザインスキル集',
+        desc: `再利用できる手法、チェックリスト、Skillを${n}件の索引にまとめ、案件ですぐ取り出せるようにします。`,
+      },
+      {
+        title: '多言語と設計図',
+        desc: '設計図を刷り込む編集ビジュアルで中・英・日の読みを揃え、言語が変わっても同じ判断が残るようにします。',
+      },
     ],
-    sections: '3つのカテゴリ',
-    sectionsMeta: 'ビジュアルの細部、実装の知見、AIインタラクションの進化',
-    columns: {
-      ui_design: 'コンポーネント規約、デザイントークン、ビジュアル言語の磨き込み、マルチデバイスでの一貫した体験。',
-      design_experience: '複雑な業務の再設計、ユーザーリサーチの洞察、レビューの仕組み、チーム協働の振り返り。',
-      ai_frontier: '生成型インターフェース、エージェントの操作パターン、人とAIの協働の境界、AI支援のデザインフロー。',
-    },
-    columnLink: (c) => `${c}の記事を見る`,
-    numbers: '数字で見る',
-    issueStat: (n) => `${n}号`,
-    statIssues: '発行済み',
-    statArticles: '厳選記事',
-    statSkills: 'スキルとツール',
-    cadence: '週1回',
-    cadenceLabel: '発行ペース',
-    sources: '掲載元リスト',
-    sourcesIntro: '掲載記事はすべてウェブ上の公開媒体から選び、編集部の確認を経て公開しています。よく取り上げる主な掲載元は次のとおりです。',
-    sourceHead: ['番号', '掲載元', '主なテーマ'],
-    sourceRows: [
-      ['Figma Blog', 'デザインツール'],
-      ['NN/g（ニールセン・ノーマン）', 'ユーザビリティ研究'],
-      ['UX Collective', 'インタラクションの洞察'],
-      ['Smashing Magazine', 'フロントエンドとUX'],
-      ['UISDC（优设网）', '中国のデザイン最前線'],
-      ['タオバオデザイン / アリババUED', '大手企業の実践'],
-      ['Apple Design', 'プラットフォーム規約'],
-      ['海外金融機関のデザインブログ', '金融UX'],
+    criteriaIndex: '02 · 選定の基準',
+    criteriaTitle: 'EDITORIAL PRINCIPLES',
+    criteria: [
+      { title: '判断を残し、転載しない', desc: '判断が立ち上がる記事だけを載せます。要約は取捨のためのもので、原文の代わりにはしません。' },
+      { title: '図と文を揃え、すぐ使う', desc: '図、チェックリスト、本文を揃え、読み終えたら案件へ持ち帰れるようにします。' },
+      { title: 'アーカイブし、探せる', desc: '毎号をアーカイブとスキル索引へ入れ、時系列の底に沈まずテーマから戻れるようにします。' },
+      { title: '開いて交わり、共に直す', desc: '投稿、訂正、手法の補足を歓迎し、読者の声に合わせて誌面を更新します。' },
     ],
-    publishing: '発行情報',
-    publishingRows: [
-      ['発行ペース', '毎週1号を発行'],
-      ['キュレーション', 'Moyu週刊編集部'],
-      ['対応環境', 'PC · モバイルWeb'],
+    contactIndex: '03 · お問い合わせ',
+    contactTitle: 'CONTACT & SUBMISSIONS',
+    contactBody: 'Grokメールから編集部へ直接届きます。投稿、記事の推薦、訂正、デザイン手法の相談を歓迎します。',
+    scenes: [
+      { title: '投稿とテーマの推薦', desc: '記事リンクと推薦理由があれば足ります' },
+      { title: 'スキル集の補完', desc: '{n}+の手法と.md Skillを共につくる' },
+      { title: '訂正と多言語の指摘', desc: '中/英/日の文言、リンク、組版の誤り' },
+      { title: '交流と協働', desc: 'デザイン体系、AIワークフローの相談と協働' },
     ],
-    feedback: 'ご意見・フィードバック',
-    feedbackIntro: 'おすすめのデザイン記事、掲載元の追加、リンク切れや要約の誤りのご報告をお待ちしています。',
-    feedbackLink: 'サイト内検索からご意見やリンクの問題を報告',
-    latest: (label) => `最新号を読む（${label}）`,
-    explore: (n) => `${n}のデザインスキルを探す`,
-    copyright: '著作権とAI支援要約について',
-    copyrightBody:
-      '本サイトは編集部によるキュレーションとAI支援の要約（150〜300字）のみを提供します。元記事の著作権は保有せず、全文転載も行いません。全文は「元記事を読む」から著者のページをご覧ください。権利者の方で掲載に問題があるとお考えの場合は、Moyu週刊編集部までご連絡ください。',
   },
 };
