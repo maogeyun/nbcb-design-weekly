@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { AntdProvider } from '@/components/providers/AntdProvider';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
+import { buildPageMetadata, SITE_ORIGIN } from '@/lib/seo';
 import { getPublishedIssues } from '@/lib/store';
 import { getSkills } from '@/lib/skills-store';
 import { parseSpineBadgeVariant } from '@/lib/spine-badge';
@@ -33,13 +34,23 @@ function getShellStats(): ShellStats {
   };
 }
 
+const homeShare = buildPageMetadata({
+  title: SITE_NAME,
+  description: SITE_TAGLINE,
+  path: '/',
+  ogType: 'website',
+});
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: SITE_NAME,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_TAGLINE,
   applicationName: SITE_NAME,
+  openGraph: homeShare.openGraph,
+  twitter: homeShare.twitter,
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
