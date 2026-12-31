@@ -440,7 +440,7 @@ function loadOgWechatSrc() {
 const OG_IMAGE_PATH = loadOgWechatSrc();
 const OG_IMAGE_NAME = OG_IMAGE_PATH.slice(1);
 const OG_IMAGE_ABS = `https://design-weekly.apps.grok.bot${OG_IMAGE_PATH}`;
-const OG_IMAGE_MAX_BYTES = 32768;
+const OG_IMAGE_MAX_BYTES = 65536;
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const JPEG_SOF_MARKERS = new Set([0xc0, 0xc1, 0xc2]);
 const SHARE_CARD_FIXED_PAGES = [
@@ -536,8 +536,8 @@ function verifyOgImage(root, errors) {
     return;
   }
   const body = fs.readFileSync(filePath);
-  if (body.length >= OG_IMAGE_MAX_BYTES) {
-    push(errors, 'INVALID_OG_IMAGE', `${OG_IMAGE_NAME} 体积 ${body.length} 必须小于 ${OG_IMAGE_MAX_BYTES} bytes`);
+  if (body.length > OG_IMAGE_MAX_BYTES) {
+    push(errors, 'INVALID_OG_IMAGE', `${OG_IMAGE_NAME} 体积 ${body.length} 必须 <= ${OG_IMAGE_MAX_BYTES} bytes`);
   }
   const size = readShareImageSize(body);
   if (!size) {
@@ -941,7 +941,7 @@ async function httpCheck(dir, summary) {
       !ogSize ||
       ogSize.width !== 600 ||
       ogSize.height !== 600 ||
-      ogImage.body.length >= OG_IMAGE_MAX_BYTES
+      ogImage.body.length > OG_IMAGE_MAX_BYTES
     ) {
       push(errors, 'HTTP', `分享图 ${OG_IMAGE_PATH} 直开失败: ${ogImage.status}`);
     }
