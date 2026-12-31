@@ -1,0 +1,263 @@
+/* 分享海报入口与弹窗。全直角、无模糊投影。 */
+
+.pc-public-shell .v3-share-poster-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #14171f;
+  border-radius: 0;
+  background: #faf9f6;
+  color: #14171f;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.pc-public-shell .v3-share-poster-btn:hover {
+  background: #e1eafc;
+}
+
+.pc-public-shell .v3-share-poster-btn__icon {
+  flex: 0 0 auto;
+}
+
+.pc-public-shell .v3-cover__actions,
+.pc-public-shell .v2-home-hero__actions,
+.pc-public-shell .v3-actions {
+  flex-wrap: wrap;
+}
+
+.share-poster-root {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.share-poster-mask {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(20, 23, 31, 0.6);
+  cursor: pointer;
+}
+
+.share-poster-dialog {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 2px solid #14171f;
+  border-radius: 0;
+  background: #f4f3ef;
+  box-shadow: 6px 6px 0 #14171f;
+  color: #14171f;
+  outline: none;
+}
+
+.share-poster-dialog__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+}
+
+.share-poster-dialog__bar h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.share-poster-dialog__close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #14171f;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.share-poster-dialog__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 16px;
+}
+
+.share-poster-dialog__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 62vh;
+  max-height: min(62vh, 62dvh);
+  object-fit: contain;
+  aspect-ratio: 900 / 1440;
+  border: 1px solid #14171f;
+  border-radius: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: default;
+  pointer-events: auto;
+}
+
+.share-poster-skeleton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  width: min(100%, 280px);
+  aspect-ratio: 3 / 4.8;
+  padding: 24px 18px;
+  background: #e1eafc;
+  border: 1px solid #14171f;
+}
+
+.share-poster-skeleton i {
+  display: block;
+  height: 14px;
+  background: #f4f3ef;
+  animation: share-poster-pulse 1.2s linear infinite;
+}
+
+.share-poster-skeleton i:nth-child(2) {
+  width: 82%;
+}
+
+.share-poster-skeleton i:nth-child(3) {
+  width: 64%;
+}
+
+@keyframes share-poster-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.share-poster-dialog__hint,
+.share-poster-dialog__error {
+  margin: 12px 16px 0;
+  color: #4b505b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.share-poster-dialog__error {
+  color: #14171f;
+  text-align: center;
+}
+
+.share-poster-dialog__retry {
+  align-self: center;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 1px solid #14171f;
+  background: #faf9f6;
+  color: #14171f;
+  cursor: pointer;
+}
+
+.share-poster-dialog__actions {
+  display: flex;
+  gap: 12px;
+  margin: 12px 16px 16px;
+}
+
+.share-poster-dialog__download,
+.share-poster-dialog__copy {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.share-poster-dialog__download {
+  border: 1px solid #3276f9;
+  background: #3276f9;
+  color: #fff;
+}
+
+.share-poster-dialog__download:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.share-poster-dialog__copy {
+  border: 1px solid #14171f;
+  background: #faf9f6;
+  color: #14171f;
+}
+
+.share-poster-dialog__manual {
+  margin: 0 16px 16px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #14171f;
+  border-radius: 0;
+  background: #fff;
+  color: #14171f;
+}
+
+.share-poster-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 767px) {
+  .pc-public-shell .v3-cover__actions .v3-share-poster-btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .share-poster-root {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .share-poster-dialog {
+    width: 100%;
+    max-height: 100dvh;
+    box-shadow: none;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .share-poster-dialog__image {
+    max-height: min(62vh, calc(100dvh - 220px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-poster-skeleton i {
+    animation: none;
+  }
+}

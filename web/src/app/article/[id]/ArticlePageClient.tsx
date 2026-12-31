@@ -1,10 +1,12 @@
 'use client';
 
-import { useLocalizedArticle, useLocalizedArticles, useI18n, useLocaleOverlay, useLocalizedSkills } from '@/components/providers/I18nProvider';
+import { useLocalizedArticle, useLocalizedArticles, useI18n, useLocaleOverlay, useLocalizedIssue, useLocalizedSkills } from '@/components/providers/I18nProvider';
+import { SharePosterButton } from '@/components/share-poster/SharePosterButton';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import type { Article, Skill } from '@/types';
+import type { Article, IssueDetail, Skill } from '@/types';
+import { mapArticlePoster } from '@/lib/share-poster';
 import { buildAppHref, parseBreadcrumbContext } from '@/lib/app-link';
 import { fetchSkillsList } from '@/lib/public-data-client';
 import {
@@ -34,6 +36,7 @@ export function ArticlePageClient({
   issueTitle: rawIssueTitle,
   specialLabel: rawSpecialLabel,
   issueArticles: rawIssueArticles,
+  posterIssue: rawPosterIssue,
 }: {
   article: Article;
   issueId: string;
@@ -41,11 +44,13 @@ export function ArticlePageClient({
   issueTitle: string;
   specialLabel?: string;
   issueArticles: Article[];
+  posterIssue: IssueDetail;
 }) {
   const i18n = useI18n();
-  const { t } = i18n;
+  const { t, locale } = i18n;
   const issueArticles = useLocalizedArticles(rawIssueArticles);
   const article = useLocalizedArticle(rawArticle);
+  const posterIssue = useLocalizedIssue(rawPosterIssue);
   const searchParams = useSearchParams();
   const overlay = useLocaleOverlay();
   const issueText = (field: 'title' | 'special_badge', base: string) => {
@@ -135,6 +140,18 @@ export function ArticlePageClient({
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
               {copied ? t('已复制') : t('复制链接')}
             </button>
+            <SharePosterButton
+              buildModel={(shareUrl) =>
+                mapArticlePoster(
+                  article,
+                  rawArticle.title,
+                  posterIssue,
+                  locale,
+                  shareUrl,
+                  currentIndex >= 0 ? currentIndex + 1 : 0,
+                )
+              }
+            />
             <ReadOriginalButton
               url={article.original_url}
               linkStatus={article.link_status}

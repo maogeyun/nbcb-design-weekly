@@ -17,6 +17,8 @@ import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast'
 import { RelatedSkill } from '@/components/v3/RelatedSkill';
 import { skillApplicabilityLabel } from '@/lib/skill-display';
 import { ArrowLeft, ArrowRight } from '@/components/v3/V3Arrows';
+import { SharePosterButton } from '@/components/share-poster/SharePosterButton';
+import { mapSkillPoster } from '@/lib/share-poster';
 
 function skillMarkdownHref(skill: Skill): string | null {
   if (!skill.file_path) return null;
@@ -50,6 +52,8 @@ export function SkillDetailClient({
   codes,
   prev: rawPrev,
   next: rawNext,
+  skillNumber,
+  skillCount,
 }: {
   skill: Skill;
   content: string;
@@ -58,9 +62,11 @@ export function SkillDetailClient({
   codes: Record<string, string>;
   prev: Skill | null;
   next: Skill | null;
+  skillNumber: number;
+  skillCount: number;
 }) {
   const i18n = useI18n();
-  const { t } = i18n;
+  const { t, locale } = i18n;
   const related = useLocalizedSkills(rawRelated);
   const next = useLocalizedSkill(rawNext);
   const prev = useLocalizedSkill(rawPrev);
@@ -152,6 +158,9 @@ export function SkillDetailClient({
             <OriginalLanguageBadge language={originalLanguage} />
           </div>
           <div className="v2-home-hero__actions v3-actions">
+            <SharePosterButton
+              buildModel={(shareUrl) => mapSkillPoster(skill, locale, shareUrl, skillNumber, skillCount)}
+            />
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
               {copied ? t('已复制') : t('复制原文')}
             </button>

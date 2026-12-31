@@ -12,6 +12,7 @@ import './globals.css';
 import './pc-public-v3.css';
 import './banner.css';
 import './i18n.css';
+import './share-poster.css';
 
 function getShellStats(): ShellStats {
   const published = getPublishedIssues().filter((issue) => issue.status === 'published');

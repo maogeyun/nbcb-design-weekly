@@ -64,6 +64,7 @@ export default async function ArticlePage({
         issueTitle={issue.title}
         specialLabel={specialLabel}
         issueArticles={issue.articles}
+        posterIssue={issue}
       />
     </Suspense>
   );
