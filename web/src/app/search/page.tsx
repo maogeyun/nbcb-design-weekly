@@ -278,7 +278,7 @@ function SearchContent() {
                 <div className="v2-article-card__meta">
                   <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
                     <V2CategoryChip category={article.category} />
-                    <span>第 {issue_number} 期</span>
+                    <span>{issue_id === 'issue-7' ? '跨年特刊' : `第 ${issue_number} 期`}</span>
                   </span>
                   <span>{article.published_at}</span>
                 </div>

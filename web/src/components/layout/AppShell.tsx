@@ -83,15 +83,22 @@ function useCurrentIssue(stats: ShellStats, path: string): ShellIssue | null {
 
 function Spine({ stats, path }: { stats: ShellStats; path: string }) {
   const issue = useCurrentIssue(stats, path);
-  const number = issue ? pad2(issue.number) : '';
+  const number = issue ? (issue.special ? 'SP' : pad2(issue.number)) : '';
   return (
     <aside className="v3-spine" aria-label="书脊">
-      <span className="v3-spine__number" aria-hidden="true">
+      <span
+        className={`v3-spine__number${issue?.special ? ' v3-spine__number--special' : ''}`}
+        aria-hidden="true"
+      >
         {number}
       </span>
       <i className="v3-spine__staple v3-spine__staple--top" aria-hidden="true" />
       <span className="v3-spine__text" aria-hidden="true">
-        {issue ? `ISSUE NO.${number} · MOYU WEEKLY · ${issue.year}` : 'MOYU WEEKLY'}
+        {issue
+          ? issue.special
+            ? `SPECIAL ED. · MOYU WEEKLY · 2027`
+            : `ISSUE NO.${number} · MOYU WEEKLY · ${issue.year}`
+          : 'MOYU WEEKLY'}
       </span>
       <i className="v3-spine__staple v3-spine__staple--bottom" aria-hidden="true" />
       <Link href="/" className="v3-spine__stamp" aria-label={`回到${SITE_NAME}首页`}>

@@ -8,7 +8,8 @@ import { parseArticleCategory } from '@/lib/article-utils';
 import { buildAppHref } from '@/lib/app-link';
 import { fetchPublishedIssues } from '@/lib/public-data-client';
 import { padIssueNumber } from '@/lib/v2-content';
-import { formatIssueYearLabel, resolveStoredCoverPhrase } from '@/lib/v3-editorial';
+import { formatIssueYearLabel, isSpecialIssue, resolveStoredCoverPhrase } from '@/lib/v3-editorial';
+import { SpecialBadge } from '@/components/v3/SpecialBadge';
 import {
   getServerSearchSnapshot,
   getWindowSearchSnapshot,
@@ -93,6 +94,7 @@ export default function ArchivePage() {
       if (!keyword) return true;
       const haystack = [
         issue.title,
+        issue.special_badge ?? '',
         resolveStoredCoverPhrase(issue.id) ?? '',
         issue.cover_summary ?? '',
         String(issue.issue_number),
@@ -220,19 +222,22 @@ export default function ArchivePage() {
                   <Link
                     key={issue.id}
                     href={buildAppHref(`/weekly/${issue.id}`, { from: 'archive' })}
-                    className={`v2-issue-row${isLatest ? ' is-latest' : ''}`}
+                    className={`v2-issue-row${isLatest ? ' is-latest' : ''}${isSpecialIssue(issue) ? ' is-special' : ''}`}
                   >
                     <div className="v2-issue-badge">
-                      {padIssueNumber(issue.issue_number)}
+                      {isSpecialIssue(issue) ? '特' : padIssueNumber(issue.issue_number)}
                     </div>
                     <div className="v3-issue-body">
                       <h3>
                         <span>
-                          {phrase
-                            ? `第 ${issue.issue_number} 期 · ${phrase}`
-                            : issue.title?.trim() || formatIssueYearLabel(issue)}
+                          {isSpecialIssue(issue)
+                            ? `${formatIssueYearLabel(issue)}${phrase ? ` · ${phrase}` : ''}`
+                            : phrase
+                              ? `第 ${issue.issue_number} 期 · ${phrase}`
+                              : issue.title?.trim() || formatIssueYearLabel(issue)}
                         </span>
                         {isLatest ? <span className="v3-latest-mark">最新一期</span> : null}
+                        <SpecialBadge issue={issue} variant="archive" />
                       </h3>
                       <div className="v3-issue-meta">
                         <span>{issue.publish_date}</span>

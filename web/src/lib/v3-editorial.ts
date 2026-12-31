@@ -11,6 +11,7 @@ export interface ShellIssue {
   id: string;
   number: number;
   year: string;
+  special?: boolean;
 }
 
 export interface ShellStats {
@@ -69,6 +70,9 @@ const COVER_COPY: Record<string, CoverCopy> = {
       'art-c490': '设计审核：把重复核对交给工作流',
       'art-c491': '摩擦设计：在确认之前停一停',
     },
+  },
+  'issue-7': {
+    headline: { lead: '好做的界面越来越多，', turn: '难外包的是判断。' },
   },
 };
 
@@ -137,9 +141,35 @@ export function resolveStoredCoverPhrase(issueId: string): string | null {
   return copy ? coverPhrase(copy.headline) : null;
 }
 
-/** 期次名统一为「2026 年第 N 期」。 */
-export function formatIssueYearLabel(issue: Pick<WeeklyIssue, 'publish_date' | 'issue_number'>): string {
+export function isSpecialIssue(
+  issue: Pick<WeeklyIssue, 'is_special'>,
+): boolean {
+  return issue.is_special === true;
+}
+
+export function specialBadgeLabel(
+  issue: Pick<WeeklyIssue, 'is_special' | 'special_badge'>,
+): string | null {
+  if (!isSpecialIssue(issue)) return null;
+  const badge = issue.special_badge?.trim();
+  return badge || '跨年特刊';
+}
+
+/** 期次名：普通周刊为「2026 年第 N 期」，特刊用刊名。 */
+export function formatIssueYearLabel(
+  issue: Pick<WeeklyIssue, 'publish_date' | 'issue_number' | 'title' | 'is_special'>,
+): string {
+  if (isSpecialIssue(issue) && issue.title?.trim()) return issue.title.trim();
   return `${issueYear(issue)} 年第 ${issue.issue_number} 期`;
+}
+
+export function formatIssueNavLabel(
+  issue: Pick<WeeklyIssue, 'publish_date' | 'issue_number' | 'title' | 'is_special' | 'special_badge'>,
+): string {
+  if (isSpecialIssue(issue)) {
+    return specialBadgeLabel(issue) ?? formatIssueYearLabel(issue);
+  }
+  return `第 ${issue.issue_number} 期`;
 }
 
 export interface CoverTheme {

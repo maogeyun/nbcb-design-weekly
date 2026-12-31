@@ -93,6 +93,53 @@ export interface ReadingTheme {
   subtitle: string;
 }
 
+export interface EditorialLink {
+  label: string;
+  href: string;
+}
+
+export interface EditorialRetrospectiveIssue {
+  issue_id: string;
+  number: string;
+  theme: string;
+}
+
+export interface EditorialRetrospectiveThread {
+  code: string;
+  title: string;
+  summary: string;
+  links: EditorialLink[];
+}
+
+export interface EditorialRetrospective {
+  kicker: string;
+  title: string;
+  intro: string;
+  issues: EditorialRetrospectiveIssue[];
+  threads: EditorialRetrospectiveThread[];
+}
+
+export interface EditorialNotesQuestion {
+  title: string;
+  body: string;
+  skill_id: string;
+  skill_label: string;
+}
+
+export interface EditorialNotes {
+  kicker: string;
+  title: string;
+  intro: string;
+  questions: EditorialNotesQuestion[];
+  footer: string;
+}
+
+export interface SpecialSection {
+  id: string;
+  title: string;
+  article_ids: string[];
+}
+
 export interface WeeklyIssue {
   id: string;
   issue_number: number;
@@ -105,6 +152,16 @@ export interface WeeklyIssue {
   reading_themes?: ReadingTheme[];
   /** 重点精读文章 id，最多 3 篇，第 1 篇为首推；缺省或为空时取当期前 3 篇 */
   featured_article_ids?: string[];
+  /** 特刊标记；普通周刊缺省为否 */
+  is_special?: boolean;
+  /** 特刊角标文案，如「跨年特刊」 */
+  special_badge?: string;
+  /** 特刊回看；缺省时前台隐藏 */
+  editorial_retrospective?: EditorialRetrospective;
+  /** 特刊编辑手记；缺省时前台隐藏 */
+  editorial_notes?: EditorialNotes;
+  /** 特刊文章分区；缺省时前台按普通列表展示 */
+  special_sections?: SpecialSection[];
 }
 
 export interface CategoryCounts {

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import type { Article, IssueSummary } from '@/types';
 import { buildAppHref, type AppLinkContext } from '@/lib/app-link';
 import { formatIssueLabel } from '@/lib/v2-content';
-import { issueYear, pad2, resolveCoverHeadline, resolveCoverThemes } from '@/lib/v3-editorial';
+import { isSpecialIssue, issueYear, pad2, resolveCoverHeadline, resolveCoverThemes } from '@/lib/v3-editorial';
+import { SpecialBadge } from '@/components/v3/SpecialBadge';
 import { OCTOPUS_PATH } from '@/components/v3/octopus-path';
 import { RegisterMarks } from '@/components/v3/PrintMarks';
 import { ArrowUpRight } from '@/components/v3/V3Arrows';
@@ -67,6 +68,7 @@ export function IssueCover({
   const number = pad2(issue.issue_number);
   const headline = resolveCoverHeadline(issue, articles);
   const themes = resolveCoverThemes(issue, articles);
+  const special = isSpecialIssue(issue);
 
   return (
     <section className="v2-home-hero v3-cover">
@@ -77,12 +79,26 @@ export function IssueCover({
           </p>
           <p className="v3-cover__kicker">
             <i aria-hidden="true" />
-            {formatIssueLabel(issue)} · 编者按
+            {special ? <SpecialBadge issue={issue} variant="home" /> : null}
+            {special ? (
+              <span className="v3-special-edition">SPECIAL EDITION · 2027</span>
+            ) : (
+              <>
+                {formatIssueLabel(issue)} · 编者按
+              </>
+            )}
           </p>
         </div>
         <p className="v3-cover__kicker v3-cover__kicker--mob v3-only-mob">
           <i aria-hidden="true" />
-          VOL.{number} · {issue.publish_date} · {issue.article_count} 篇深度导读
+          {special ? <SpecialBadge issue={issue} variant="home" /> : null}
+          {special ? (
+            <span className="v3-special-edition">SPECIAL EDITION · 2027</span>
+          ) : (
+            <>
+              VOL.{number} · {issue.publish_date} · {issue.article_count} 篇深度导读
+            </>
+          )}
         </p>
         <h1 className="v3-cover__title">
           <span>{headline.lead}</span> <em>{headline.turn}</em>
@@ -110,8 +126,17 @@ export function IssueCover({
           <PlateArt banner />
           <span className="v3-plate__grid" />
           <span className="v3-plate__label">
-            <span>PLATE {number} / COBALT BLUE</span>
-            <span className="v3-only-desk">RISO PRINT · ED. {issueYear(issue)}</span>
+            {special ? (
+              <>
+                <span>SPECIAL ED.</span>
+                <span>2027</span>
+              </>
+            ) : (
+              <>
+                <span>PLATE {number} / COBALT BLUE</span>
+                <span className="v3-only-desk">RISO PRINT · ED. {issueYear(issue)}</span>
+              </>
+            )}
           </span>
         </div>
         {themes.length > 0 ? (

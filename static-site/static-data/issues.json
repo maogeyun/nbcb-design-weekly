@@ -1,6 +1,187 @@
 {
   "data": [
     {
+      "id": "issue-7",
+      "issue_number": 7,
+      "title": "摸鱼周刊 · 2027 跨年特刊",
+      "publish_date": "2026-12-31",
+      "status": "published",
+      "cover_summary": "跨年这几天，设计圈的年度盘点一篇接一篇。把它们和摸鱼周刊 2026 年的 6 期放在一起看，会发现大家绕来绕去，最后都停在同一个地方：做出一个像样的界面，比以前容易得多；说清楚为什么要这样做、这样做会影响到谁，并没有因此变容易。\n\n先回头看周刊自己。6 月的前五期从设计系统讲到 AI 怎么进入工作流，7 月的第 5 期谈到设计系统债务和默认选项，12 月底的第 6 期落在一句话上：省下的时间，把判断往后推。中间隔了将近半年，话题却接得上。\n\n再看外面的总结。NN/g 在 12 月列出 2026 年最受关注的十篇 UX 文章，里面有流程被压缩、AI 让工作变快但从业者心情复杂、UX 进入替 AI 收拾残局的阶段。年初那篇年度观察说得更直接：UI 正在变得不再是差异点。优设上一篇讨论 2027 年设计师出路的文章，从另一个角度碰到了同一件事：企业的设计需求没有变少，愿意为设计单独设岗的理由却在变。\n\n最后是几篇 12 月的文章，分别谈品味趋同、无限滚动被监管罚款、AI 生成代码里的无障碍欠账、确认弹窗带来的审批疲劳，以及设计师怎样把工具用回自己的判断上。它们关心的不是 AI 能不能做，而是做完之后，谁来判断，依据是什么。",
+      "article_ids": [
+        "art-c701",
+        "art-c702",
+        "art-c703",
+        "art-c704",
+        "art-c705",
+        "art-c706",
+        "art-c707",
+        "art-c708",
+        "art-c709",
+        "art-c710"
+      ],
+      "featured_article_ids": [
+        "art-c701",
+        "art-c702",
+        "art-c703"
+      ],
+      "is_special": true,
+      "special_badge": "跨年特刊",
+      "special_sections": [
+        {
+          "id": "annual",
+          "title": "年度盘点",
+          "article_ids": [
+            "art-c701",
+            "art-c702"
+          ]
+        },
+        {
+          "id": "questions",
+          "title": "带进 2027 的问题",
+          "article_ids": [
+            "art-c703",
+            "art-c704",
+            "art-c705",
+            "art-c706",
+            "art-c707",
+            "art-c708",
+            "art-c709",
+            "art-c710"
+          ]
+        }
+      ],
+      "editorial_retrospective": {
+        "kicker": "SECTION 01 / REVIEW 2026",
+        "title": "壹 · 回看 2026",
+        "intro": "摸鱼周刊 2026 年一共出了 6 期。按时间排：",
+        "issues": [
+          {
+            "issue_id": "issue-1",
+            "number": "01",
+            "theme": "设计系统往前走，AI 改写工作流"
+          },
+          {
+            "issue_id": "issue-2",
+            "number": "02",
+            "theme": "AI 重塑设计，设计也重塑 AI"
+          },
+          {
+            "issue_id": "issue-3",
+            "number": "03",
+            "theme": "把感觉说清楚，让 AI 成为搭子"
+          },
+          {
+            "issue_id": "issue-4",
+            "number": "04",
+            "theme": "少画一张界面，多定一条规则"
+          },
+          {
+            "issue_id": "issue-5",
+            "number": "05",
+            "theme": "从系统债务，讲到轻轻一推"
+          },
+          {
+            "issue_id": "issue-6",
+            "number": "06",
+            "theme": "省下的时间，把判断往后推"
+          }
+        ],
+        "threads": [
+          {
+            "code": "THREAD 01",
+            "title": "设计系统从给人看的规范，变成给 AI 读的规则。",
+            "summary": "第 1 期把设计系统描述成连接产品、研发与品牌的语义层。到第 6 期，同一个问题落到了生成界面上。",
+            "links": [
+              {
+                "label": "Config 2025",
+                "href": "/article/art-001/"
+              },
+              {
+                "label": "AI-Ready 设计系统",
+                "href": "/article/art-c8/"
+              },
+              {
+                "label": "智能 UI 拆解",
+                "href": "/article/art-c489/"
+              }
+            ]
+          },
+          {
+            "code": "THREAD 02",
+            "title": "设计对象从界面挪到了决定。",
+            "summary": "当智能体开始替用户判断和执行，设计师要处理的是哪些事可以自动完成、哪些必须人工确认。",
+            "links": [
+              {
+                "label": "You design the deciding",
+                "href": "/article/art-c344/"
+              },
+              {
+                "label": "摩擦设计",
+                "href": "/article/art-c491/"
+              },
+              {
+                "label": "用户能拥有的推荐",
+                "href": "/article/art-c492/"
+              }
+            ]
+          },
+          {
+            "code": "THREAD 03",
+            "title": "默认选项和细节，决定了产品在悄悄鼓励什么。",
+            "summary": "默认选项能在不说教的情况下改变行为。摘要里每句话都可能属实，少数人群的真实原因却可能被合并掉。",
+            "links": [
+              {
+                "label": "购物袋与默认选项",
+                "href": "/article/art-c467/"
+              },
+              {
+                "label": "研究综合分析交给 AI",
+                "href": "/article/art-c493/"
+              }
+            ]
+          }
+        ]
+      },
+      "editorial_notes": {
+        "kicker": "SECTION 04 / NOTES",
+        "title": "肆 · 编辑手记",
+        "intro": "这四个问题不是结论，是从上面这些文章里整理出来的自查角度，适合放在新年第一次评审或个人复盘里。",
+        "questions": [
+          {
+            "title": "这个方案和同类放在一起，还认得出是我们吗？",
+            "body": "对应品味趋同。AI 的默认输出往往不难看，难的是看出它和别人一样。",
+            "skill_id": "critique",
+            "skill_label": "UX 设计评审"
+          },
+          {
+            "title": "用户在这里有没有清楚的停止点？",
+            "body": "对应无限滚动的监管讨论。停留时长变长，不一定说明体验变好。",
+            "skill_id": "hook-model",
+            "skill_label": "Hook 上瘾模型"
+          },
+          {
+            "title": "这个确认框，是在帮人判断，还是在消耗人的注意力？",
+            "body": "对应审批疲劳和摩擦设计。确认应该留给影响大、难撤回的操作。",
+            "skill_id": "daci",
+            "skill_label": "DACI 决策框架"
+          },
+          {
+            "title": "我能说清这个方案为什么这样做吗？",
+            "body": "对应设计师出路和工具焦虑两篇文章。能生成方案之后，解释取舍的能力更值钱。",
+            "skill_id": "first-principles",
+            "skill_label": "第一性原理"
+          }
+        ],
+        "footer": "这四个问题适合放在新年第一次评审或个人复盘里，也可以搭配技能库里的条目一起用。"
+      },
+      "article_count": 10,
+      "category_counts": {
+        "ui_design": 3,
+        "design_experience": 5,
+        "ai_frontier": 2
+      }
+    },
+    {
       "id": "issue-6",
       "issue_number": 6,
       "title": "2026 年第 6 期",
@@ -126,13 +307,12 @@
         "art-006",
         "art-007",
         "art-008",
-        "art-009",
-        "art-c02"
+        "art-009"
       ],
-      "article_count": 10,
+      "article_count": 9,
       "category_counts": {
         "ui_design": 3,
-        "design_experience": 4,
+        "design_experience": 3,
         "ai_frontier": 3
       }
     }
