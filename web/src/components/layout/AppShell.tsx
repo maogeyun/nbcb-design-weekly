@@ -15,7 +15,8 @@ import { pad2, type ShellIssue, type ShellStats } from '@/lib/v3-editorial';
 import { CommandSearchPanel } from '@/components/search/CommandSearchPanel';
 import { PublicToastProvider, PublicToastViewport } from '@/components/v2/PublicToast';
 import { IconSearch } from '@/components/v2/PublicIcons';
-import { BrandIcon, OctopusMark, PaperGrain } from '@/components/v3/PrintMarks';
+import { BrandIcon, PaperGrain } from '@/components/v3/PrintMarks';
+import { SpineBadgeStamp } from '@/components/v3/SpineBadgeStamp';
 import {
   getShortcutLabelServerSnapshot,
   getShortcutLabelSnapshot,
@@ -81,8 +82,20 @@ function useCurrentIssue(stats: ShellStats, path: string): ShellIssue | null {
   return stats.issues.find((issue) => issue.id === id) ?? stats.latest;
 }
 
-function Spine({ stats, path }: { stats: ShellStats; path: string }) {
+function Spine({
+  stats,
+  path,
+  onOpenSearch,
+}: {
+  stats: ShellStats;
+  path: string;
+  onOpenSearch: () => void;
+}) {
   const issue = useCurrentIssue(stats, path);
+  const pageIssueId = useBreadcrumbContextPageData()?.issueId;
+  // 文章所属期次在挂载后才确定，此前不套用最新一期的徽章。
+  const badgeVariant =
+    path.startsWith('/article/') && issue?.id !== pageIssueId ? undefined : issue?.badgeVariant;
   const number = issue ? (issue.special ? 'SP' : pad2(issue.number)) : '';
   return (
     <aside className="v3-spine" aria-label="书脊">
@@ -101,9 +114,13 @@ function Spine({ stats, path }: { stats: ShellStats; path: string }) {
           : 'MOYU WEEKLY'}
       </span>
       <i className="v3-spine__staple v3-spine__staple--bottom" aria-hidden="true" />
-      <Link href="/" className="v3-spine__stamp" aria-label={`回到${SITE_NAME}首页`}>
-        <OctopusMark />
-      </Link>
+      <SpineBadgeStamp
+        path={path}
+        issue={issue}
+        issueBadge={badgeVariant}
+        issueCount={stats.issueCount}
+        onOpenSearch={onOpenSearch}
+      />
     </aside>
   );
 }
@@ -201,7 +218,7 @@ export function AppShell({
       <PublicToastProvider>
         <div className={`pc-public-shell v3-shell${isHome ? ' v3-shell--home' : ''}`}>
           <PaperGrain />
-          <Spine stats={stats} path={path} />
+          <Spine stats={stats} path={path} onOpenSearch={openSearch} />
           <div className="pc-public-shell__frame v3-main">
             <div className="v3-binding" aria-hidden="true" />
             <div className="pc-public-header-wrap">

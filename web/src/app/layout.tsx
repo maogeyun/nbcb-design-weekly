@@ -4,6 +4,7 @@ import { PublicShell } from '@/components/layout/PublicShell';
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
 import { getPublishedIssues } from '@/lib/store';
 import { getSkills } from '@/lib/skills-store';
+import { parseSpineBadgeVariant } from '@/lib/spine-badge';
 import { isSpecialIssue, issueYear, type ShellStats } from '@/lib/v3-editorial';
 import './globals.css';
 import './pc-public-v3.css';
@@ -11,12 +12,16 @@ import './banner.css';
 
 function getShellStats(): ShellStats {
   const published = getPublishedIssues().filter((issue) => issue.status === 'published');
-  const issues = published.map((issue) => ({
-    id: issue.id,
-    number: issue.issue_number,
-    year: issueYear(issue),
-    special: isSpecialIssue(issue),
-  }));
+  const issues = published.map((issue) => {
+    const badgeVariant = parseSpineBadgeVariant(issue.badgeVariant);
+    return {
+      id: issue.id,
+      number: issue.issue_number,
+      year: issueYear(issue),
+      special: isSpecialIssue(issue),
+      ...(badgeVariant ? { badgeVariant } : {}),
+    };
+  });
   return {
     latest: issues[0] ?? null,
     issues,

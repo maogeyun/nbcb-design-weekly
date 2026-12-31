@@ -600,30 +600,26 @@
   white-space: nowrap;
 }
 
+.pc-public-shell .v3-spine-stamp {
+  margin-top: auto;
+}
+
 .pc-public-shell .v3-spine__stamp {
+  --spine-badge-cutout: #3276F9;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  margin-top: auto;
-  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 50%;
   color: #FFFFFF;
-  transform: rotate(-14deg);
-  transition: transform 0.2s ease;
-}
-
-.pc-public-shell .v3-spine__stamp:hover {
-  transform: rotate(0deg);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
 }
 
 .pc-public-shell .v3-spine__stamp:focus-visible {
-  box-shadow: 0 0 0 2px #FFFFFF;
-}
-
-.pc-public-shell .v3-spine__stamp svg {
-  width: 23px;
-  height: 24px;
+  outline: 2px solid #FFFFFF;
+  outline-offset: 1px;
 }
 
 .pc-public-shell .v3-main {
@@ -4203,4 +4199,463 @@
 
 .pc-public-shell .v3-infographic--verbatim .v2-infographic-flow__card strong {
   text-wrap: balance;
+}
+
+/* ---------- 蓝脊徽章：气泡与试戴抽屉 ---------- */
+
+.pc-public-shell .v3-spine-badge {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pc-public-shell .v3-spine-bubble-slot {
+  position: absolute;
+  left: 68px;
+  bottom: 24px;
+  width: max-content;
+  max-width: 280px;
+}
+
+.pc-public-shell .v3-spine-bubble,
+.pc-public-shell .v3-spine-drawer {
+  border: 1px solid #14171F;
+  border-radius: 0;
+  background: #FAF9F6;
+  box-shadow: none;
+  color: #14171F;
+  font-family: var(--font-v3-sans);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.pc-public-shell .v3-spine-bubble {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  /* 2.8s 后由组件移除，最后 280ms 淡出。 */
+  animation: sb-bubble-in 220ms ease-out both, sb-bubble-out 280ms ease-in 2520ms forwards;
+}
+
+.pc-public-shell .v3-spine-bubble__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pc-public-shell .v3-spine-bubble__head {
+  color: var(--v3-blue-deep);
+  font-weight: 600;
+}
+
+.pc-public-shell .v3-spine-bubble__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--v3-ink-muted);
+}
+
+.pc-public-shell .v3-spine-bubble__hint > .v3-arrow { top: 0; }
+
+.pc-public-shell .v3-spine-bubble__seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: #3276F9;
+  box-shadow: inset 0 0 0 2px #3276F9, inset 0 0 0 3px #FFFFFF;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.pc-public-shell .v3-spine-drawer {
+  position: absolute;
+  left: 68px;
+  bottom: 24px;
+  width: 388px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  animation: sb-drawer-in 240ms ease-out both;
+}
+
+.pc-public-shell .v3-spine-drawer:focus-visible { outline: none; }
+
+.pc-public-shell .v3-spine-drawer__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid #14171F;
+}
+
+.pc-public-shell .v3-spine-drawer__top > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.pc-public-shell .v3-spine-drawer__title { font-weight: 700; }
+
+.pc-public-shell .v3-spine-drawer__meta {
+  color: var(--v3-ink-muted);
+  font-family: var(--font-v3-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.pc-public-shell .v3-spine-drawer__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+.pc-public-shell .v3-spine-drawer__close:hover { background: var(--v3-blue-tint); }
+
+.pc-public-shell .v3-spine-drawer__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.pc-public-shell .v3-spine-drawer__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 6px 2px 5px;
+  border: 1px solid transparent;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.pc-public-shell .v3-spine-drawer__item:hover { border-color: var(--v3-rule); }
+
+.pc-public-shell .v3-spine-drawer__item.is-active {
+  border-color: #14171F;
+  background: var(--v3-blue-tint);
+}
+
+.pc-public-shell .v3-spine-drawer__item:focus-visible { outline-offset: 0; }
+
+.pc-public-shell .v3-spine-drawer__swatch {
+  --spine-badge-cutout: #3276F9;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  background: #3276F9;
+  color: #FFFFFF;
+}
+
+.pc-public-shell .v3-spine-drawer__code {
+  color: var(--v3-ink-muted);
+  font-family: var(--font-v3-mono);
+  font-size: 11px;
+}
+
+.pc-public-shell .v3-spine-drawer__label { white-space: nowrap; }
+.pc-public-shell .v3-spine-drawer__item.is-active .v3-spine-drawer__label { font-weight: 700; }
+
+.pc-public-shell .v3-spine-drawer__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid #14171F;
+}
+
+.pc-public-shell .v3-spine-drawer__foot p {
+  display: flex;
+  flex-direction: column;
+  min-height: 58px;
+  justify-content: center;
+}
+
+.pc-public-shell .v3-spine-drawer__now { font-weight: 600; }
+.pc-public-shell .v3-spine-drawer__copy { color: var(--v3-ink-muted); }
+
+.pc-public-shell .v3-spine-drawer__reset {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #14171F;
+  background: #14171F;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.pc-public-shell .v3-spine-drawer__reset:hover { background: var(--v3-blue-deep); }
+
+.pc-public-shell .v3-spine-drawer__reset[aria-disabled="true"] {
+  border-color: var(--v3-rule);
+  background: transparent;
+  color: var(--v3-ink-muted);
+  cursor: default;
+}
+
+@keyframes sb-bubble-in {
+  from { opacity: 0; transform: translateX(-2px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sb-bubble-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sb-drawer-in {
+  from { opacity: 0; transform: translateX(-2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 蓝脊徽章：16 款一次性微动效 ----------
+   SVG 内 1 个屏幕像素约等于 2.66 个 viewBox 单位，位移不超过 2 个屏幕像素。 */
+
+.pc-public-shell .v3-spine-badge [data-part],
+.pc-public-shell .v3-spine-badge [data-motion] {
+  transform-box: view-box;
+  transform-origin: 48px 48px;
+}
+
+.pc-public-shell .v3-spine-badge[data-code="00"] [data-part="octopus"] { transform-origin: 49px 34px; }
+.pc-public-shell .v3-spine-badge[data-code="10"] [data-part="octopus"] { transform-origin: 43px 43px; }
+.pc-public-shell .v3-spine__stamp.is-shaking .v3-spine-badge [data-part="octopus"] {
+  animation: sb-shake 320ms ease-in-out 1 !important;
+}
+
+@keyframes sb-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2.66px); }
+  80% { transform: translateX(1.6px); }
+}
+
+/* 00 触须轻晃 ±4deg */
+.pc-public-shell .v3-spine-badge[data-playing="true"][data-code="00"] [data-part="octopus"] { animation: sb-sway 340ms ease-in-out 1 both; }
+@keyframes sb-sway {
+  0%, 100% { transform: none; }
+  30% { transform: rotate(4deg); }
+  68% { transform: rotate(-4deg); }
+}
+
+/* 01 钢笔尖轻点 + 十字微旋 45deg */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="pen"] { animation: sb-pen 300ms ease-in-out 1 both; }
+@keyframes sb-pen {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-4px) rotate(-6deg); }
+  65% { transform: translateY(1.33px); }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="cross"] { animation: sb-cross 320ms ease-in-out 1 both; }
+@keyframes sb-cross {
+  0%, 100% { transform: none; }
+  50% { transform: rotate(45deg); }
+}
+
+/* 02 咖啡杯微升 1.5px + 眨眼 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="cup"] { animation: sb-cup 320ms ease-in-out 1 both; }
+@keyframes sb-cup {
+  0%, 100% { transform: none; }
+  40%, 60% { transform: translateY(-4px); }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="lid"] path { animation: sb-lid 320ms ease-in-out 1 both; }
+@keyframes sb-lid {
+  0%, 100% { opacity: 1; transform: scaleY(0); }
+  40%, 55% { opacity: 1; transform: scaleY(1); }
+}
+.pc-public-shell .v3-spine-badge [data-motion="lid"] path { transform-box: view-box; transform-origin: inherit; }
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="wink"] { animation: sb-wink 320ms ease-in-out 1 both; }
+@keyframes sb-wink {
+  0%, 100% { transform: none; }
+  45% { transform: scaleY(0.4); }
+}
+
+/* 03 四角星缩放 + 微旋 15deg */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="spark"] { animation: sb-spark 320ms ease-in-out 1 both; }
+@keyframes sb-spark {
+  0%, 100% { transform: none; }
+  45% { transform: scale(1.18) rotate(15deg); }
+  75% { transform: scale(0.94) rotate(-4deg); }
+}
+
+/* 04 皇冠轻落回弹 + 星点交错闪现 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="crown"] { animation: sb-crown 340ms ease-out 1 both; }
+@keyframes sb-crown {
+  0% { transform: translateY(-5.33px); opacity: 0.4; }
+  45% { transform: translateY(1.6px); opacity: 1; }
+  70% { transform: translateY(-1.6px); }
+  100% { transform: none; opacity: 1; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="star-a"] { animation: sb-star-a 360ms ease-out 1 both; }
+@keyframes sb-star-a {
+  0%, 10% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 1; transform: scale(1.4); }
+  65%, 100% { opacity: 1; transform: none; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="star-b"] { animation: sb-star-b 360ms ease-out 1 both; }
+@keyframes sb-star-b {
+  0%, 40% { opacity: 0; transform: scale(0.4); }
+  75% { opacity: 1; transform: scale(1.4); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* 05 眼镜描边轻扫 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="glasses"] path { animation: sb-glasses 340ms ease-out 1 both; stroke-dasharray: 100; }
+@keyframes sb-glasses {
+  0% { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* 06 双圈印章轻旋 12deg + 顶星轻跳 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="seal"] { animation: sb-seal 340ms ease-in-out 1 both; }
+@keyframes sb-seal {
+  0%, 100% { transform: none; }
+  50% { transform: rotate(12deg); }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="top-star"] { animation: sb-top-star 340ms ease-in-out 1 both; }
+@keyframes sb-top-star {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-4px); }
+  70% { transform: translateY(1.06px); }
+}
+
+/* 07 书签下拉 2px 回弹 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="bookmark"] { animation: sb-bookmark 320ms ease-in-out 1 both; }
+@keyframes sb-bookmark {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(5.33px); }
+  72% { transform: translateY(-1.6px); }
+}
+
+/* 08 虚线框轻走 1 格 + 四角锚点微扩 1.04 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="frame"] { animation: sb-frame 320ms linear 1 both; }
+@keyframes sb-frame {
+  0%, 99% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="march"] path { animation: sb-march 320ms linear 1 both; stroke-dasharray: 4 3; }
+@keyframes sb-march {
+  0% { opacity: 1; stroke-dashoffset: 0; }
+  99% { opacity: 1; stroke-dashoffset: -7; }
+  100% { opacity: 0; stroke-dashoffset: -7; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="anchors"] { animation: sb-anchors 320ms ease-in-out 1 both; }
+@keyframes sb-anchors {
+  0%, 100% { transform: none; }
+  50% { transform: scale(1.04); }
+}
+
+/* 09 双速度弧错峰滑入 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="arc-a"] { animation: sb-arc-a 360ms ease-out 1 both; }
+@keyframes sb-arc-a {
+  0% { opacity: 0; transform: translateX(-5.33px); }
+  65%, 100% { opacity: 1; transform: none; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="arc-b"] { animation: sb-arc-b 360ms ease-out 1 both; }
+@keyframes sb-arc-b {
+  0%, 35% { opacity: 0; transform: translateX(-5.33px); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* 10 放大镜轻倾 -6deg 回正 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="lens"],
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="handle"],
+.pc-public-shell .v3-spine-badge[data-playing="true"][data-code="10"] [data-part="octopus"] { animation: sb-tilt 340ms ease-in-out 1 both; }
+@keyframes sb-tilt {
+  0%, 100% { transform: none; }
+  45% { transform: rotate(-6deg); }
+}
+
+/* 11 尖括号对称外扩 1.5px 回弹 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="code-l"] { animation: sb-code-l 300ms ease-in-out 1 both; }
+@keyframes sb-code-l {
+  0%, 100% { transform: none; }
+  40% { transform: translateX(-4px); }
+  72% { transform: translateX(1.06px); }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="code-r"] { animation: sb-code-r 300ms ease-in-out 1 both; }
+@keyframes sb-code-r {
+  0%, 100% { transform: none; }
+  40% { transform: translateX(4px); }
+  72% { transform: translateX(-1.06px); }
+}
+
+/* 12 闪电 180ms 疾闪（占 240ms 时间轴的前 75%） */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="bolt"] { animation: sb-bolt 240ms linear 1 both; }
+@keyframes sb-bolt {
+  0% { opacity: 1; transform: none; }
+  15% { opacity: 0.15; transform: none; }
+  32% { opacity: 1; transform: scale(1.12); }
+  50% { opacity: 0.3; transform: none; }
+  75%, 100% { opacity: 1; transform: none; }
+}
+
+/* 13 双雷达弧依次脉冲 1 轮 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="radar-a"] { animation: sb-radar-a 360ms ease-in-out 1 both; }
+@keyframes sb-radar-a {
+  0% { opacity: 1; transform: none; }
+  20% { opacity: 0.2; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.05); }
+  65%, 100% { opacity: 1; transform: none; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="radar-b"] { animation: sb-radar-b 360ms ease-in-out 1 both; }
+@keyframes sb-radar-b {
+  0%, 40% { opacity: 1; transform: none; }
+  58% { opacity: 0.2; transform: scale(0.92); }
+  85% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* 14 出版横线描边 + 三方点依次点亮 */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="rule"] path { animation: sb-rule 360ms ease-out 1 both; stroke-dasharray: 100; }
+@keyframes sb-rule {
+  0% { stroke-dashoffset: 100; }
+  50%, 100% { stroke-dashoffset: 0; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="dot-1"] { animation: sb-dot-1 360ms linear 1 both; }
+@keyframes sb-dot-1 {
+  0%, 30% { opacity: 0.1; }
+  50%, 100% { opacity: 1; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="dot-2"] { animation: sb-dot-2 360ms linear 1 both; }
+@keyframes sb-dot-2 {
+  0%, 55% { opacity: 0.1; }
+  75%, 100% { opacity: 1; }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="dot-3"] { animation: sb-dot-3 360ms linear 1 both; }
+@keyframes sb-dot-3 {
+  0%, 80% { opacity: 0.1; }
+  100% { opacity: 1; }
+}
+
+/* 15 墨镜微下压推回 + 音符上浮 2px */
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="shades"] { animation: sb-shades 360ms ease-in-out 1 both; }
+@keyframes sb-shades {
+  0%, 100% { transform: none; }
+  35%, 55% { transform: translateY(4px); }
+  80% { transform: translateY(-0.8px); }
+}
+.pc-public-shell .v3-spine-badge[data-playing="true"] [data-motion="note"] { animation: sb-note 360ms ease-in-out 1 both; }
+@keyframes sb-note {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-5.33px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-public-shell .v3-spine-stamp,
+  .pc-public-shell .v3-spine-stamp *,
+  .pc-public-shell .v3-spine-badge,
+  .pc-public-shell .v3-spine-badge *,
+  .pc-public-shell .v3-spine__stamp.is-shaking .v3-spine-badge [data-part="octopus"] {
+    animation: none !important;
+    transition: none !important;
+  }
 }

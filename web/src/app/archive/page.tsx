@@ -18,6 +18,7 @@ import {
 } from '@/lib/url-state';
 import { IconSearch } from '@/components/v2/PublicIcons';
 import { ArrowRight } from '@/components/v3/V3Arrows';
+import { useSpineBadgeCategory } from '@/components/v3/SpineBadgeStamp';
 
 type ArchiveFilter = 'all' | 'year' | ArticleCategory;
 
@@ -51,6 +52,7 @@ export default function ArchivePage() {
   const [yearOnly, setYearOnly] = useState(false);
   const [query, setQuery] = useState('');
   const filter: ArchiveFilter = yearOnly ? 'year' : (urlCategory ?? 'all');
+  useSpineBadgeCategory(isCategoryFilter(filter) ? filter : null);
 
   const applyFilter = (next: ArchiveFilter) => {
     setYearOnly(next === 'year');
@@ -160,7 +162,7 @@ export default function ArchivePage() {
         ) : null}
       </div>
 
-      <div className="v2-toolbar">
+      <div className="v2-toolbar" data-spine-anchor="archive-filter">
         <div className="v2-filter-row">
           <button
             type="button"

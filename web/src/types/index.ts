@@ -1,3 +1,5 @@
+import type { SpineBadgeVariant } from '@/lib/spine-badge';
+
 export type ArticleCategory = 'ui_design' | 'design_experience' | 'ai_frontier';
 export type ArticleStatus =
   | 'candidate'
@@ -242,6 +244,8 @@ export interface WeeklyIssue {
   /** 首页 Banner 模板；缺省时特刊用 special-2027，其余用 regular。只影响外观 */
   banner_template?: BannerTemplate | BannerTemplateAlias;
   banner_config?: BannerConfig;
+  /** 蓝脊徽章，如 '05-Annual-Review'；缺省或非法值时按自动规则回落 */
+  badgeVariant?: SpineBadgeVariant;
 }
 
 export interface CategoryCounts {
