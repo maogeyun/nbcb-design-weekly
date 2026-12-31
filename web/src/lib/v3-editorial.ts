@@ -138,8 +138,9 @@ export function resolveCoverHeadline(
   const copy = COVER_COPY[issue.id];
   const override = issue.cover_copy?.headline;
   const lead = resolveFeaturedArticles(issue, articles)[0];
-  // 译文正文才启用放宽后的英文拆句，中文期次里的英文原题保持原规则。
-  const translated = locale !== 'zh' && Boolean(lead && isLatinText(lead.introduction));
+  // 译文正文才启用放宽后的拆句，中文期次里的英文原题保持原规则。
+  const translated =
+    locale !== 'zh' && Boolean(lead && (isLatinText(lead.introduction) || hasKana(lead.introduction)));
   const derived = ((): CoverHeadline => {
     if (copy && !translated) return copy.headline;
     if (!lead) return fallback;
