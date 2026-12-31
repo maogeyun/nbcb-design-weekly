@@ -1,5 +1,6 @@
 import type { Article, ArticleInfographic, Skill, WeeklyIssue } from '@/types';
 import { CATEGORY_LABELS } from '@/lib/constants';
+import type { SpineBadgeVariant } from '@/lib/spine-badge';
 import {
   pickHomeSkillChips,
   resolveFeaturedArticles,
@@ -12,6 +13,7 @@ export interface ShellIssue {
   number: number;
   year: string;
   special?: boolean;
+  badgeVariant?: SpineBadgeVariant;
 }
 
 export interface ShellStats {

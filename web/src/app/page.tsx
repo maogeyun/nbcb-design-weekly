@@ -7,6 +7,7 @@ import { fetchLatestIssuePreview, fetchSkillsList } from '@/lib/public-data-clie
 import { buildAppHref } from '@/lib/app-link';
 import { isSpecialIssue } from '@/lib/v3-editorial';
 import { SectionHead } from '@/components/v3/PrintMarks';
+import { useSpineBadgeCategory } from '@/components/v3/SpineBadgeStamp';
 import {
   resolveFeaturedArticles,
   resolveIssueArticles,
@@ -23,6 +24,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [category, setCategory] = useState<ArticleCategory | 'all'>('all');
+  useSpineBadgeCategory(category === 'all' ? null : category);
 
   useEffect(() => {
     Promise.all([fetchLatestIssuePreview(), fetchSkillsList()])
