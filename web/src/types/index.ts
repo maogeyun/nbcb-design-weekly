@@ -168,6 +168,55 @@ export interface SpecialSection {
   article_ids: string[];
 }
 
+/** 首页右侧 Banner 模板 */
+export type BannerTemplate = 'regular' | 'special-2027' | 'topic-ai' | 'topic-system';
+
+/** 规格书里的旧写法，读取和保存时归一为 BannerTemplate */
+export type BannerTemplateAlias = 'special' | 'topic_ai' | 'topic_system';
+
+export type BannerMotif =
+  | 'regular_wave_grid'
+  | 'annual_timeline_2027'
+  | 'ai_node_graph'
+  | 'system_token_ruler';
+
+export type BannerLogo = 'octopus_white' | 'octopus_cobalt' | 'octopus_ink';
+
+/** AI 节点矩阵的预置高亮路径 */
+export type BannerHighlightPath = 'default' | 'lower' | 'upper';
+
+export interface BannerTimelinePoint {
+  label: string;
+  /** 归一化高度 0–100，仅用于绘图 */
+  value: number;
+}
+
+export interface BannerCardConfig {
+  kicker?: string;
+  title?: string;
+  items?: string[];
+}
+
+/** 每期 Banner 覆盖项；缺省字段使用模板默认值 */
+export interface BannerConfig {
+  /** 目标年份；跨年特刊需显式填写 */
+  year?: number;
+  previous_year?: number;
+  stamp_text?: string;
+  header_label?: string;
+  secondary_label?: string;
+  title?: string;
+  subtitle?: string;
+  motif?: BannerMotif;
+  logo?: BannerLogo;
+  timeline?: BannerTimelinePoint[];
+  highlight_path?: BannerHighlightPath;
+  swatches?: string[];
+  ruler_labels?: [string, string];
+  card?: BannerCardConfig;
+  alt?: string;
+}
+
 export interface WeeklyIssue {
   id: string;
   issue_number: number;
@@ -190,6 +239,9 @@ export interface WeeklyIssue {
   editorial_notes?: EditorialNotes;
   /** 特刊文章分区；缺省时前台按普通列表展示 */
   special_sections?: SpecialSection[];
+  /** 首页 Banner 模板；缺省时特刊用 special-2027，其余用 regular。只影响外观 */
+  banner_template?: BannerTemplate | BannerTemplateAlias;
+  banner_config?: BannerConfig;
 }
 
 export interface CategoryCounts {

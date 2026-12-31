@@ -7,6 +7,7 @@ import { getSkills } from '@/lib/skills-store';
 import { isSpecialIssue, issueYear, type ShellStats } from '@/lib/v3-editorial';
 import './globals.css';
 import './pc-public-v3.css';
+import './banner.css';
 
 function getShellStats(): ShellStats {
   const published = getPublishedIssues().filter((issue) => issue.status === 'published');

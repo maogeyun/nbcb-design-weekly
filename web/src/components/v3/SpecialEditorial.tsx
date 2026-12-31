@@ -91,11 +91,13 @@ function ThreadCard({ thread }: { thread: EditorialRetrospectiveThread }) {
 
 export function SpecialRetrospective({
   data,
+  id,
 }: {
   data: EditorialRetrospective;
+  id?: string;
 }) {
   return (
-    <section className="v3-review" aria-labelledby="special-retrospective">
+    <section id={id} className="v3-review" aria-labelledby="special-retrospective">
       <header className="v3-review__head">
         <p className="v3-review__kicker">{data.kicker}</p>
         <h2 id="special-retrospective">{data.title}</h2>
@@ -150,9 +152,9 @@ function SkillLinks({ skills }: { skills: EditorialSkillRef[] }) {
   );
 }
 
-export function SpecialNotes({ data }: { data: EditorialNotes }) {
+export function SpecialNotes({ data, id }: { data: EditorialNotes; id?: string }) {
   return (
-    <section className="v3-notes" aria-labelledby="special-notes">
+    <section id={id} className="v3-notes" aria-labelledby="special-notes">
       <div className="v3-notes__sheet">
         <div className="v3-notes__inner">
           <RegisterMarks />

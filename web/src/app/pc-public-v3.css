@@ -952,107 +952,6 @@
   font-weight: 400;
 }
 
-.pc-public-shell .v3-cover__art {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-width: 0;
-  min-height: 560px;
-  padding: 240px 40px 28px 0;
-}
-
-.pc-public-shell .v3-plate {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: #3276F9;
-  color: #FFFFFF;
-}
-
-.pc-public-shell .v3-plate__art {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
-}
-
-.pc-public-shell .v3-plate__art--banner {
-  display: none;
-  background-position: right center;
-}
-
-.pc-public-shell .v3-plate__grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 32px 32px;
-  pointer-events: none;
-}
-
-.pc-public-shell .v3-vellum {
-  position: relative;
-  z-index: 2;
-  margin-left: -32px;
-  padding: 20px 24px 8px;
-  background: rgba(250, 249, 246, 0.94);
-  border: 1px solid #14171F;
-  border-radius: 0;
-  transform: rotate(-1.2deg);
-}
-
-.pc-public-shell .v3-vellum__item {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 16px;
-  gap: 10px;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--v3-rule);
-}
-
-.pc-public-shell .v3-vellum__item:last-child {
-  border-bottom: 0;
-}
-
-.pc-public-shell .v2-theme-index {
-  font-family: var(--font-v3-mono);
-  font-size: 13px;
-  color: var(--v3-blue-deep);
-}
-
-.pc-public-shell .v3-vellum__text {
-  min-width: 0;
-}
-
-.pc-public-shell .v3-vellum__text strong {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-.pc-public-shell .v3-vellum__item:hover strong {
-  color: var(--v3-blue-deep);
-}
-
-.pc-public-shell .v3-vellum__text small {
-  display: block;
-  margin-top: 3px;
-  font-family: var(--font-v3-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--v3-ink-muted);
-}
-
-.pc-public-shell .v3-vellum__go {
-  color: var(--v3-blue-deep);
-}
-
 /* 期次页半高刊头 */
 /* ---------- 精读开页 ---------- */
 
@@ -3125,34 +3024,6 @@
 .pc-public-shell .v3-cover__actions { margin-top: 0; }
 .pc-public-shell .v3-btn-cover { justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; }
 .pc-public-shell .v3-btn-cover span { font-size: 14px; }
-.pc-public-shell .v3-cover__art { min-height: 0; padding: 220px 40px 0 28px; }
-.pc-public-shell .v3-plate { bottom: 76px; }
-.pc-public-shell .v3-cover__art--solo .v3-plate { bottom: 0; }
-.pc-public-shell .v3-plate__art { background-position: right top; background-size: auto 100%; }
-.pc-public-shell .v3-plate__label {
-  position: absolute;
-  top: 16px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-  font-family: var(--font-v3-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-.pc-public-shell .v3-vellum { margin-left: 0; padding: 18px 24px 14px; background: rgba(250, 249, 246, 0.96); box-shadow: 4px 5px 0 rgba(20, 23, 31, 0.16); }
-.pc-public-shell .v3-vellum__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--v3-rule); }
-.pc-public-shell .v3-vellum__head h2 { font-family: var(--font-v3-sans); font-size: 12px; font-weight: 700; color: #1A47B8; }
-.pc-public-shell .v3-vellum__count { flex-shrink: 0; font-size: 12px; color: var(--v3-ink-muted); }
-.pc-public-shell .v3-vellum__item { grid-template-columns: 24px minmax(0, 1fr) 14px; gap: 8px; padding: 9px 0; border-bottom-color: #E1E2E3; }
-.pc-public-shell .v2-theme-index { font-weight: 700; }
-.pc-public-shell .v3-vellum__text strong { font-size: 14px; font-weight: 500; }
-.pc-public-shell .v3-vellum__text small { margin-top: 0; }
 
 /* 精读 */
 .pc-public-shell .v3-readings .v3-text-link.v3-meta { color: var(--v3-ink-muted); font-family: var(--font-v3-sans); font-weight: 400; letter-spacing: 0; }
@@ -3425,7 +3296,6 @@
 
 @media (min-width: 1024px) and (max-width: 1279px) {
   .pc-public-shell .v3-cover__title { font-size: 56px; }
-  .pc-public-shell .v3-cover__art { padding-right: 24px; }
   .pc-public-shell .v3-lead { padding-right: 28px; }
   .pc-public-shell .v3-spread__side { padding-left: 28px; }
   .pc-public-shell .v3-lead__summary { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -3442,9 +3312,6 @@
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .pc-public-shell .v3-cover__art { padding: 200px 20px 0 16px; }
-  .pc-public-shell .v3-plate__label { left: 14px; right: 14px; font-size: 9.5px; letter-spacing: 0; }
-  .pc-public-shell .v3-vellum { padding: 16px 20px 12px; }
   .pc-public-shell .v3-tab__idx { padding: 0 4px 0 8px; font-size: 10.5px; }
   .pc-public-shell .v3-tab__shape { padding: 14px 12px; }
   .pc-public-shell .v3-tab__name { font-size: 16px; }
@@ -3609,9 +3476,6 @@
   .pc-public-shell .v3-cover__lead-label span { display: inline; margin: 0 0 0 10px; }
   .pc-public-shell .v2-home-hero__summary { font-size: 16px; line-height: 1.85; }
   .pc-public-shell .v3-btn-cover { flex: 1 1 auto; gap: 10px; padding: 0 14px; }
-  .pc-public-shell .v3-plate { position: relative; inset: auto; height: 160px; }
-  .pc-public-shell .v3-plate__art { display: none; }
-  .pc-public-shell .v3-plate__art--banner { display: block; }
   /* 精读 */
   .pc-public-shell .v3-spread { grid-template-columns: minmax(0, 1fr); }
   .pc-public-shell .v3-lead { padding: 0 0 28px; border-right: 0; }
@@ -3730,7 +3594,6 @@
   /* Figma 终稿对齐 */
   .pc-public-shell .v3-only-desk { display: none !important; }
   .pc-public-shell .v3-second__cat { display: inline-flex; }
-  .pc-public-shell .v3-cover__art { position: relative; top: auto; align-self: stretch; min-height: 0; }
   .pc-public-shell .v3-entries { grid-template-columns: minmax(0, 1fr); }
   .pc-public-shell .v3-header__side { gap: 12px; }
   .pc-public-shell .v3-header__issue { display: inline-block; padding: 2px 8px; background: #E1EAFC; color: #1A47B8; font-size: 12px; font-weight: 700; letter-spacing: 0; }
@@ -3754,13 +3617,6 @@
   .pc-public-shell .v2-home-hero__summary { font-size: 15px; line-height: 1.8; }
   .pc-public-shell .v3-cover__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .pc-public-shell .v3-btn-cover { gap: 6px; min-width: 0; padding: 0 6px; white-space: nowrap; }
-  .pc-public-shell .v3-cover__art { padding: 0; }
-  .pc-public-shell .v3-plate { bottom: auto; height: 156px; }
-  .pc-public-shell .v3-plate__label { top: 14px; left: 14px; right: 14px; border: 0; font-size: 10.5px; }
-  .pc-public-shell .v3-vellum { padding: 14px 20px 8px; transform: none; box-shadow: none; }
-  .pc-public-shell .v3-vellum__head { padding-bottom: 8px; }
-  .pc-public-shell .v3-vellum__item { grid-template-columns: 22px minmax(0, 1fr); min-height: 40px; padding: 6px 0; border-bottom: 0; }
-  .pc-public-shell .v3-vellum__text small, .pc-public-shell .v3-vellum__go { display: none; }
 
   .pc-public-shell .v3-readings .v3-section-head, .pc-public-shell .v3-methods .v3-section-head { flex-wrap: nowrap; }
   .pc-public-shell .v3-readings .v3-section-title, .pc-public-shell .v3-methods .v3-section-title { font-size: 20px; }

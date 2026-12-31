@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { validateBanner, withPublicBanner } from '../src/lib/banner-core.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(__dirname, '..');
@@ -63,7 +64,7 @@ function getLatestPublishedIssueHomePreview(store) {
   );
 
   return {
-    ...issue,
+    ...withPublicBanner(issue),
     article_count: articles.length,
     category_counts: countByCategory(articles),
     preview_articles: articles.slice(0, HOME_PREVIEW_ARTICLE_COUNT),
@@ -78,7 +79,7 @@ function getPublishedIssues(store) {
     .map((issue) => {
       const articles = getIssueArticles(store, issue);
       return {
-        ...issue,
+        ...withPublicBanner(issue),
         article_count: articles.length,
         category_counts: countByCategory(articles),
       };
@@ -133,6 +134,17 @@ function bakeStaticData() {
   const store = loadJson(STORE_PATH, loadJson(SEED_PATH, { issues: [], articles: [] }));
   const skillsData = loadJson(SKILLS_JSON_PATH, { skills: [] });
   const skills = skillsData.skills ?? [];
+
+  const bannerErrors = [];
+  for (const issue of store.issues.filter((i) => i.status !== 'draft')) {
+    const { errors, warnings } = validateBanner(issue);
+    bannerErrors.push(...errors.map((error) => `${issue.id}: ${error}`));
+    for (const warning of warnings) console.warn(`[static-export] ${issue.id}: ${warning}`);
+  }
+  if (bannerErrors.length > 0) {
+    console.error(`[static-export] Banner 配置无效\n${bannerErrors.join('\n')}`);
+    process.exit(1);
+  }
 
   if (fs.existsSync(STATIC_DATA_DIR)) {
     fs.rmSync(STATIC_DATA_DIR, { recursive: true, force: true });

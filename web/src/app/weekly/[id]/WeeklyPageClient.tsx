@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import Link from 'next/link';
 import type { Article, ArticleCategory, IssueDetail, IssueSummary } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 import { buildAppHref } from '@/lib/app-link';
+import { resolveBanner, resolveSpecialChapters, type SpecialChapter } from '@/lib/banner-core.mjs';
 import { filterArticlesByCategory, parseArticleCategory } from '@/lib/article-utils';
 import { estimateReadingMinutes, splitCoverSummaryParagraphs } from '@/lib/v2-content';
 import {
@@ -27,6 +28,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from '@/compo
 import { SpecialBadge } from '@/components/v3/SpecialBadge';
 import { SpecialNotes, SpecialRetrospective } from '@/components/v3/SpecialEditorial';
 import { SectionHead } from '@/components/v3/PrintMarks';
+import { MastheadArt, MastheadIndex, MastheadStamp, MastheadTrend } from '@/components/v3/banner/SpecialMasthead';
 
 function ArticleGrid({
   articles,
@@ -129,23 +131,61 @@ export function WeeklyPageClient({
   const grouped = new Set(sections.flatMap((section) => section.article_ids));
   // 后台后来加入、未归入分区的文章也要出现在「全部」里。
   const ungrouped = filtered.filter((article) => !grouped.has(article.id));
+  const banner = useMemo(() => resolveBanner(issue), [issue]);
+  const chapters = useMemo(() => resolveSpecialChapters(issue), [issue]);
+  const masthead = banner.template === 'special-2027';
+  const headline = resolveCoverHeadline(issue, issue.articles);
+  const chapterOf = (id: string) => chapters.find((chapter) => chapter.anchor === `chapter-${id}`);
+
+  // 客户端跳转时内容在 Suspense 之后挂载，路由自带的锚点定位会落空。
+  useEffect(() => {
+    const anchor = window.location.hash.slice(1);
+    if (!chapters.some((chapter) => chapter.anchor === anchor)) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(anchor)?.scrollIntoView({ behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [chapters]);
+
+  // 筛选状态下分区不渲染，先回到「全部」再定位。
+  const jumpToChapter = (event: MouseEvent<HTMLAnchorElement>, chapter: SpecialChapter) => {
+    if (!category || chapter.kind !== 'section') return;
+    event.preventDefault();
+    syncUrl(null);
+    requestAnimationFrame(() => {
+      window.location.hash = chapter.anchor;
+      document.getElementById(chapter.anchor)?.scrollIntoView();
+    });
+  };
 
   return (
     <div className="v2-page v3-weekly">
-      <section className={`v3-issue-head${special ? ' is-special' : ''}`}>
+      <section className={`v3-issue-head${special ? ' is-special' : ''}${masthead ? ' mb-mast' : ''}`}>
+        {masthead ? <MastheadStamp banner={banner} /> : null}
         <div className="v3-issue-head__copy">
           <p className="v3-issue-head__kicker">
             <i aria-hidden="true" />
-            {special ? <SpecialBadge issue={issue} variant="detail" /> : <b>ISSUE NO.{pad2(issue.issue_number)}</b>}
+            {special ? <SpecialBadge issue={issue} variant="detail" year={banner.year} /> : <b>ISSUE NO.{pad2(issue.issue_number)}</b>}
             {special ? (
-              <span>{issue.article_count} 篇新选文 · 2026 年度回顾</span>
+              <span>{issue.article_count} 篇新选文 · {banner.previousYear} 年度回顾</span>
             ) : (
               <span>· {issue.publish_date} 发布</span>
             )}
           </p>
-          <h1>
-            {formatIssueYearLabel(issue)} · {coverPhrase(resolveCoverHeadline(issue, issue.articles))}
-          </h1>
+          {masthead ? (
+            <h1>
+              <span className="mb-mast__name">
+                {formatIssueYearLabel(issue)}
+                <span className="v3-sr-only"> · </span>
+              </span>
+              <span className="mb-mast__phrase">{headline.lead}</span>
+              <span className="mb-mast__phrase">{coverPhrase(headline).slice(headline.lead.length)}</span>
+            </h1>
+          ) : (
+            <h1>
+              {formatIssueYearLabel(issue)} · {coverPhrase(resolveCoverHeadline(issue, issue.articles))}
+            </h1>
+          )}
           {summaryParagraphs.length > 0 ? (
             <div className="v3-issue-head__lead" id="issue-editorial">
               {visibleParagraphs.map((paragraph) => (
@@ -166,7 +206,9 @@ export function WeeklyPageClient({
             </button>
           ) : null}
         </div>
+        {masthead ? <MastheadTrend banner={banner} /> : null}
 
+        {masthead ? <MastheadArt banner={banner} /> : null}
         <aside className={`v3-facts${special ? ' is-special' : ''}`} aria-label={special ? '特刊信息' : '本期信息'}>
           <h2>{special ? 'SPECIAL FACTS · 特刊信息' : '本期信息 · ISSUE FACTS'}</h2>
           <strong className="v3-facts__total">收录 {issue.article_count} 篇</strong>
@@ -193,10 +235,11 @@ export function WeeklyPageClient({
             </Link>
           </div>
         </aside>
+        {masthead ? <MastheadIndex chapters={chapters} onJump={jumpToChapter} /> : null}
       </section>
 
       {issue.editorial_retrospective ? (
-        <SpecialRetrospective data={issue.editorial_retrospective} />
+        <SpecialRetrospective data={issue.editorial_retrospective} id="chapter-review" />
       ) : null}
 
       {special ? (
@@ -244,8 +287,8 @@ export function WeeklyPageClient({
         <div className="v3-special-sections" key="sections">
           {sections.map((section) =>
             section.articles.length === 0 ? null : (
-              <section key={section.id} className="v3-special-section">
-                <h2 className="v3-special-section__title">{section.title}</h2>
+              <section key={section.id} id={`chapter-${section.id}`} className="v3-special-section">
+                <h2 className="v3-special-section__title">{chapterOf(section.id)?.label ?? section.title}</h2>
                 <ArticleGrid articles={section.articles} issue={issue} weeklyFrom={weeklyFrom} />
               </section>
             ),
@@ -267,7 +310,7 @@ export function WeeklyPageClient({
       )}
 
       {issue.editorial_notes ? (
-        <SpecialNotes data={issue.editorial_notes} />
+        <SpecialNotes data={issue.editorial_notes} id="chapter-notes" />
       ) : null}
 
       <nav className="v3-issue-bar" aria-label="期次切换">
