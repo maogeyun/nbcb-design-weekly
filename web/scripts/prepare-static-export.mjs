@@ -94,6 +94,7 @@ function buildSearchIndex(store) {
         article,
         issue_number: issue.issue_number,
         issue_id: issue.id,
+        ...(issue.is_special ? { special_badge: issue.special_badge?.trim() || '跨年特刊' } : {}),
       });
     }
   }

@@ -11,6 +11,8 @@ export interface SearchHit {
   article: Article;
   issue_number: number;
   issue_id: string;
+  /** 仅特刊文章带此字段 */
+  special_badge?: string;
 }
 
 export interface SearchResults {

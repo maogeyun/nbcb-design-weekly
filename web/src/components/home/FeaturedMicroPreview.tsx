@@ -84,7 +84,7 @@ function toSides(data: ArticleInfographic): [MicroSide, MicroSide] {
       );
     case 'checklist':
       return halve(
-        data.items.slice(0, 4).map((item) => item.title),
+        data.items.slice(0, data.verbatim ? 5 : 4).map((item) => item.title),
         ['先核对', '再确认'],
       );
     case 'architecture':
@@ -136,11 +136,13 @@ export function FeaturedMicroPreview({
   keyPoints,
   articleId,
   issueNumber,
+  special = false,
 }: {
   infographic?: ArticleInfographic;
   keyPoints: ArticleKeyPoint[];
   articleId?: string;
   issueNumber?: number;
+  special?: boolean;
 }) {
   if (!infographic && keyPoints.length === 0) return null;
 
@@ -172,7 +174,9 @@ export function FeaturedMicroPreview({
       {infographic?.caption ? (
         <figcaption className="v3-micro__caption">
           <span>{infographic.caption}</span>
-          {issueNumber ? <span className="v3-micro__credit">MOYU WEEKLY / {pad2(issueNumber)}</span> : null}
+          {issueNumber ? (
+            <span className="v3-micro__credit">MOYU WEEKLY / {special ? 'SP' : pad2(issueNumber)}</span>
+          ) : null}
         </figcaption>
       ) : null}
     </figure>

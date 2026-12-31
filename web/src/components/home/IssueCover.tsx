@@ -3,7 +3,8 @@ import Link from 'next/link';
 import type { Article, IssueSummary } from '@/types';
 import { buildAppHref, type AppLinkContext } from '@/lib/app-link';
 import { formatIssueLabel } from '@/lib/v2-content';
-import { issueYear, pad2, resolveCoverHeadline, resolveCoverThemes } from '@/lib/v3-editorial';
+import { isSpecialIssue, issueYear, pad2, resolveCoverHeadline, resolveCoverThemes } from '@/lib/v3-editorial';
+import { SpecialBadge } from '@/components/v3/SpecialBadge';
 import { OCTOPUS_PATH } from '@/components/v3/octopus-path';
 import { RegisterMarks } from '@/components/v3/PrintMarks';
 import { ArrowUpRight } from '@/components/v3/V3Arrows';
@@ -42,11 +43,21 @@ const BANNER_ART = plateArtSrc(
   '16 14',
 );
 
-function PlateArt({ banner = false }: { banner?: boolean }) {
+/** 特刊移动版：章鱼缩小下移，给左上角单行标注留出纯色底。 */
+const SPECIAL_BANNER_ART = plateArtSrc(
+  [360, 160],
+  'xMaxYMid slice',
+  `${rings(290, 100, [70, 100, 130])}<path d="M290 -10V170M0 100H360" stroke-dasharray="3 5"/>`,
+  'translate(236 30) rotate(6 100 100) scale(0.23)',
+  '16 14',
+);
+
+function PlateArt({ banner = false, special = false }: { banner?: boolean; special?: boolean }) {
+  const art = banner ? (special ? SPECIAL_BANNER_ART : BANNER_ART) : PLATE_ART;
   return (
     <span
       className={`v3-plate__art${banner ? ' v3-plate__art--banner' : ''}`}
-      style={{ backgroundImage: `url("${banner ? BANNER_ART : PLATE_ART}")` }}
+      style={{ backgroundImage: `url("${art}")` }}
     />
   );
 }
@@ -67,22 +78,37 @@ export function IssueCover({
   const number = pad2(issue.issue_number);
   const headline = resolveCoverHeadline(issue, articles);
   const themes = resolveCoverThemes(issue, articles);
+  const special = isSpecialIssue(issue);
 
   return (
     <section className="v2-home-hero v3-cover">
       <div className="v3-cover__copy">
         <div className="v3-cover__top v3-only-desk">
           <p className="v3-meta v3-cover__meta">
-            VOL.{number} / {issue.publish_date} / {pad2(issue.article_count)} ESSAYS
+            {special ? 'SP' : `VOL.${number}`} / {issue.publish_date} / {pad2(issue.article_count)} ESSAYS
           </p>
           <p className="v3-cover__kicker">
             <i aria-hidden="true" />
-            {formatIssueLabel(issue)} · 编者按
+            {special ? <SpecialBadge issue={issue} variant="home" /> : null}
+            {special ? (
+              <span className="v3-special-edition">SPECIAL EDITION · 2027</span>
+            ) : (
+              <>
+                {formatIssueLabel(issue)} · 编者按
+              </>
+            )}
           </p>
         </div>
         <p className="v3-cover__kicker v3-cover__kicker--mob v3-only-mob">
           <i aria-hidden="true" />
-          VOL.{number} · {issue.publish_date} · {issue.article_count} 篇深度导读
+          {special ? <SpecialBadge issue={issue} variant="home" /> : null}
+          {special ? (
+            <span className="v3-special-edition">SPECIAL EDITION · 2027</span>
+          ) : (
+            <>
+              VOL.{number} · {issue.publish_date} · {issue.article_count} 篇深度导读
+            </>
+          )}
         </p>
         <h1 className="v3-cover__title">
           <span>{headline.lead}</span> <em>{headline.turn}</em>
@@ -107,18 +133,28 @@ export function IssueCover({
       <div className={`v3-cover__art${themes.length === 0 ? ' v3-cover__art--solo' : ''}`}>
         <div className="v3-plate" aria-hidden="true">
           <PlateArt />
-          <PlateArt banner />
+          <PlateArt banner special={special} />
           <span className="v3-plate__grid" />
           <span className="v3-plate__label">
-            <span>PLATE {number} / COBALT BLUE</span>
-            <span className="v3-only-desk">RISO PRINT · ED. {issueYear(issue)}</span>
+            {special ? (
+              <>
+                <span className="v3-only-desk">SPECIAL ED.</span>
+                <span className="v3-only-desk">2027</span>
+                <span className="v3-only-mob">SPECIAL ED. · 2027</span>
+              </>
+            ) : (
+              <>
+                <span>PLATE {number} / COBALT BLUE</span>
+                <span className="v3-only-desk">RISO PRINT · ED. {issueYear(issue)}</span>
+              </>
+            )}
           </span>
         </div>
         {themes.length > 0 ? (
           <aside className="v2-theme-panel v3-vellum" aria-label="本期阅读主线">
             <RegisterMarks />
             <div className="v3-vellum__head">
-              <h2>本期阅读主线 · ISSUE {number} INDEX</h2>
+              <h2>本期阅读主线 · {special ? 'SPECIAL EDITION INDEX' : `ISSUE ${number} INDEX`}</h2>
               <span className="v3-vellum__count v3-only-desk">{issue.article_count} 篇精读</span>
             </div>
             {themes.map((theme, index) => (

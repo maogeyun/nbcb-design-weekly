@@ -2,12 +2,19 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import type { ArticleCategory, IssueDetail, IssueSummary } from '@/types';
+import type { Article, ArticleCategory, IssueDetail, IssueSummary } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/constants';
 import { buildAppHref } from '@/lib/app-link';
 import { filterArticlesByCategory, parseArticleCategory } from '@/lib/article-utils';
 import { estimateReadingMinutes, splitCoverSummaryParagraphs } from '@/lib/v2-content';
-import { coverPhrase, formatIssueYearLabel, pad2, resolveCoverHeadline } from '@/lib/v3-editorial';
+import {
+  coverPhrase,
+  formatIssueNavLabel,
+  formatIssueYearLabel,
+  isSpecialIssue,
+  pad2,
+  resolveCoverHeadline,
+} from '@/lib/v3-editorial';
 import { preferredArticleSummary } from '@/lib/search-match';
 import {
   getServerSearchSnapshot,
@@ -17,6 +24,48 @@ import {
 } from '@/lib/url-state';
 import { V2CategoryChip } from '@/components/v2/V2CategoryChip';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from '@/components/v3/V3Arrows';
+import { SpecialBadge } from '@/components/v3/SpecialBadge';
+import { SpecialNotes, SpecialRetrospective } from '@/components/v3/SpecialEditorial';
+import { SectionHead } from '@/components/v3/PrintMarks';
+
+function ArticleGrid({
+  articles,
+  issue,
+  weeklyFrom,
+}: {
+  articles: Article[];
+  issue: IssueDetail;
+  weeklyFrom: 'archive' | 'home';
+}) {
+  return (
+    <div className="v2-filter-fade v2-article-grid v3-cross-grid">
+      {articles.map((article) => (
+        <Link
+          key={article.id}
+          className="v2-article-card v3-cell"
+          href={buildAppHref(`/article/${article.id}`, {
+            from: 'weekly',
+            issueId: issue.id,
+            issueNumber: issue.issue_number,
+            weeklyFrom,
+          })}
+        >
+          <span className="v3-cell__top">
+            <span className="v3-cell__num">{pad2(issue.articles.indexOf(article) + 1)}</span>
+            <V2CategoryChip category={article.category} />
+          </span>
+          <span className="v3-cell__meta">
+            {article.source_name} · {article.published_at} · 预计阅读{' '}
+            {estimateReadingMinutes(article.introduction)} 分钟
+          </span>
+          <h2>{article.title}</h2>
+          <p>{preferredArticleSummary(article)}</p>
+          <span className="v3-cell__go">阅读导读 <ArrowUpRight /></span>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export function WeeklyPageClient({
   issue,
@@ -72,15 +121,27 @@ export function WeeklyPageClient({
     (sum, article) => sum + estimateReadingMinutes(article.introduction),
     0,
   );
+  const special = isSpecialIssue(issue);
+  const sections = (issue.special_sections ?? []).map((section) => ({
+    ...section,
+    articles: filtered.filter((article) => section.article_ids.includes(article.id)),
+  }));
+  const grouped = new Set(sections.flatMap((section) => section.article_ids));
+  // 后台后来加入、未归入分区的文章也要出现在「全部」里。
+  const ungrouped = filtered.filter((article) => !grouped.has(article.id));
 
   return (
     <div className="v2-page v3-weekly">
-      <section className="v3-issue-head">
+      <section className={`v3-issue-head${special ? ' is-special' : ''}`}>
         <div className="v3-issue-head__copy">
           <p className="v3-issue-head__kicker">
             <i aria-hidden="true" />
-            <b>ISSUE NO.{pad2(issue.issue_number)}</b>
-            <span>· {issue.publish_date} 发布</span>
+            {special ? <SpecialBadge issue={issue} variant="detail" /> : <b>ISSUE NO.{pad2(issue.issue_number)}</b>}
+            {special ? (
+              <span>{issue.article_count} 篇新选文 · 2026 年度回顾</span>
+            ) : (
+              <span>· {issue.publish_date} 发布</span>
+            )}
           </p>
           <h1>
             {formatIssueYearLabel(issue)} · {coverPhrase(resolveCoverHeadline(issue, issue.articles))}
@@ -106,8 +167,8 @@ export function WeeklyPageClient({
           ) : null}
         </div>
 
-        <aside className="v3-facts" aria-label="本期信息">
-          <h2>本期信息 · ISSUE FACTS</h2>
+        <aside className={`v3-facts${special ? ' is-special' : ''}`} aria-label={special ? '特刊信息' : '本期信息'}>
+          <h2>{special ? 'SPECIAL FACTS · 特刊信息' : '本期信息 · ISSUE FACTS'}</h2>
           <strong className="v3-facts__total">收录 {issue.article_count} 篇</strong>
           <p className="v3-facts__cats">
             {CATEGORY_ORDER.map((key) => `${CATEGORY_LABELS[key]} ${issue.category_counts[key] ?? 0}`).join(
@@ -117,12 +178,14 @@ export function WeeklyPageClient({
           <div className="v3-actions">
             {prevIssue ? (
               <Link href={issueHref(prevIssue.id)} className="v2-btn v2-btn--ghost v2-btn--small">
-                <ArrowLeft />第 {prevIssue.issue_number} 期
+                <ArrowLeft />
+                {formatIssueNavLabel(prevIssue)}
               </Link>
             ) : null}
             {nextIssue ? (
               <Link href={issueHref(nextIssue.id)} className="v2-btn v2-btn--ghost v2-btn--small">
-                第 {nextIssue.issue_number} 期<ArrowRight />
+                {formatIssueNavLabel(nextIssue)}
+                <ArrowRight />
               </Link>
             ) : null}
             <Link href="/archive" className="v2-btn v2-btn--ghost v2-btn--small">
@@ -131,6 +194,16 @@ export function WeeklyPageClient({
           </div>
         </aside>
       </section>
+
+      {issue.editorial_retrospective ? (
+        <SpecialRetrospective data={issue.editorial_retrospective} />
+      ) : null}
+
+      {special ? (
+        <div className="v3-special-essays">
+          <SectionHead title={`本期 ${issue.article_count} 篇新选文`} en="NEW ESSAYS" />
+        </div>
+      ) : null}
 
       <div className="v2-toolbar-dock">
         <div className="v2-toolbar v2-toolbar--sticky">
@@ -167,34 +240,35 @@ export function WeeklyPageClient({
         <div className="v2-empty">
           本期暂无{category ? CATEGORY_LABELS[category] : ''}文章
         </div>
-      ) : (
-        <div className="v2-filter-fade v2-article-grid v3-cross-grid" key={category ?? 'all'}>
-          {filtered.map((article) => (
-            <Link
-              key={article.id}
-              className="v2-article-card v3-cell"
-              href={buildAppHref(`/article/${article.id}`, {
-                from: 'weekly',
-                issueId: issue.id,
-                issueNumber: issue.issue_number,
-                weeklyFrom,
-              })}
-            >
-              <span className="v3-cell__top">
-                <span className="v3-cell__num">{pad2(issue.articles.indexOf(article) + 1)}</span>
-                <V2CategoryChip category={article.category} />
-              </span>
-              <span className="v3-cell__meta">
-                {article.source_name} · {article.published_at} · 预计阅读{' '}
-                {estimateReadingMinutes(article.introduction)} 分钟
-              </span>
-              <h2>{article.title}</h2>
-              <p>{preferredArticleSummary(article)}</p>
-              <span className="v3-cell__go">阅读导读 <ArrowUpRight /></span>
-            </Link>
-          ))}
+      ) : !category && (issue.special_sections?.length ?? 0) > 0 ? (
+        <div className="v3-special-sections" key="sections">
+          {sections.map((section) =>
+            section.articles.length === 0 ? null : (
+              <section key={section.id} className="v3-special-section">
+                <h2 className="v3-special-section__title">{section.title}</h2>
+                <ArticleGrid articles={section.articles} issue={issue} weeklyFrom={weeklyFrom} />
+              </section>
+            ),
+          )}
+          {ungrouped.length > 0 ? (
+            <section className="v3-special-section">
+              <h2 className="v3-special-section__title">其他文章</h2>
+              <ArticleGrid articles={ungrouped} issue={issue} weeklyFrom={weeklyFrom} />
+            </section>
+          ) : null}
         </div>
+      ) : (
+        <ArticleGrid
+          key={category ?? 'all'}
+          articles={filtered}
+          issue={issue}
+          weeklyFrom={weeklyFrom}
+        />
       )}
+
+      {issue.editorial_notes ? (
+        <SpecialNotes data={issue.editorial_notes} />
+      ) : null}
 
       <nav className="v3-issue-bar" aria-label="期次切换">
         {prevIssue ? (

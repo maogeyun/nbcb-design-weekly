@@ -17,6 +17,7 @@ export interface BreadcrumbPageData {
   issueNumber?: number;
   issueId?: string;
   issueYear?: string;
+  issueLabel?: string;
   title?: string;
   skillName?: string;
   skillCategory?: SkillCategory;
@@ -28,11 +29,15 @@ export interface ResolveBreadcrumbsInput {
   pageData?: BreadcrumbPageData | null;
 }
 
-function resolveWeeklyBreadcrumbs(issueNumber: number, year?: string): BreadcrumbItem[] {
+function resolveWeeklyBreadcrumbs(
+  issueNumber: number,
+  year?: string,
+  issueLabel?: string,
+): BreadcrumbItem[] {
   return [
     HOME_CRUMB,
     { ...ARCHIVE_CRUMB, label: '往期归档' },
-    { label: `${year ? `${year} 年` : ''}第 ${issueNumber} 期` },
+    { label: issueLabel?.trim() || `${year ? `${year} 年` : ''}第 ${issueNumber} 期` },
   ];
 }
 
@@ -41,6 +46,7 @@ function resolveArticleBreadcrumbs(
   issueNumber: number,
   issueId: string,
   title: string,
+  issueLabel?: string,
 ): BreadcrumbItem[] {
   const titleCrumb: BreadcrumbItem = {
     label: truncateBreadcrumbLabel(title),
@@ -53,7 +59,7 @@ function resolveArticleBreadcrumbs(
 
   const weeklyFrom = ctx.weeklyFrom ?? (ctx.from === 'archive' ? 'archive' : 'home');
   const issueCrumb: BreadcrumbItem = {
-    label: `第 ${issueNumber} 期`,
+    label: issueLabel?.trim() || `第 ${issueNumber} 期`,
     href: buildAppHref(`/weekly/${issueId}`, {
       from: weeklyFrom === 'archive' ? 'archive' : 'home',
     }),
@@ -94,7 +100,7 @@ export function resolveBreadcrumbs({
   if (weeklyMatch) {
     const issueNumber = pageData?.issueNumber;
     if (issueNumber == null) return null;
-    return resolveWeeklyBreadcrumbs(issueNumber, pageData?.issueYear);
+    return resolveWeeklyBreadcrumbs(issueNumber, pageData?.issueYear, pageData?.issueLabel);
   }
 
   const skillMatch = path.match(/^\/skills\/([^/]+)$/);
@@ -123,7 +129,7 @@ export function resolveBreadcrumbs({
     if (issueNumber == null || !issueId || !title) {
       return null;
     }
-    return resolveArticleBreadcrumbs(ctx, issueNumber, issueId, title);
+    return resolveArticleBreadcrumbs(ctx, issueNumber, issueId, title, pageData?.issueLabel);
   }
 
   return null;

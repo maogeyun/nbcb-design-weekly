@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { getStaticIssueParams } from '@/lib/static-params';
 import { getIssueById, getPublishedIssues } from '@/lib/store';
 import { formatIssueLabel } from '@/lib/v2-content';
-import { issueYear } from '@/lib/v3-editorial';
+import { formatIssueYearLabel, issueYear, isSpecialIssue } from '@/lib/v3-editorial';
 import { pageTitle } from '@/lib/page-title';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { WeeklyPageClient } from './WeeklyPageClient';
@@ -51,7 +51,12 @@ export default async function WeeklyPage({
   return (
     <Suspense>
       <BreadcrumbPageData
-        data={{ issueNumber: issue.issue_number, issueId: issue.id, issueYear: issueYear(issue) }}
+        data={{
+          issueNumber: issue.issue_number,
+          issueId: issue.id,
+          issueYear: issueYear(issue),
+          issueLabel: isSpecialIssue(issue) ? formatIssueYearLabel(issue) : undefined,
+        }}
       />
       <WeeklyPageClient
         issue={issue}

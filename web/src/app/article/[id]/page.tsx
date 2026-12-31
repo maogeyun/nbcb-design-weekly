@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { getStaticArticleParams } from '@/lib/static-params';
 import { getIssueById, getPublishedArticleById } from '@/lib/store';
 import { pageTitle } from '@/lib/page-title';
+import { specialBadgeLabel } from '@/lib/v3-editorial';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { ArticlePageClient } from './ArticlePageClient';
 
@@ -39,12 +40,15 @@ export default async function ArticlePage({
     notFound();
   }
 
+  const specialLabel = specialBadgeLabel(issue) ?? undefined;
+
   return (
     <Suspense>
       <BreadcrumbPageData
         data={{
           issueNumber: issue.issue_number,
           issueId: article.issue_id,
+          issueLabel: specialLabel,
           title: article.title,
         }}
       />
@@ -53,6 +57,7 @@ export default async function ArticlePage({
         issueId={article.issue_id}
         issueNumber={issue.issue_number}
         issueTitle={issue.title}
+        specialLabel={specialLabel}
         issueArticles={issue.articles}
       />
     </Suspense>

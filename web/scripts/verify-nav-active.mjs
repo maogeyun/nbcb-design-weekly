@@ -1,6 +1,6 @@
 import { resolveNavKey } from '../src/lib/nav-active.ts';
 
-const latestIssueId = 'issue-6';
+const latestIssueId = 'issue-7';
 
 const cases = [
   { path: '/', expected: '/weekly/current' },
@@ -8,20 +8,20 @@ const cases = [
   { path: '/weekly/current/', expected: '/weekly/current' },
   { path: '/archive', expected: '/archive' },
   { path: '/archive/', expected: '/archive' },
-  { path: '/weekly/issue-6', expected: '/weekly/current' },
-  { path: '/weekly/issue-6/', expected: '/weekly/current' },
+  { path: '/weekly/issue-7', expected: '/weekly/current' },
+  { path: '/weekly/issue-7/', expected: '/weekly/current' },
   { path: '/weekly/issue-1', expected: '/archive' },
-  { path: '/weekly/issue-5/', expected: '/archive' },
-  { path: '/article/art-c489', expected: '/weekly/current' },
-  { path: '/article/art-c489/', expected: '/weekly/current' },
+  { path: '/weekly/issue-6/', expected: '/archive' },
+  { path: '/article/art-c701', expected: '/weekly/current' },
+  { path: '/article/art-c701/', expected: '/weekly/current' },
   {
     path: '/article/art-001/',
     context: { issueId: 'issue-1' },
     expected: '/archive',
   },
   {
-    path: '/article/art-c489/',
-    context: { issueId: 'issue-6' },
+    path: '/article/art-c701/',
+    context: { issueId: 'issue-7' },
     expected: '/weekly/current',
   },
   {
@@ -50,7 +50,7 @@ for (const item of cases) {
   }
 }
 
-const pendingLatest = resolveNavKey('/weekly/issue-6/', null);
+const pendingLatest = resolveNavKey('/weekly/issue-7/', null);
 if (pendingLatest !== null) {
   failed += 1;
   console.error('[nav-active] latest issue should stay unselected before id loads');

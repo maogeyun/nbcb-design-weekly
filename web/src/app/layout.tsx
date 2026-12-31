@@ -4,7 +4,7 @@ import { PublicShell } from '@/components/layout/PublicShell';
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
 import { getPublishedIssues } from '@/lib/store';
 import { getSkills } from '@/lib/skills-store';
-import { issueYear, type ShellStats } from '@/lib/v3-editorial';
+import { isSpecialIssue, issueYear, type ShellStats } from '@/lib/v3-editorial';
 import './globals.css';
 import './pc-public-v3.css';
 
@@ -14,6 +14,7 @@ function getShellStats(): ShellStats {
     id: issue.id,
     number: issue.issue_number,
     year: issueYear(issue),
+    special: isSpecialIssue(issue),
   }));
   return {
     latest: issues[0] ?? null,

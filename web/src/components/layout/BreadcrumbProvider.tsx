@@ -44,7 +44,7 @@ export function BreadcrumbPageData({ data }: { data: BreadcrumbPageData }) {
   useEffect(() => {
     setPageData(data);
     return () => setPageData(null);
-  }, [data.issueNumber, data.issueId, data.title, setPageData]);
+  }, [data.issueNumber, data.issueId, data.issueLabel, data.title, setPageData]);
 
   return null;
 }

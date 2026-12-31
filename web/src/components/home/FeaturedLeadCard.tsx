@@ -13,9 +13,10 @@ interface FeaturedLeadCardProps {
   article: Article;
   issueId: string;
   issueNumber: number;
+  special?: boolean;
 }
 
-export function FeaturedLeadCard({ article, issueId, issueNumber }: FeaturedLeadCardProps) {
+export function FeaturedLeadCard({ article, issueId, issueNumber, special }: FeaturedLeadCardProps) {
   const href = buildAppHref(`/article/${article.id}`, { from: 'home', issueId, issueNumber });
   const minutes = estimateReadingMinutes(article.introduction);
 
@@ -47,6 +48,7 @@ export function FeaturedLeadCard({ article, issueId, issueNumber }: FeaturedLead
         keyPoints={resolveKeyPoints(article)}
         articleId={article.id}
         issueNumber={issueNumber}
+        special={special}
       />
     </article>
   );
