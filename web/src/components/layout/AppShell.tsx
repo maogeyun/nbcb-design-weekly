@@ -1,5 +1,7 @@
 'use client';
 
+import { LocaleSwitcher } from './LocaleSwitcher';
+import { useI18n } from '@/components/providers/I18nProvider';
 import Link from 'next/link';
 import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -7,7 +9,6 @@ import { MobileTabBar } from './MobileTabBar';
 import { PageFooter } from './PageFooter';
 import { BreadcrumbBar } from './BreadcrumbBar';
 import { BreadcrumbProvider, useBreadcrumbContextPageData } from './BreadcrumbProvider';
-import { SITE_NAME } from '@/lib/constants';
 import { fetchLatestIssueId } from '@/lib/public-data-client';
 import { resolveNavKey } from '@/lib/nav-active';
 import { normalizePathname } from '@/lib/path';
@@ -37,8 +38,9 @@ function HeaderNav({
   selectedKey: ReturnType<typeof resolveNavKey>;
   skillCount: number;
 }) {
+  const { t } = useI18n();
   return (
-    <nav className="pc-public-header__nav" aria-label="主导航" suppressHydrationWarning>
+    <nav className="pc-public-header__nav" aria-label={t('主导航')} suppressHydrationWarning>
       {NAV_ITEMS.map((item) => {
         const isActive = item.key === selectedKey;
         const href = item.key === '/weekly/current' ? '/' : item.key;
@@ -50,7 +52,7 @@ function HeaderNav({
             aria-current={isActive ? 'page' : undefined}
             suppressHydrationWarning
           >
-            {item.key === '/skills' ? `${item.label}(${skillCount})` : item.label}
+            {item.key === '/skills' ? `${t(item.label)}(${skillCount})` : t(item.label)}
           </Link>
         );
       })}
@@ -91,6 +93,7 @@ function Spine({
   path: string;
   onOpenSearch: () => void;
 }) {
+  const { t } = useI18n();
   const issue = useCurrentIssue(stats, path);
   const pageIssueId = useBreadcrumbContextPageData()?.issueId;
   // 文章所属期次在挂载后才确定，此前不套用最新一期的徽章。
@@ -98,7 +101,7 @@ function Spine({
     path.startsWith('/article/') && issue?.id !== pageIssueId ? undefined : issue?.badgeVariant;
   const number = issue ? (issue.special ? 'SP' : pad2(issue.number)) : '';
   return (
-    <aside className="v3-spine" aria-label="书脊">
+    <aside className="v3-spine" aria-label={t('书脊')}>
       <span
         className={`v3-spine__number${issue?.special ? ' v3-spine__number--special' : ''}`}
         aria-hidden="true"
@@ -140,6 +143,7 @@ export function AppShell({
   children: React.ReactNode;
   stats: ShellStats;
 }) {
+  const { t, locale, siteName } = useI18n();
   const pathname = usePathname();
   const path = normalizePathname(pathname);
   const isAdmin = path.startsWith('/admin');
@@ -216,7 +220,7 @@ export function AppShell({
   return (
     <BreadcrumbProvider>
       <PublicToastProvider>
-        <div className={`pc-public-shell v3-shell${isHome ? ' v3-shell--home' : ''}`}>
+        <div className={`pc-public-shell v3-shell${isHome ? ' v3-shell--home' : ''}`} data-locale={locale}>
           <PaperGrain />
           <Spine stats={stats} path={path} onOpenSearch={openSearch} />
           <div className="pc-public-shell__frame v3-main">
@@ -226,17 +230,19 @@ export function AppShell({
                 <header className="pc-public-header">
                   <Link
                     href="/"
-                    aria-label={SITE_NAME}
+                    aria-label={siteName}
                     className="pc-public-header__brand"
                     suppressHydrationWarning
                   >
                     <BrandIcon size={36} />
-                    <span className="v3-brand-name">{SITE_NAME}</span>
-                    <span className="v3-brand-en" aria-hidden="true">
-                      MOYU
-                      <br />
-                      WEEKLY
-                    </span>
+                    <span className="v3-brand-name">{siteName}</span>
+                    {locale === 'en' ? null : (
+                      <span className="v3-brand-en" aria-hidden="true">
+                        MOYU
+                        <br />
+                        WEEKLY
+                      </span>
+                    )}
                   </Link>
                   <div className="v3-header__side">
                     <Suspense
@@ -254,12 +260,13 @@ export function AppShell({
                       className="pc-public-header__search"
                       onClick={openSearch}
                       aria-haspopup="dialog"
-                      aria-label="打开全站搜索"
+                      aria-label={t('打开全站搜索')}
                     >
                       <IconSearch size={18} />
-                      <span className="pc-public-header__search-placeholder">搜索</span>
+                      <span className="pc-public-header__search-placeholder">{t('搜索')}</span>
                       <kbd className="pc-public-header__search-kbd">{shortcutLabel}</kbd>
                     </button>
+                    <LocaleSwitcher />
                   </div>
                 </header>
               </div>

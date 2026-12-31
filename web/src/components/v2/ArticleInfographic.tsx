@@ -1,7 +1,8 @@
 'use client';
 
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { ArticleInfographic as ArticleInfographicData } from '@/types';
-import { INFOGRAPHIC_LABELS, pad2 } from '@/lib/v3-editorial';
+import { pad2 } from '@/lib/v3-editorial';
 import { RegisterMarks } from '@/components/v3/PrintMarks';
 
 function FlowArrow() {
@@ -156,6 +157,7 @@ function renderInfographicBody(data: ArticleInfographicData) {
 }
 
 export function ArticleInfographic({ data }: { data: ArticleInfographicData }) {
+  const i18n = useI18n();
   return (
     <section
       className={`v2-infographic${data.verbatim ? ' v3-infographic--verbatim' : ''}`}
@@ -166,7 +168,7 @@ export function ArticleInfographic({ data }: { data: ArticleInfographicData }) {
           <span className="v3-fig-no">FIG. 01 — </span>
           {data.title}
         </h2>
-        <span className="v2-infographic__type">{INFOGRAPHIC_LABELS[data.type]}</span>
+        <span className="v2-infographic__type">{i18n.infographic(data.type)}</span>
       </div>
       <div className="v3-infographic__body">{renderInfographicBody(data)}</div>
       {data.caption ? <p className="v2-infographic__caption">{data.caption}</p> : null}

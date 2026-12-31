@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/components/providers/I18nProvider';
 import { Children, Fragment, isValidElement, useState, type CSSProperties, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -185,6 +186,7 @@ function CompareCard({
 }
 
 function SkillTemplateBlock({ chunk, section }: { chunk: SkillTemplateChunk; section: SkillSection }) {
+  const { t, htmlLang } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -204,12 +206,12 @@ function SkillTemplateBlock({ chunk, section }: { chunk: SkillTemplateChunk; sec
         <span>{section.title}</span>
       </h2>
       <section className="v2-skill-template" aria-label={chunk.title}>
-        <div className="v2-skill-template__head">
-          <span className="v3-template__label">TEMPLATE · 可直接复用模板</span>
+        <div className="v2-skill-template__head" lang={htmlLang}>
+          <span className="v3-template__label">{t('TEMPLATE · 可直接复用模板')}</span>
           <div className="v2-skill-template__actions">
             <span className="v3-template__tag">Markdown</span>
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
-              {copied ? '已复制' : '复制模板'}
+              {copied ? t('已复制') : t('复制模板')}
             </button>
           </div>
         </div>
@@ -223,9 +225,9 @@ function SkillTemplateBlock({ chunk, section }: { chunk: SkillTemplateChunk; sec
   );
 }
 
-export function SkillBody({ outline }: { outline: SkillOutline }) {
+export function SkillBody({ outline, lang }: { outline: SkillOutline; lang?: string }) {
   return (
-    <div className="v2-read-body v3-skill-body">
+    <div className="v2-read-body v3-skill-body" lang={lang}>
       {outline.blocks.map((block, index) => {
         switch (block.type) {
           case 'template':

@@ -1,14 +1,24 @@
 import type { Skill } from '@/types';
-import { SKILL_CATEGORY_LABELS } from '@/lib/constants';
+import type { Locale } from '@/lib/i18n/locale';
+import { getI18n } from '@/lib/i18n/translate';
 
 /** 详情页「技能信息」已使用的适用角色，列表卡复用同一真实字段。 */
 export const SKILL_APPLICABLE_ROLE = '设计 / 产品';
 
 const TEMPLATE_HEADING_RE = /^(#{1,3})\s+(.+?)\s*$/;
-const TEMPLATE_TITLE_RE = /(交付模板|输出模板)/;
+const TEMPLATE_TITLE_RES = [
+  /(交付模板|输出模板)/,
+  /\b(?:output|deliverables?|delivery|report|reusable)\s+(?:format\s+)?templates?\b/i,
+  /(?:出力|納品|成果物|アウトプット|レポート|再利用)(?:用)?(?:の)?(?:テンプレート|雛形|ひな形)/,
+];
 
-export function skillApplicabilityLabel(skill: Pick<Skill, 'category'>): string {
-  return `${SKILL_CATEGORY_LABELS[skill.category]} · ${SKILL_APPLICABLE_ROLE}`;
+/** 中英日三语的「交付 / 输出模板」标题。 */
+export function isTemplateHeading(title: string): boolean {
+  return TEMPLATE_TITLE_RES.some((pattern) => pattern.test(title));
+}
+
+export function skillApplicabilityLabel(skill: Pick<Skill, 'category'>, locale: Locale = 'zh'): string {
+  return getI18n(locale).applicability(skill.category);
 }
 
 export interface SkillMarkdownChunk {
@@ -43,7 +53,7 @@ export function splitSkillContent(content: string): SkillContentChunk[] {
     const line = lines[index] ?? '';
     const headingMatch = TEMPLATE_HEADING_RE.exec(line);
     const title = headingMatch?.[2]?.replace(/#+\s*$/, '').trim() ?? '';
-    if (headingMatch && TEMPLATE_TITLE_RE.test(title)) {
+    if (headingMatch && isTemplateHeading(title)) {
       flushMarkdown();
       const level = headingMatch[1].length;
       const bodyLines: string[] = [];
@@ -78,7 +88,6 @@ export function skillTemplateCopyText(chunk: SkillTemplateChunk): string {
 }
 
 /** 下载按钮带上真实文件后缀，例如「下载 Skill (.md)」。 */
-export function skillDownloadLabel(filename?: string): string {
-  const ext = filename?.match(/\.[a-z0-9]+$/i)?.[0];
-  return ext ? `下载 Skill (${ext.toLowerCase()})` : '下载 Skill';
+export function skillDownloadLabel(filename?: string, locale: Locale = 'zh'): string {
+  return getI18n(locale).download(filename);
 }

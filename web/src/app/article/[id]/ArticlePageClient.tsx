@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocalizedArticle, useLocalizedArticles, useI18n, useLocaleOverlay, useLocalizedSkills } from '@/components/providers/I18nProvider';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -27,12 +28,12 @@ import { FeaturedArticleCard } from '@/components/home/FeaturedArticleCard';
 import { ArrowLeft, ArrowRight } from '@/components/v3/V3Arrows';
 
 export function ArticlePageClient({
-  article,
+  article: rawArticle,
   issueId,
   issueNumber,
-  issueTitle,
-  specialLabel,
-  issueArticles,
+  issueTitle: rawIssueTitle,
+  specialLabel: rawSpecialLabel,
+  issueArticles: rawIssueArticles,
 }: {
   article: Article;
   issueId: string;
@@ -41,8 +42,19 @@ export function ArticlePageClient({
   specialLabel?: string;
   issueArticles: Article[];
 }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const issueArticles = useLocalizedArticles(rawIssueArticles);
+  const article = useLocalizedArticle(rawArticle);
   const searchParams = useSearchParams();
-  const backLabel = specialLabel ? `返回${specialLabel}` : `返回第 ${issueNumber} 期`;
+  const overlay = useLocaleOverlay();
+  const issueText = (field: 'title' | 'special_badge', base: string) => {
+    const value = overlay.issues[issueId]?.[field];
+    return i18n.issueText(typeof value === 'string' && value.trim() ? value : base);
+  };
+  const issueTitle = issueText('title', rawIssueTitle);
+  const specialLabel = rawSpecialLabel ? issueText('special_badge', rawSpecialLabel) : rawSpecialLabel;
+  const backLabel = t('返回{label}', { label: specialLabel || i18n.issue(issueNumber) });
   const ctx = parseBreadcrumbContext(searchParams);
   const weeklyFrom =
     ctx.from === 'weekly' && ctx.weeklyFrom === 'archive'
@@ -51,14 +63,19 @@ export function ArticlePageClient({
         ? 'archive'
         : 'home';
 
-  const [skills, setSkills] = useState<Skill[]>([]);
+  const [rawSkills, setSkills] = useState<Skill[]>([]);
+  const skills = useLocalizedSkills(rawSkills);
   const [copied, setCopied] = useState(false);
   const keyPoints = resolveKeyPoints(article);
   const focusTags = resolveFocusTags(article);
   const infographic = resolveInfographic(article);
   const uedTakeaway = resolveUedTakeaway(article);
   const headings = extractMarkdownHeadings(article.introduction);
-  const relatedPreview = resolveRelatedSkills(article, skills);
+  // 只有文章有译文时，仍按原文匹配相关技能。
+  const relatedPreview =
+    Object.keys(overlay.skills).length > 0
+      ? resolveRelatedSkills(article, skills)
+      : resolveRelatedSkills(rawArticle, rawSkills);
   const skillCodes = useMemo(() => buildSkillCodes(skills), [skills]);
 
   useEffect(() => {
@@ -111,12 +128,12 @@ export function ArticlePageClient({
             <V2CategoryChip category={article.category} />
             <strong className="v3-source">{article.source_name}</strong>
             <span>
-              · {article.published_at} · 预计阅读 {estimateReadingMinutes(article.introduction)} 分钟
+              · {i18n.date(article.published_at)} · {i18n.readTime(estimateReadingMinutes(article.introduction))}
             </span>
           </div>
           <div className="v2-home-hero__actions v3-actions">
             <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={handleCopy}>
-              {copied ? '已复制' : '复制链接'}
+              {copied ? t('已复制') : t('复制链接')}
             </button>
             <ReadOriginalButton
               url={article.original_url}
@@ -143,8 +160,8 @@ export function ArticlePageClient({
         <article className="v2-read-card">
           <div className="v2-read-stack">
             {keyPoints.length > 0 ? (
-              <section className="v2-article-keypoints" aria-label="核心要点">
-                <BlockTitle title="核心要点" en="KEY TAKEAWAYS" />
+              <section className="v2-article-keypoints" aria-label={t('核心要点')}>
+                <BlockTitle title={t('核心要点')} en="KEY TAKEAWAYS" />
                 <div className="v2-keypoint-grid">
                   {keyPoints.map((point, index) => (
                     <article key={`${point.title}-${index}`} className="v2-keypoint-card">
@@ -163,12 +180,12 @@ export function ArticlePageClient({
 
             <section className="v2-article-guide">
               <div>
-                <BlockTitle title="导读正文" en="SUMMARY" muted />
+                <BlockTitle title={t('导读正文')} en="SUMMARY" muted />
                 <ArticleBody content={article.introduction} />
               </div>
               {uedTakeaway ? (
                 <aside className="v2-takeaway">
-                  <BlockTitle title="设计落地启示" en="DESIGN TAKEAWAY" />
+                  <BlockTitle title={t('设计落地启示')} en="DESIGN TAKEAWAY" />
                   <p>{uedTakeaway}</p>
                 </aside>
               ) : null}
@@ -181,7 +198,7 @@ export function ArticlePageClient({
             ) : null}
             {article.link_status === 'link_broken' ? (
               <p className="v2-page-desc">
-                原文链接暂时无法访问，您可复制链接后手动打开：
+                {t('原文链接暂时无法访问，您可复制链接后手动打开：')}
                 <br />
                 {article.original_url}
               </p>
@@ -189,7 +206,7 @@ export function ArticlePageClient({
 
             <div className="v2-read-cta">
               <div>
-                <strong>原文出处：{article.source_name}</strong>
+                <strong>{t('原文出处：{source}', { source: article.source_name })}</strong>
                 <div className="v2-section-meta">{article.original_url}</div>
               </div>
               <ReadOriginalButton
@@ -206,7 +223,7 @@ export function ArticlePageClient({
         <aside className="v2-featured-stack v3-rail">
           {headings.length > 0 ? (
             <section className="v2-side-card">
-              <h2>本文目录</h2>
+              <h2>{t('本文目录')}</h2>
               {headings.map((heading) => (
                 <a key={heading.id} href={`#${heading.id}`} className="v2-toc-link">
                   {heading.text}
@@ -216,7 +233,7 @@ export function ArticlePageClient({
           ) : null}
           {relatedPreview.length > 0 ? (
             <section className="v2-side-card">
-              <h2>同主题技能</h2>
+              <h2>{t('同主题技能')}</h2>
               <p className="v3-rail__sub">RELATED METHODS · {pad2(relatedPreview.length)}</p>
               {relatedPreview.map((skill) => (
                 <RelatedSkill key={skill.id} skill={skill} code={skillCodes[skill.id]} showStage />
@@ -229,7 +246,7 @@ export function ArticlePageClient({
       <div className="v2-pager">
         {prev ? (
           <Link href={articleHref(prev)}>
-            <span><ArrowLeft /> 返回上一篇</span>
+            <span><ArrowLeft /> {t('返回上一篇')}</span>
             <strong>{prev.title}</strong>
           </Link>
         ) : (
@@ -240,7 +257,7 @@ export function ArticlePageClient({
         )}
         {next ? (
           <Link href={articleHref(next)} className="v3-pager__next">
-            <span>下一篇 <ArrowRight /></span>
+            <span>{t('下一篇')} <ArrowRight /></span>
             <strong>{next.title}</strong>
           </Link>
         ) : (
@@ -251,7 +268,7 @@ export function ArticlePageClient({
       {relatedReading.length > 0 ? (
         <section>
           <SectionHead
-            title="本期延伸阅读"
+            title={t('本期延伸阅读')}
             en="Further reading"
             extra={
               prev ? (

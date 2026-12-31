@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/i18n/locale';
 import type { Skill, SkillCategory } from '@/types';
 import { SKILL_CATEGORY_ORDER } from '@/lib/constants';
 import {
@@ -25,14 +26,14 @@ export function filterSkillsByCategory(
   return skills.filter((skill) => skill.category === category);
 }
 
-export function filterSkillsByKeyword(skills: Skill[], keyword: string): Skill[] {
+export function filterSkillsByKeyword(skills: Skill[], keyword: string, locale: Locale = 'zh'): Skill[] {
   const q = keyword.trim();
   if (!q) return [];
 
   return skills
     .map((skill, index) => ({
       skill,
-      rank: matchRank(skillSearchFields(skill), q),
+      rank: matchRank(skillSearchFields(skill, locale), q, locale),
       index,
     }))
     .filter((item) => item.rank > 0)

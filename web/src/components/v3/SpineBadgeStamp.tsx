@@ -1,11 +1,12 @@
 'use client';
 
+import type { MessageKey } from '@/lib/i18n/messages';
+import { useI18n } from '@/components/providers/I18nProvider';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import {
   BUBBLE_DURATION_MS,
   COMBO_WINDOW_MS,
   IDLE_COMBO,
-  SPINE_BADGE_META,
   SPINE_BADGE_VARIANTS,
   advanceCombo,
   immediateComboAction,
@@ -58,7 +59,7 @@ export function useSpineBadgeCategory(category: string | null | undefined) {
 const MOTION_MS = 380;
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
-const SOURCE_LABELS: Record<SpineBadgeSource, string> = {
+const SOURCE_LABELS: Record<SpineBadgeSource, MessageKey> = {
   session: '本次试戴',
   time: '时间彩蛋',
   issue: '本期专属',
@@ -115,8 +116,9 @@ function DrawerItem({
   active: boolean;
   onPick: (variant: SpineBadgeVariant) => void;
 }) {
+  const { badge } = useI18n();
   const [playing, play] = useMotion();
-  const { label } = SPINE_BADGE_META[variant];
+  const { label } = badge(variant);
   return (
     <li>
       <button
@@ -151,6 +153,8 @@ export function SpineBadgeStamp({
   issueCount: number;
   onOpenSearch: () => void;
 }) {
+  const i18n = useI18n();
+  const { t } = i18n;
   const category = useSyncExternalStore(subscribeCategory, getCategory, getServerCategory);
   const [timeBadge, setTimeBadge] = useState<SpineBadgeVariant | null>(null);
   // 只存在内存里：站内切换页面保留，刷新即恢复自动规则。
@@ -176,7 +180,7 @@ export function SpineBadgeStamp({
     category,
     pathname: path,
   });
-  const meta = SPINE_BADGE_META[variant];
+  const meta = i18n.badge(variant);
 
   // 时间规则只在挂载后判定，保证静态 HTML 与首次渲染一致。
   useEffect(() => {
@@ -310,7 +314,7 @@ export function SpineBadgeStamp({
         ref={buttonRef}
         type="button"
         className={`v3-spine__stamp${shaking ? ' is-shaking' : ''}`}
-        aria-label={`摸鱼徽章：${meta.label}`}
+        aria-label={t('摸鱼徽章：{label}', { label: meta.label })}
         aria-expanded={drawerOpen ? true : undefined}
         aria-controls={drawerOpen ? drawerId : undefined}
         data-source={source}
@@ -328,7 +332,7 @@ export function SpineBadgeStamp({
             type="button"
             className={`v3-spine-bubble v3-spine-bubble--${bubble.kind}`}
             data-kind={bubble.kind}
-            title="点击关闭"
+            title={t('点击关闭')}
             onClick={() => setBubble(null)}
           >
             {bubble.kind === 'stamp' ? (
@@ -337,11 +341,14 @@ export function SpineBadgeStamp({
                   {issueCode}
                 </span>
                 <span className="v3-spine-bubble__body">
-                  <span className="v3-spine-bubble__head">当期印记 · STAMP</span>
+                  <span className="v3-spine-bubble__head">{t('当期印记 · STAMP')}</span>
                   <span>
                     {issue
-                      ? `${issue.special ? '跨年特刊' : `${issue.year} 年第 ${issue.number} 期`} · 已出刊 ${issueCount} 期`
-                      : '摸鱼周刊筹备中'}
+                      ? t('{label} · 已出刊 {n} 期', {
+                          label: issue.special ? t('跨年特刊') : i18n.issueYear(issue.year, issue.number),
+                          n: issueCount,
+                        })
+                      : t('摸鱼周刊筹备中')}
                   </span>
                 </span>
               </>
@@ -353,13 +360,13 @@ export function SpineBadgeStamp({
                 <span>
                   {bubble.kind === 'friday'
                     ? bubble.unlocked
-                      ? '摸鱼模式已解锁。再连点 5 下就能摘下墨镜。'
-                      : '墨镜已摘下，徽章恢复自动规则。'
+                      ? t('摸鱼模式已解锁。再连点 5 下就能摘下墨镜。')
+                      : t('墨镜已摘下，徽章恢复自动规则。')
                     : meta.copy}
                 </span>
                 {bubble.kind === 'copy' && resolveRouteAction(path) === 'archive-filter' ? (
                   <span className="v3-spine-bubble__hint">
-                    带你去筛选区
+                    {t('带你去筛选区')}
                     <ArrowRight />
                   </span>
                 ) : null}
@@ -375,18 +382,18 @@ export function SpineBadgeStamp({
           id={drawerId}
           className="v3-spine-drawer"
           role="dialog"
-          aria-label="16 款徽章图鉴试戴"
+          aria-label={t('16 款徽章图鉴试戴')}
           tabIndex={-1}
         >
           <div className="v3-spine-drawer__top">
             <div>
-              <strong className="v3-spine-drawer__title">徽章图鉴试戴</strong>
+              <strong className="v3-spine-drawer__title">{t('徽章图鉴试戴')}</strong>
               <span className="v3-spine-drawer__meta">SPINE BADGES · 16</span>
             </div>
             <button
               type="button"
               className="v3-spine-drawer__close"
-              aria-label="关闭徽章图鉴"
+              aria-label={t('关闭徽章图鉴')}
               onClick={() => closeDrawer(true)}
             >
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
@@ -402,7 +409,7 @@ export function SpineBadgeStamp({
           <div className="v3-spine-drawer__foot">
             <p aria-live="polite">
               <span className="v3-spine-drawer__now">
-                {SOURCE_LABELS[source]} · NO.{spineBadgeCode(variant)} {meta.label}
+                {t(SOURCE_LABELS[source])} · NO.{spineBadgeCode(variant)} {meta.label}
               </span>
               <span className="v3-spine-drawer__copy">{meta.copy}</span>
             </p>
@@ -412,7 +419,7 @@ export function SpineBadgeStamp({
               aria-disabled={override === null}
               onClick={() => setOverride(null)}
             >
-              恢复自动规则
+              {t('恢复自动规则')}
             </button>
           </div>
         </div>

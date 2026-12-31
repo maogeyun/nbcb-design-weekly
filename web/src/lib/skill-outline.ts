@@ -36,7 +36,7 @@ const HEADING_RE = /^(#{1,3})\s+(.+?)\s*$/;
 const FENCE_RE = /^\s{0,3}(`{3,}|~{3,})/;
 const GOOD_RE = /^(?:✅|✔️?|✓)\s*/u;
 const BAD_RE = /^(?:❌|✖️?|✗|✘)\s*/u;
-const ORDINAL_RE = /^(?:\d{1,2}\s*[.、)）:：](?!\d)|[一二三四五六七八九十]+\s*[、.．])\s*/;
+const ORDINAL_RE = /^(?:\d{1,2}\s*[.、)）:：](?!\d)|[一二三四五六七八九十]+\s*[、.．]|第\s*(?:\d{1,2}|[一二三四五六七八九十]+)\s*[章節]|[IVX]{1,4}\.\s)\s*/;
 
 /** 只取代码围栏之外的标题。 */
 function scanHeadings(lines: string[]): HeadingLine[] {
@@ -62,10 +62,11 @@ function sectionTitle(text: string): string {
 
 /** 编号步骤小标题，如「1) 确定目标用户」「Step 2: …」。 */
 export function splitStepHeading(text: string): { step: string; title: string } | null {
-  const match = /^(?:(?:step|步骤)\s*(\d{1,2})\s*[:：.、)）]?|(\d{1,2})\s*[.、)）:：](?!\d))\s*(.+)$/i.exec(
-    text.trim(),
-  );
-  return match ? { step: match[1] ?? match[2], title: match[3] } : null;
+  const value = text.trim();
+  const match = /^(?:(?:step|步骤|ステップ|手順)\s*(\d{1,2})\s*[:：.、)）]?|(\d{1,2})\s*[.、)）:：](?!\d))\s*(.+)$/i.exec(value);
+  if (match) return { step: match[1] ?? match[2], title: match[3] };
+  const extra = /^(?:(?:phase|stage)\s*(\d{1,2})\s*[:：.\-–—]|第\s*(\d{1,2})\s*(?:步|ステップ|段階)\s*[:：.、]?)\s*(.+)$/i.exec(value);
+  return extra ? { step: extra[1] ?? extra[2], title: extra[3] } : null;
 }
 
 function compareBody(lines: string[]): { body: string; rule: string } {
@@ -106,7 +107,7 @@ export function buildSkillOutline(content: string): SkillOutline {
     const section = {
       id: ids[index]?.id ?? `section-${index + 1}`,
       title,
-      short: title.replace(/\s*（[^（）]*）$/, '').trim() || title,
+      short: title.replace(/\s*(?:（[^（）]*）|\([^()]*\))$/, '').trim() || title,
       number: index + 1,
     };
     sections.push(section);

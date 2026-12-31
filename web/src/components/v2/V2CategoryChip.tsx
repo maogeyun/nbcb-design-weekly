@@ -1,5 +1,7 @@
+'use client';
+
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { ArticleCategory } from '@/types';
-import { CATEGORY_LABELS } from '@/lib/constants';
 
 const CHIP_CLASS: Record<ArticleCategory, string> = {
   ui_design: 'v2-chip v2-chip--ui',
@@ -8,10 +10,11 @@ const CHIP_CLASS: Record<ArticleCategory, string> = {
 };
 
 export function V2CategoryChip({ category }: { category: ArticleCategory }) {
+  const i18n = useI18n();
   return (
     <span className={CHIP_CLASS[category]}>
       <span className="v2-dot" />
-      {CATEGORY_LABELS[category]}
+      {i18n.category(category)}
     </span>
   );
 }

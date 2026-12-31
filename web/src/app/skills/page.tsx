@@ -1,9 +1,11 @@
 'use client';
 
+import { TitleAside } from '@/components/v3/PrintMarks';
+import { useLocalizedSkills, useI18n } from '@/components/providers/I18nProvider';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { Skill, SkillCategory } from '@/types';
-import { SKILL_CATEGORY_LABELS, SKILL_CATEGORY_ORDER } from '@/lib/constants';
+import { SKILL_CATEGORY_ORDER } from '@/lib/constants';
 import {
   filterSkillsByCategory,
   filterSkillsByKeyword,
@@ -21,7 +23,7 @@ import {
 } from '@/lib/url-state';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 import { IconSearch } from '@/components/v2/PublicIcons';
-import { SKILL_APPLICABLE_ROLE, skillDownloadLabel } from '@/lib/skill-display';
+import { skillDownloadLabel } from '@/lib/skill-display';
 import { pad2, skillCode } from '@/lib/v3-editorial';
 import { IndexTab, type IndexTabTone } from '@/components/v3/IndexTab';
 import { ArrowUpRight } from '@/components/v3/V3Arrows';
@@ -55,6 +57,8 @@ function SkillSpecimenCard({
   code: string;
   onOpenDetail: () => void;
 }) {
+  const i18n = useI18n();
+  const { t } = i18n;
   const download = getSkillDownload(skill);
   const { showToast } = usePublicToast();
   return (
@@ -62,9 +66,9 @@ function SkillSpecimenCard({
       <div className="v2-skill-card__meta">
         <span className="v3-skill-id">
           <b className="v3-skill-no">{code}</b>
-          <span>{SKILL_CATEGORY_LABELS[skill.category]}</span>
+          <span>{i18n.stage(skill.category)}</span>
         </span>
-        <span className="v3-skill-scope">{SKILL_APPLICABLE_ROLE}</span>
+        <span className="v3-skill-scope">{i18n.role}</span>
       </div>
       <h3>
         <Link href={`/skills/${skill.id}`} onClick={onOpenDetail}>
@@ -74,7 +78,7 @@ function SkillSpecimenCard({
       <p>{skill.introduction}</p>
       <div className="v2-skill-card__foot">
         <Link href={`/skills/${skill.id}`} className="v2-link-more" onClick={onOpenDetail}>
-          查看详情<ArrowUpRight />
+          {t('查看详情')}<ArrowUpRight />
         </Link>
         {download ? (
           <a
@@ -83,9 +87,9 @@ function SkillSpecimenCard({
             download={download.filename}
             target={download.external ? '_blank' : undefined}
             rel={download.external ? 'noopener noreferrer' : undefined}
-            onClick={() => showToast(downloadToastLabel(download.filename))}
+            onClick={() => showToast(downloadToastLabel(download.filename, i18n.locale))}
           >
-            {skillDownloadLabel(download.filename)}
+            {skillDownloadLabel(download.filename, i18n.locale)}
           </a>
         ) : null}
       </div>
@@ -94,7 +98,10 @@ function SkillSpecimenCard({
 }
 
 export default function SkillsPage() {
-  const [skills, setSkills] = useState<Skill[]>([]);
+  const i18n = useI18n();
+  const { t } = i18n;
+  const [rawSkills, setSkills] = useState<Skill[]>([]);
+  const skills = useLocalizedSkills(rawSkills);
   const [loading, setLoading] = useState(true);
   const search = useSyncExternalStore(
     subscribeWindowSearch,
@@ -170,8 +177,8 @@ export default function SkillsPage() {
 
   const keywordFilteredSkills = useMemo(() => {
     if (!draftKeyword.trim()) return skills;
-    return filterSkillsByKeyword(skills, draftKeyword);
-  }, [skills, draftKeyword]);
+    return filterSkillsByKeyword(skills, draftKeyword, i18n.locale);
+  }, [skills, draftKeyword, i18n.locale]);
 
   const tabCounts = useMemo(() => {
     const counts: Record<string, number> = {
@@ -205,7 +212,7 @@ export default function SkillsPage() {
   };
 
   if (loading) {
-    return <div className="v2-loading">正在加载技能库…</div>;
+    return <div className="v2-loading">{t('正在加载技能库…')}</div>;
   }
 
   return (
@@ -213,24 +220,24 @@ export default function SkillsPage() {
       <div className="v2-archive-hero">
         <div>
           <h1 className="v2-page-title">
-            设计技能库 <em lang="en">Methods &amp; Skills</em>
+            {t('设计技能库')} <TitleAside en="Methods & Skills" />
           </h1>
           <p className="v2-page-desc">
-            覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持即查即用与 Skill 下载
+            {t('覆盖需求分析、用户分析、方案设计、设计验收与效果验证五大阶段，支持即查即用与 Skill 下载')}
           </p>
         </div>
         <div className="v2-stat-row v2-stat-row--skills">
           <div className="v2-stat-card">
-            <strong>{skills.length} 项</strong>
-            <span>方法工具</span>
+            <strong>{t('{n} 项', { n: skills.length })}</strong>
+            <span>{t('方法工具')}</span>
           </div>
           <div className="v2-stat-card">
-            <strong>{stageCount} 大阶段</strong>
-            <span>设计流程</span>
+            <strong>{t('{n} 大阶段', { n: stageCount })}</strong>
+            <span>{t('设计流程')}</span>
           </div>
           <div className="v2-stat-card">
             <strong>Markdown</strong>
-            <span>配套附件 {markdownCount}</span>
+            <span>{t('配套附件 {n}', { n: markdownCount })}</span>
           </div>
         </div>
       </div>
@@ -239,8 +246,8 @@ export default function SkillsPage() {
         <section className="v2-skill-featured">
           <h2 className="v3-eyebrow">
             <i aria-hidden="true" />
-            高频推荐样张
-            <span lang="en">FEATURED SAMPLES · {pad2(featured.length)}</span>
+            {t('高频推荐样张')}
+            <span lang="en">{i18n.locale === 'en' ? null : 'FEATURED SAMPLES · '}{pad2(featured.length)}</span>
           </h2>
           <div className="v3-tabs v3-tabs--wide">
             {featured.map((skill, index) => (
@@ -253,8 +260,8 @@ export default function SkillsPage() {
                 onClick={saveListState}
               >
                 <span className="v3-tab__foot">
-                  <span className="v3-tab__stage">适用：{SKILL_APPLICABLE_ROLE}</span>
-                  <span className="v3-tab__cta">查看详情 <ArrowUpRight /></span>
+                  <span className="v3-tab__stage">{t('适用：{role}', { role: i18n.role })}</span>
+                  <span className="v3-tab__cta">{t('查看详情')} <ArrowUpRight /></span>
                 </span>
               </IndexTab>
             ))}
@@ -272,7 +279,7 @@ export default function SkillsPage() {
                 syncUrl(undefined, draftKeyword);
               }}
             >
-              全部 {tabCounts.all ?? 0}
+              {t('全部')} {tabCounts.all ?? 0}
             </button>
             {SKILL_CATEGORY_ORDER.map((item) => (
               <button
@@ -283,7 +290,7 @@ export default function SkillsPage() {
                   syncUrl(item, draftKeyword);
                 }}
               >
-                {SKILL_CATEGORY_LABELS[item]} {tabCounts[item] ?? 0}
+                {i18n.stage(item)} {tabCounts[item] ?? 0}
               </button>
             ))}
           </div>
@@ -294,8 +301,8 @@ export default function SkillsPage() {
               onChange={(event) => {
                 syncUrl(category, event.target.value);
               }}
-              placeholder="按关键词筛选技能名称或场景..."
-              aria-label="按关键词筛选技能"
+              placeholder={t('按关键词筛选技能名称或场景...')}
+              aria-label={t('按关键词筛选技能')}
             />
           </label>
         </div>
@@ -304,8 +311,10 @@ export default function SkillsPage() {
       {filtered.length === 0 ? (
         <div className="v2-empty">
           {draftKeyword.trim()
-            ? `未找到与「${draftKeyword.trim()}」相关的技能`
-            : `暂无${category ? SKILL_CATEGORY_LABELS[category] : ''}技能`}
+            ? t('未找到与「{q}」相关的技能', { q: draftKeyword.trim() })
+            : category
+              ? t('暂无{category}技能', { category: i18n.stage(category) })
+              : t('暂无技能')}
         </div>
       ) : (
         <div className="v2-filter-fade" key={filterKey}>
@@ -321,7 +330,7 @@ export default function SkillsPage() {
           </div>
           <div className="v2-skill-more">
             <span className="v2-section-meta">
-              当前展示第 1–{visible.length} 项 · 共 {filtered.length} 项设计技能
+              {t('当前展示第 1–{shown} 项 · 共 {n} 项设计技能', { shown: visible.length, n: filtered.length })}
             </span>
             {remaining > 0 ? (
               <button
@@ -329,10 +338,10 @@ export default function SkillsPage() {
                 className="v2-btn v2-btn--more"
                 onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)}
               >
-                加载更多技能（剩余 {remaining} 项）
+                {t('加载更多技能（剩余 {n} 项）', { n: remaining })}
               </button>
             ) : (
-              <span className="v2-section-meta">已展示全部匹配技能</span>
+              <span className="v2-section-meta">{t('已展示全部匹配技能')}</span>
             )}
           </div>
         </div>

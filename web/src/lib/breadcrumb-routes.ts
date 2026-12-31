@@ -10,7 +10,9 @@ import {
   BREADCRUMB_LABEL_MAX_LENGTH,
   type BreadcrumbItem,
 } from '@/lib/breadcrumbs';
-import { SKILL_CATEGORY_LABELS } from '@/lib/constants';
+import type { Locale } from '@/lib/i18n/locale';
+import type { LocaleOverlay } from '@/lib/i18n/overlay';
+import { getI18n, isMessageKey } from '@/lib/i18n/translate';
 import type { SkillCategory } from '@/types';
 
 export interface BreadcrumbPageData {
@@ -27,17 +29,47 @@ export interface ResolveBreadcrumbsInput {
   pathname: string;
   searchParams: Pick<URLSearchParams, 'get'>;
   pageData?: BreadcrumbPageData | null;
+  locale?: Locale;
+}
+
+/** 用译文覆盖面包屑里的正文标题。 */
+export function localizeBreadcrumbData(
+  pathname: string,
+  pageData: BreadcrumbPageData | null | undefined,
+  overlay: LocaleOverlay,
+): BreadcrumbPageData | null | undefined {
+  const match = /^\/(weekly|article|skills)\/([^/]+)$/.exec(normalizePathname(pathname));
+  if (!pageData || !match) return pageData;
+  const [, kind, id] = match;
+  const read = (table: LocaleOverlay['issues'], key: string | undefined, field: string) => {
+    const value = key ? table[key]?.[field] : undefined;
+    return typeof value === 'string' && value.trim() ? value : undefined;
+  };
+  const issueLabel = pageData.issueLabel
+    ? (read(overlay.issues, pageData.issueId, kind === 'article' ? 'special_badge' : 'title') ?? pageData.issueLabel)
+    : undefined;
+  if (kind === 'skills') return { ...pageData, skillName: read(overlay.skills, id, 'name') ?? pageData.skillName };
+  if (kind === 'article') return { ...pageData, issueLabel, title: read(overlay.articles, id, 'title') ?? pageData.title };
+  return { ...pageData, issueLabel };
 }
 
 function resolveWeeklyBreadcrumbs(
   issueNumber: number,
-  year?: string,
-  issueLabel?: string,
+  year: string | undefined,
+  issueLabel: string | undefined,
+  locale: Locale,
 ): BreadcrumbItem[] {
+  const i18n = getI18n(locale);
+  const fallback =
+    locale === 'zh'
+      ? `${year ? `${year} 年` : ''}第 ${issueNumber} 期`
+      : year
+        ? i18n.issueYear(year, issueNumber)
+        : i18n.issue(issueNumber);
   return [
     HOME_CRUMB,
     { ...ARCHIVE_CRUMB, label: '往期归档' },
-    { label: issueLabel?.trim() || `${year ? `${year} 年` : ''}第 ${issueNumber} 期` },
+    { label: i18n.issueText(issueLabel?.trim() || '') || fallback },
   ];
 }
 
@@ -46,8 +78,10 @@ function resolveArticleBreadcrumbs(
   issueNumber: number,
   issueId: string,
   title: string,
-  issueLabel?: string,
+  issueLabel: string | undefined,
+  locale: Locale,
 ): BreadcrumbItem[] {
+  const i18n = getI18n(locale);
   const titleCrumb: BreadcrumbItem = {
     label: truncateBreadcrumbLabel(title),
     title: title.length > BREADCRUMB_LABEL_MAX_LENGTH ? title : undefined,
@@ -59,7 +93,7 @@ function resolveArticleBreadcrumbs(
 
   const weeklyFrom = ctx.weeklyFrom ?? (ctx.from === 'archive' ? 'archive' : 'home');
   const issueCrumb: BreadcrumbItem = {
-    label: issueLabel?.trim() || `第 ${issueNumber} 期`,
+    label: i18n.issueText(issueLabel?.trim() || '') || i18n.issue(issueNumber),
     href: buildAppHref(`/weekly/${issueId}`, {
       from: weeklyFrom === 'archive' ? 'archive' : 'home',
     }),
@@ -73,10 +107,21 @@ function resolveArticleBreadcrumbs(
 }
 
 /** Resolve breadcrumb trail from pathname, query context, and optional page data. */
-export function resolveBreadcrumbs({
+export function resolveBreadcrumbs(input: ResolveBreadcrumbsInput): BreadcrumbItem[] | null {
+  const crumbs = resolveTrail(input);
+  const locale = input.locale ?? 'zh';
+  if (!crumbs || locale === 'zh') return crumbs;
+  const { t } = getI18n(locale);
+  return crumbs.map((crumb) =>
+    crumb.href && isMessageKey(crumb.label) ? { ...crumb, label: t(crumb.label) } : crumb,
+  );
+}
+
+function resolveTrail({
   pathname,
   searchParams,
   pageData,
+  locale = 'zh',
 }: ResolveBreadcrumbsInput): BreadcrumbItem[] | null {
   const path = normalizePathname(pathname);
 
@@ -100,7 +145,7 @@ export function resolveBreadcrumbs({
   if (weeklyMatch) {
     const issueNumber = pageData?.issueNumber;
     if (issueNumber == null) return null;
-    return resolveWeeklyBreadcrumbs(issueNumber, pageData?.issueYear, pageData?.issueLabel);
+    return resolveWeeklyBreadcrumbs(issueNumber, pageData?.issueYear, pageData?.issueLabel, locale);
   }
 
   const skillMatch = path.match(/^\/skills\/([^/]+)$/);
@@ -110,7 +155,7 @@ export function resolveBreadcrumbs({
     const crumbs: BreadcrumbItem[] = [HOME_CRUMB, SKILLS_CRUMB];
     if (pageData?.skillCategory) {
       crumbs.push({
-        label: SKILL_CATEGORY_LABELS[pageData.skillCategory],
+        label: getI18n(locale).stage(pageData.skillCategory),
         href: `/skills?category=${pageData.skillCategory}`,
       });
     }
@@ -129,7 +174,7 @@ export function resolveBreadcrumbs({
     if (issueNumber == null || !issueId || !title) {
       return null;
     }
-    return resolveArticleBreadcrumbs(ctx, issueNumber, issueId, title, pageData?.issueLabel);
+    return resolveArticleBreadcrumbs(ctx, issueNumber, issueId, title, pageData?.issueLabel, locale);
   }
 
   return null;

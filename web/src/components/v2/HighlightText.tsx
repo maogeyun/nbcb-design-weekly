@@ -1,3 +1,6 @@
+'use client';
+
+import { useI18n } from '@/components/providers/I18nProvider';
 import { splitHighlight } from '@/lib/search-highlight';
 
 export function HighlightText({
@@ -7,7 +10,8 @@ export function HighlightText({
   text: string;
   query: string;
 }) {
-  const parts = splitHighlight(text, query);
+  const { locale } = useI18n();
+  const parts = splitHighlight(text, query, locale);
   return (
     <>
       {parts.map((part, index) =>

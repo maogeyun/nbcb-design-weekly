@@ -1,3 +1,5 @@
+import type { Locale } from '@/lib/i18n/locale';
+import { EMPTY_OVERLAY, localizeArticle, localizeSkills, overlayLoader, type LocaleOverlay } from '@/lib/i18n/overlay';
 import type { Article, Skill } from '@/types';
 import { filterSkillsByKeyword } from '@/lib/skill-utils';
 import { isStaticExportMode } from '@/lib/public-data-client';
@@ -26,15 +28,25 @@ interface SearchIndex {
 }
 
 let cachedIndex: SearchIndex | null = null;
+/** 按语言缓存套用译文后的索引。 */
+const localizedIndexes = new Map<Locale, SearchIndex>();
 
-export function searchPublishedArticles(index: SearchIndex, query: string): SearchHit[] {
+export function localizeSearchIndex(index: SearchIndex, overlay: LocaleOverlay): SearchIndex {
+  if (overlay === EMPTY_OVERLAY) return index;
+  return {
+    articles: index.articles.map((hit) => ({ ...hit, article: localizeArticle(hit.article, overlay) })),
+    skills: localizeSkills(index.skills, overlay),
+  };
+}
+
+export function searchPublishedArticles(index: SearchIndex, query: string, locale: Locale = 'zh'): SearchHit[] {
   const q = query.trim();
   if (!q) return [];
 
   return index.articles
     .map((hit, indexInList) => ({
       hit,
-      rank: matchRank(articleSearchFields(hit.article), q),
+      rank: matchRank(articleSearchFields(hit.article, locale), q, locale),
       indexInList,
     }))
     .filter((item) => item.rank > 0)
@@ -42,7 +54,20 @@ export function searchPublishedArticles(index: SearchIndex, query: string): Sear
     .map((item) => item.hit);
 }
 
-export async function loadPublicSearchIndex(): Promise<SearchIndex> {
+export async function loadPublicSearchIndex(locale: Locale = 'zh'): Promise<SearchIndex> {
+  if (locale === 'zh') return loadBaseSearchIndex();
+  const cached = localizedIndexes.get(locale);
+  if (cached) return cached;
+  const [base, overlay] = await Promise.all([
+    loadBaseSearchIndex(),
+    overlayLoader.loadAll(locale, ['articles', 'skills']),
+  ]);
+  const localized = localizeSearchIndex(base, overlay);
+  localizedIndexes.set(locale, localized);
+  return localized;
+}
+
+async function loadBaseSearchIndex(): Promise<SearchIndex> {
   if (cachedIndex) return cachedIndex;
 
   if (isStaticExportMode()) {
@@ -63,11 +88,11 @@ export async function loadPublicSearchIndex(): Promise<SearchIndex> {
   return cachedIndex;
 }
 
-export async function searchPublicContent(query: string): Promise<SearchResults> {
-  const index = await loadPublicSearchIndex();
+export async function searchPublicContent(query: string, locale: Locale = 'zh'): Promise<SearchResults> {
+  const index = await loadPublicSearchIndex(locale);
   return {
-    articles: searchPublishedArticles(index, query),
-    skills: filterSkillsByKeyword(index.skills, query),
+    articles: searchPublishedArticles(index, query, locale),
+    skills: filterSkillsByKeyword(index.skills, query, locale),
   };
 }
 
@@ -76,9 +101,10 @@ export function previewPublicContent(
   query: string,
   articleLimit = 4,
   skillLimit = 4,
+  locale: Locale = 'zh',
 ): SearchResults {
   return {
-    articles: searchPublishedArticles(index, query).slice(0, articleLimit),
-    skills: filterSkillsByKeyword(index.skills, query).slice(0, skillLimit),
+    articles: searchPublishedArticles(index, query, locale).slice(0, articleLimit),
+    skills: filterSkillsByKeyword(index.skills, query, locale).slice(0, skillLimit),
   };
 }

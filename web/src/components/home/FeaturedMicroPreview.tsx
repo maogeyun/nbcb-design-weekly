@@ -1,8 +1,10 @@
 'use client';
 
+import type { I18n } from '@/lib/i18n/translate';
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { ReactNode } from 'react';
 import type { ArticleInfographic, ArticleKeyPoint } from '@/types';
-import { INFOGRAPHIC_LABELS, pad2 } from '@/lib/v3-editorial';
+import { pad2 } from '@/lib/v3-editorial';
 import { RegisterMarks } from '@/components/v3/PrintMarks';
 import { GenerativeUiArt, PresetCardsArt } from './GenerativeUiArt';
 
@@ -70,7 +72,7 @@ function halve(items: string[], titles: [string, string]): [MicroSide, MicroSide
   ];
 }
 
-function toSides(data: ArticleInfographic): [MicroSide, MicroSide] {
+function toSides(data: ArticleInfographic, t: I18n['t']): [MicroSide, MicroSide] {
   switch (data.type) {
     case 'compare':
       return [
@@ -80,17 +82,17 @@ function toSides(data: ArticleInfographic): [MicroSide, MicroSide] {
     case 'flow':
       return halve(
         data.steps.slice(0, 4).map((step) => step.title),
-        ['起步', '推进'],
+        [t('起步'), t('推进')],
       );
     case 'checklist':
       return halve(
         data.items.slice(0, data.verbatim ? 5 : 4).map((item) => item.title),
-        ['先核对', '再确认'],
+        [t('先核对'), t('再确认')],
       );
     case 'architecture':
       return halve(
         data.layers.slice(0, 4).map((layer) => layer.name),
-        ['上层', '下层'],
+        [t('上层'), t('下层')],
       );
     default: {
       const exhaustive: never = data;
@@ -144,13 +146,15 @@ export function FeaturedMicroPreview({
   issueNumber?: number;
   special?: boolean;
 }) {
+  const i18n = useI18n();
+  const { t } = i18n;
   if (!infographic && keyPoints.length === 0) return null;
 
   const [left, right] = infographic
-    ? toSides(infographic)
+    ? toSides(infographic, t)
     : halve(
         keyPoints.slice(0, 3).map((point) => point.title),
-        ['要点', '延伸'],
+        [t('要点'), t('延伸')],
       );
   const [artA, artB] = (articleId && CUSTOM_ART[articleId]) || [<FixedArt key="a" />, <ComposedArt key="b" />];
 
@@ -160,10 +164,10 @@ export function FeaturedMicroPreview({
         <RegisterMarks />
         <div className="v2-featured-micro__head v3-micro__head">
           <span className="v2-featured-micro__title">
-            <b className="v3-fig-no">FIG. 01</b> — {infographic?.title ?? '核心要点'}
+            <b className="v3-fig-no">FIG. 01</b> — {infographic?.title ?? t('核心要点')}
           </span>
           {infographic ? (
-            <span className="v2-featured-micro__type">{INFOGRAPHIC_LABELS[infographic.type]}</span>
+            <span className="v2-featured-micro__type">{i18n.infographic(infographic.type)}</span>
           ) : null}
         </div>
         <div className="v2-featured-micro-compare v3-micro__body">

@@ -1,5 +1,7 @@
+'use client';
+
+import { useI18n } from '@/components/providers/I18nProvider';
 import Link from 'next/link';
-import { SITE_NAME } from '@/lib/constants';
 import { BrandIcon } from '@/components/v3/PrintMarks';
 
 export function PageFooter({
@@ -13,22 +15,27 @@ export function PageFooter({
   skillCount: number;
   year: string;
 }) {
+  const { t, siteName } = useI18n();
   return (
     <div className="pc-public-footer-wrap v3-container">
       <footer className="pc-public-footer v3-colophon">
         <Link href="/" className="v3-colophon__brand">
           <BrandIcon size={24} />
-          <span>{SITE_NAME} · MOYU WEEKLY</span>
+          <span>{t('摸鱼周刊 · MOYU WEEKLY')}</span>
         </Link>
         <div className="pc-public-footer__links">
-          <Link href="/about">关于</Link>
+          <Link href="/about">{t('关于')}</Link>
           <span className="v3-colophon__count">
-            往期共 {issueCount} 期 / {articleCount} 篇 / {skillCount} 项技能
+            {t('往期共 {issues} 期 / {articles} 篇 / {skills} 项技能', {
+              issues: issueCount,
+              articles: articleCount,
+              skills: skillCount,
+            })}
           </span>
         </div>
         <div className="pc-public-footer__meta">
           <span className="pc-public-footer__note">
-            © {year} {SITE_NAME} · 本文由 AI 辅助摘要，请访问原文获取完整内容
+            {t('© {year} {site} · 本文由 AI 辅助摘要，请访问原文获取完整内容', { year, site: siteName })}
           </span>
         </div>
       </footer>

@@ -1,3 +1,4 @@
+import { listAvailableOverlays } from '@/lib/i18n/overlay-manifest';
 import type { Metadata, Viewport } from 'next';
 import { AntdProvider } from '@/components/providers/AntdProvider';
 import { PublicShell } from '@/components/layout/PublicShell';
@@ -9,6 +10,7 @@ import { isSpecialIssue, issueYear, type ShellStats } from '@/lib/v3-editorial';
 import './globals.css';
 import './pc-public-v3.css';
 import './banner.css';
+import './i18n.css';
 
 function getShellStats(): ShellStats {
   const published = getPublishedIssues().filter((issue) => issue.status === 'published');
@@ -66,7 +68,7 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning>
         <AntdProvider>
-          <PublicShell stats={getShellStats()}>{children}</PublicShell>
+          <PublicShell stats={getShellStats()} overlays={listAvailableOverlays()}>{children}</PublicShell>
         </AntdProvider>
       </body>
     </html>

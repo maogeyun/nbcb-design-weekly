@@ -1,3 +1,15 @@
+import { getI18n } from '@/lib/i18n/translate';
+import type { Locale } from '@/lib/i18n/locale';
+import {
+  hasKana,
+  isLatinText,
+  joinSentences,
+  latinKeywords,
+  lengthScale,
+  readingMinutes,
+  splitByDiscourseMarkers,
+  splitSentences,
+} from '@/lib/i18n/text';
 import type {
   Article,
   ArticleCategory,
@@ -18,14 +30,6 @@ const KEY_POINT_LIMIT = 3;
 const HOME_SUMMARY_MIN = 100;
 const HOME_SUMMARY_MAX = 140;
 const SUMMARY_PARAGRAPH_LIMIT = 4;
-const SUMMARY_BREAK_MARKERS = [
-  '先看界面',
-  '再看人做决定',
-  '最后是一篇',
-  '往深一层看',
-  '最后，把视角',
-  '最后，',
-];
 
 export interface ResolvedReadingTheme extends ReadingTheme {
   articleId?: string;
@@ -90,6 +94,7 @@ function articleThemeSubtitle(article: Article): string {
 
 export function deriveReadingThemesFromArticles(
   articles: Article[],
+  locale: Locale = 'zh',
 ): ResolvedReadingTheme[] {
   const published = articles.filter((article) => article.status === 'published');
   const picked: Article[] = [];
@@ -113,7 +118,7 @@ export function deriveReadingThemesFromArticles(
   }
 
   return picked.map((article) => ({
-    title: CATEGORY_LABELS[article.category as ArticleCategory],
+    title: getI18n(locale).category(article.category as ArticleCategory),
     subtitle: articleThemeSubtitle(article),
     articleId: article.id,
   }));
@@ -122,30 +127,29 @@ export function deriveReadingThemesFromArticles(
 export function resolveHomeReadingThemes(
   issue: Pick<WeeklyIssue, 'reading_themes'>,
   articles: Article[],
+  locale: Locale = 'zh',
 ): ResolvedReadingTheme[] {
   const stored = resolveReadingThemes(issue);
   if (stored.length > 0) return stored;
-  return deriveReadingThemesFromArticles(articles);
-}
-
-function splitSentences(text: string): string[] {
-  const matches = text.match(/[^。！？]+[。！？]?/g);
-  return (matches ?? [text]).map((item) => item.trim()).filter(Boolean);
+  return deriveReadingThemesFromArticles(articles, locale);
 }
 
 export function truncateHomeSummary(
   raw: string,
-  min = HOME_SUMMARY_MIN,
-  max = HOME_SUMMARY_MAX,
+  minLength = HOME_SUMMARY_MIN,
+  maxLength = HOME_SUMMARY_MAX,
 ): string {
   const text = raw.replace(/\s+/g, ' ').trim();
   if (!text) return '';
+  const scale = lengthScale(text);
+  const min = minLength * scale;
+  const max = maxLength * scale;
   if (text.length <= max) return text;
 
   const sentences = splitSentences(text);
   let acc = '';
   for (const sentence of sentences) {
-    const next = `${acc}${sentence}`;
+    const next = acc ? joinSentences([acc, sentence], text) : sentence;
     if (next.length > max && acc.length >= min) {
       return acc;
     }
@@ -160,16 +164,6 @@ export function truncateHomeSummary(
   return acc || text;
 }
 
-function splitByDiscourseMarkers(text: string): string[] {
-  const pattern = new RegExp(
-    `(?=${SUMMARY_BREAK_MARKERS.map((marker) => marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
-  );
-  return text
-    .split(pattern)
-    .map((part) => part.trim())
-    .filter(Boolean);
-}
-
 function groupSentencesIntoParagraphs(text: string): string[] {
   const sentences = splitSentences(text);
   if (sentences.length <= 1) return [text];
@@ -180,7 +174,7 @@ function groupSentencesIntoParagraphs(text: string): string[] {
   const size = Math.ceil(sentences.length / target);
   const paragraphs: string[] = [];
   for (let index = 0; index < sentences.length; index += size) {
-    paragraphs.push(sentences.slice(index, index + size).join(''));
+    paragraphs.push(joinSentences(sentences.slice(index, index + size), text));
   }
   return paragraphs.slice(0, SUMMARY_PARAGRAPH_LIMIT);
 }
@@ -197,7 +191,7 @@ export function splitCoverSummaryParagraphs(raw: string): string[] {
     if (byBlank.length <= SUMMARY_PARAGRAPH_LIMIT) return byBlank;
     return [
       ...byBlank.slice(0, SUMMARY_PARAGRAPH_LIMIT - 1),
-      byBlank.slice(SUMMARY_PARAGRAPH_LIMIT - 1).join(''),
+      joinSentences(byBlank.slice(SUMMARY_PARAGRAPH_LIMIT - 1), trimmed),
     ];
   }
 
@@ -207,18 +201,18 @@ export function splitCoverSummaryParagraphs(raw: string): string[] {
     if (byMarker.length <= SUMMARY_PARAGRAPH_LIMIT) return byMarker;
     return [
       ...byMarker.slice(0, SUMMARY_PARAGRAPH_LIMIT - 1),
-      byMarker.slice(SUMMARY_PARAGRAPH_LIMIT - 1).join(''),
+      joinSentences(byMarker.slice(SUMMARY_PARAGRAPH_LIMIT - 1), collapsed),
     ];
   }
 
-  if (collapsed.length > HOME_SUMMARY_MAX) {
+  if (collapsed.length > HOME_SUMMARY_MAX * lengthScale(collapsed)) {
     return groupSentencesIntoParagraphs(collapsed);
   }
   return [collapsed];
 }
 
-export function formatReadingTimeLabel(text: string): string {
-  return `约 ${estimateReadingMinutes(text)} 分钟`;
+export function formatReadingTimeLabel(text: string, locale: Locale = 'zh'): string {
+  return getI18n(locale).minutes(estimateReadingMinutes(text));
 }
 
 export function resolveKeyPoints(article: Pick<Article, 'key_points'>): ArticleKeyPoint[] {
@@ -276,16 +270,31 @@ function scoreSkillForArticle(
   if (haystack.toLowerCase().includes(idPhrase) || haystack.toLowerCase().includes(skill.id)) {
     score += 24;
   }
+  const preferred = ARTICLE_SKILL_CATEGORY_MAP[article.category] ?? [];
+  const body = `${article.introduction} ${(article.focus_tags ?? []).join(' ')}`;
+  if (isLatinText(body)) {
+    const wanted = latinKeywords(body);
+    let shared = 0;
+    for (const word of latinKeywords(`${skill.name} ${skill.introduction}`)) {
+      if (wanted.has(word)) shared += 1;
+    }
+    score += Math.min(shared, 6) * 6;
+    if (isLatinText(skill.introduction)) score += 3;
+    if (preferred.includes(skill.category)) score += 6;
+    return score;
+  }
+  const japanese = hasKana(body);
   const skillTokens = `${skill.name} ${skill.introduction}`
-    .split(/[^\w\u4e00-\u9fff]+/)
+    .split(japanese ? /[^\w\u3040-\u30ff\u4e00-\u9fff]+/ : /[^\w\u4e00-\u9fff]+/)
     .map((token) => token.trim())
     .filter((token) => token.length >= 2);
   for (const token of skillTokens.slice(0, 16)) {
-    if (hasChineseText(token) && token.length >= 2 && haystack.includes(token)) {
+    if ((hasChineseText(token) || (japanese && hasKana(token))) && token.length >= 2 && haystack.includes(token)) {
       score += token.length >= 3 ? 10 : 4;
     }
   }
-  const articleTokens = haystack.match(/[\u4e00-\u9fff]{2,}/g) ?? [];
+  const articleTokens =
+    haystack.match(japanese ? /[\u30a1-\u30ff]{3,}|[\u4e00-\u9fff]{2,}/g : /[\u4e00-\u9fff]{2,}/g) ?? [];
   const seen = new Set<string>();
   for (const token of articleTokens) {
     if (seen.has(token) || token.length < 3) continue;
@@ -294,8 +303,7 @@ function scoreSkillForArticle(
       score += 12;
     }
   }
-  if (hasChineseText(skill.introduction)) score += 3;
-  const preferred = ARTICLE_SKILL_CATEGORY_MAP[article.category] ?? [];
+  if (japanese ? hasKana(skill.introduction) : hasChineseText(skill.introduction)) score += 3;
   if (preferred.includes(skill.category)) score += 6;
   return score;
 }
@@ -361,7 +369,7 @@ function slugifyHeading(text: string, index: number): string {
   const slug = text
     .trim()
     .toLowerCase()
-    .replace(/[^\w\u4e00-\u9fff]+/g, '-')
+    .replace(/[^\w\u3041-\u3096\u30a1-\u30fa\u30fc\u4e00-\u9fff]+/g, '-')
     .replace(/^-+|-+$/g, '');
   return slug ? `section-${slug}` : `section-${index + 1}`;
 }
@@ -413,12 +421,16 @@ export function looksLikeMarkdown(text: string): boolean {
 }
 
 export function estimateReadingMinutes(text: string): number {
-  const length = text.replace(/\s+/g, '').length;
-  return Math.max(1, Math.round(length / 400));
+  return readingMinutes(text);
 }
 
-export function formatIssueLabel(issue: Pick<WeeklyIssue, 'title' | 'issue_number'>): string {
-  return issue.title?.trim() || `第 ${issue.issue_number} 期`;
+export function formatIssueLabel(
+  issue: Pick<WeeklyIssue, 'title' | 'issue_number'>,
+  locale: Locale = 'zh',
+): string {
+  const i18n = getI18n(locale);
+  const title = issue.title?.trim();
+  return title ? i18n.issueText(title) : i18n.issue(issue.issue_number);
 }
 
 export function padIssueNumber(issueNumber: number): string {

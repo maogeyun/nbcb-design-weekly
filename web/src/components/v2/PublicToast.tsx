@@ -1,5 +1,7 @@
 'use client';
 
+import type { Locale } from '@/lib/i18n/locale';
+import { getI18n } from '@/lib/i18n/translate';
 import {
   createContext,
   useCallback,
@@ -63,7 +65,6 @@ export function usePublicToast(): Pick<PublicToastContextValue, 'showToast'> {
   return ctx;
 }
 
-export function downloadToastLabel(filename?: string | null): string {
-  const name = filename?.trim();
-  return name ? `已开始下载 ${name}` : '已开始下载';
+export function downloadToastLabel(filename?: string | null, locale: Locale = 'zh'): string {
+  return getI18n(locale).downloadToast(filename);
 }

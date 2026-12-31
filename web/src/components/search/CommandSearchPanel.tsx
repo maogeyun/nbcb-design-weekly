@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/components/providers/I18nProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Skill } from '@/types';
@@ -13,8 +14,6 @@ import { preferredArticleSummary, preferredSkillSummary } from '@/lib/search-mat
 import { HighlightText } from '@/components/v2/HighlightText';
 import { IconSearch } from '@/components/v2/PublicIcons';
 import { ArrowDown, ArrowRight, ArrowUp } from '@/components/v3/V3Arrows';
-
-const HOT_KEYWORDS = ['设计系统', '智能 UI', '摩擦设计', '同理心地图', '视觉验收'];
 
 interface CommandSearchPanelProps {
   open: boolean;
@@ -31,6 +30,8 @@ export function CommandSearchPanel({
   initialQuery = '',
   onClose,
 }: CommandSearchPanelProps) {
+  const i18n = useI18n();
+  const { t } = i18n;
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(initialQuery);
@@ -65,10 +66,10 @@ export function CommandSearchPanel({
     }
 
     let cancelled = false;
-    loadPublicSearchIndex()
+    loadPublicSearchIndex(i18n.locale)
       .then((index) => {
         if (cancelled) return;
-        const preview = previewPublicContent(index, q, 4, 4);
+        const preview = previewPublicContent(index, q, 4, 4, i18n.locale);
         setArticles(preview.articles);
         setSkills(preview.skills);
         setActiveIndex(0);
@@ -84,7 +85,7 @@ export function CommandSearchPanel({
     return () => {
       cancelled = true;
     };
-  }, [open, query]);
+  }, [open, query, i18n.locale]);
 
   const loading = Boolean(query.trim()) && resultQuery !== query.trim();
 
@@ -167,11 +168,11 @@ export function CommandSearchPanel({
   if (!open) return null;
 
   return (
-    <div className="v2-cmdk" role="dialog" aria-modal="true" aria-label="全站搜索">
+    <div className="v2-cmdk" role="dialog" aria-modal="true" aria-label={t('全站搜索')}>
       <button
         type="button"
         className="v2-cmdk__mask"
-        aria-label="关闭搜索面板"
+        aria-label={t('关闭搜索面板')}
         onClick={onClose}
       />
       <div className="v2-cmdk__panel">
@@ -192,18 +193,18 @@ export function CommandSearchPanel({
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索文章、期号或设计技能..."
-            aria-label="搜索文章、期号或设计技能"
+            placeholder={t('搜索文章、期号或设计技能...')}
+            aria-label={t('搜索文章、期号或设计技能')}
           />
           <kbd className="pc-public-header__search-kbd">Esc</kbd>
         </form>
 
         {!query.trim() ? (
           <div className="v2-cmdk__empty">
-            <p>输入关键词，预览文章与技能</p>
+            <p>{t('输入关键词，预览文章与技能')}</p>
             <div className="v2-search-hot">
-              <span>热门检索：</span>
-              {HOT_KEYWORDS.map((keyword) => (
+              <span>{t('热门检索：')}</span>
+              {i18n.hotKeywords.map((keyword) => (
                 <button
                   type="button"
                   key={keyword}
@@ -217,17 +218,17 @@ export function CommandSearchPanel({
           </div>
         ) : null}
 
-        {query.trim() && loading ? <div className="v2-loading">正在检索…</div> : null}
+        {query.trim() && loading ? <div className="v2-loading">{t('正在检索…')}</div> : null}
 
         {query.trim() && !loading && items.length === 0 ? (
           <div className="v2-cmdk__empty">
-            <p>未找到相关文章或技能</p>
+            <p>{t('未找到相关文章或技能')}</p>
             <div className="v2-home-hero__actions v3-actions">
               <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={() => setQuery('')}>
-                清空关键词
+                {t('清空关键词')}
               </button>
               <button type="button" className="v2-btn v2-btn--ghost v2-btn--small" onClick={() => goSearchPage('')}>
-                打开检索页
+                {t('打开检索页')}
               </button>
             </div>
           </div>
@@ -235,7 +236,7 @@ export function CommandSearchPanel({
 
         {query.trim() && !loading && previewArticles.length > 0 ? (
           <section className="v2-cmdk__group">
-            <h2>精选文章</h2>
+            <h2>{t('精选文章')}</h2>
             {previewArticles.map((hit, index) => (
               <button
                 type="button"
@@ -249,7 +250,7 @@ export function CommandSearchPanel({
                 </strong>
                 <span>
                   <HighlightText
-                    text={preferredArticleSummary(hit.article)}
+                    text={preferredArticleSummary(hit.article, i18n.locale)}
                     query={query}
                   />
                 </span>
@@ -260,7 +261,7 @@ export function CommandSearchPanel({
 
         {query.trim() && !loading && previewSkills.length > 0 ? (
           <section className="v2-cmdk__group">
-            <h2>设计技能</h2>
+            <h2>{t('设计技能')}</h2>
             {previewSkills.map((skill, index) => {
               const itemIndex = previewArticles.length + index;
               return (
@@ -285,9 +286,9 @@ export function CommandSearchPanel({
 
         {query.trim() && !loading && items.length > 0 ? (
           <div className="v2-cmdk__foot">
-            <span><ArrowUp /><ArrowDown /><span className="v3-sr-only">上下方向键</span> 切换 · Enter 打开 · Esc 关闭</span>
+            <span><ArrowUp /><ArrowDown /><span className="v3-sr-only">{t('上下方向键')}</span> {t('切换 · Enter 打开 · Esc 关闭')}</span>
             <button type="button" className="v2-link-more" onClick={() => goSearchPage(query)}>
-              查看全部结果<ArrowRight />
+              {t('查看全部结果')}<ArrowRight />
             </button>
           </div>
         ) : null}

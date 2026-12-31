@@ -1,5 +1,7 @@
 'use client';
 
+import { localizeChapterTitle } from '@/lib/i18n/banner';
+import { useI18n } from '@/components/providers/I18nProvider';
 import { Fragment, useId, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import type {
@@ -43,6 +45,7 @@ function renderSourceBody(body: string, links: EditorialSourceLink[]): ReactNode
 }
 
 function ThreadCard({ thread }: { thread: EditorialRetrospectiveThread }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const sourceLinks = thread.source_links ?? [];
@@ -77,10 +80,10 @@ function ThreadCard({ thread }: { thread: EditorialRetrospectiveThread }) {
             onClick={() => setOpen((value) => !value)}
           >
             {open
-              ? '收起全文'
+              ? t('收起全文')
               : sourceLinks.length > 0
-                ? `展开全文 · ${sourceLinks.length} 篇往期文章`
-                : '展开全文'}
+                ? t('展开全文 · {n} 篇往期文章', { n: sourceLinks.length })
+                : t('展开全文')}
             {open ? <ArrowUp /> : <ArrowDown />}
           </button>
         </>
@@ -96,19 +99,20 @@ export function SpecialRetrospective({
   data: EditorialRetrospective;
   id?: string;
 }) {
+  const { t, locale } = useI18n();
   return (
     <section id={id} className="v3-review" aria-labelledby="special-retrospective">
       <header className="v3-review__head">
         <p className="v3-review__kicker">{data.kicker}</p>
-        <h2 id="special-retrospective">{data.title}</h2>
+        <h2 id="special-retrospective">{localizeChapterTitle(data.title, locale)}</h2>
         <p className="v3-review__intro">{data.intro}</p>
       </header>
       <div className="v3-review__grid">
         <div className="v3-review__table">
           <div className="v3-review__thead" aria-hidden="true">
-            <span>期号</span>
-            <strong>主题句</strong>
-            <span>入口</span>
+            <span>{t('期号')}</span>
+            <strong>{t('主题句')}</strong>
+            <span>{t('入口')}</span>
           </div>
           <ol>
             {data.issues.map((issue) => (
@@ -120,7 +124,7 @@ export function SpecialRetrospective({
                   <span className="v3-review__no">{issue.number}</span>
                   <strong>{issue.theme}</strong>
                   <span className="v3-review__go">
-                    查看 <ArrowRight />
+                    {t('查看')} <ArrowRight />
                   </span>
                 </Link>
               </li>
@@ -139,12 +143,13 @@ export function SpecialRetrospective({
 }
 
 function SkillLinks({ skills }: { skills: EditorialSkillRef[] }) {
+  const { t } = useI18n();
   if (skills.length === 0) return null;
   return (
     <div className="v3-notes__skills">
       {skills.map((skill) => (
         <Link key={skill.id} href={`/skills/${skill.id}/`} className="v3-notes__skill">
-          对照技能「{skill.label}」
+          {t('对照技能「{label}」', { label: skill.label })}
           <ArrowRight />
         </Link>
       ))}
@@ -153,6 +158,7 @@ function SkillLinks({ skills }: { skills: EditorialSkillRef[] }) {
 }
 
 export function SpecialNotes({ data, id }: { data: EditorialNotes; id?: string }) {
+  const { t, locale } = useI18n();
   return (
     <section id={id} className="v3-notes" aria-labelledby="special-notes">
       <div className="v3-notes__sheet">
@@ -160,7 +166,7 @@ export function SpecialNotes({ data, id }: { data: EditorialNotes; id?: string }
           <RegisterMarks />
           <header className="v3-notes__head">
             <p className="v3-review__kicker">{data.kicker}</p>
-            <h2 id="special-notes">{data.title}</h2>
+            <h2 id="special-notes">{localizeChapterTitle(data.title, locale)}</h2>
             <p className="v3-review__intro">{data.intro}</p>
           </header>
           <ol className="v3-notes__grid">
@@ -183,7 +189,7 @@ export function SpecialNotes({ data, id }: { data: EditorialNotes; id?: string }
         <div className="v3-notes__bar">
           <p>{data.footer}</p>
           <Link href="/skills/" className="v3-notes__cta">
-            进入 138 项设计技能库
+            {t('进入 138 项设计技能库')}
             <ArrowRight />
           </Link>
         </div>
