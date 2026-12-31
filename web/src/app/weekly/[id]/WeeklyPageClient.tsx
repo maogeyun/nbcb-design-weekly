@@ -27,6 +27,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from '@/compo
 import { SpecialBadge } from '@/components/v3/SpecialBadge';
 import { SpecialNotes, SpecialRetrospective } from '@/components/v3/SpecialEditorial';
 import { SectionHead } from '@/components/v3/PrintMarks';
+import { useSpineBadgeCategory } from '@/components/v3/SpineBadgeStamp';
 
 function ArticleGrid({
   articles,
@@ -89,6 +90,7 @@ export function WeeklyPageClient({
   );
   const rawCategory = urlParams.get('category');
   const category = parseArticleCategory(rawCategory);
+  useSpineBadgeCategory(category);
   const from = urlParams.get('from');
   const [expanded, setExpanded] = useState(false);
   const summaryParagraphs = splitCoverSummaryParagraphs(issue.cover_summary ?? '');

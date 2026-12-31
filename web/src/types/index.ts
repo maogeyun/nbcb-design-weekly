@@ -1,3 +1,5 @@
+import type { SpineBadgeVariant } from '@/lib/spine-badge';
+
 export type ArticleCategory = 'ui_design' | 'design_experience' | 'ai_frontier';
 export type ArticleStatus =
   | 'candidate'
@@ -190,6 +192,8 @@ export interface WeeklyIssue {
   editorial_notes?: EditorialNotes;
   /** 特刊文章分区；缺省时前台按普通列表展示 */
   special_sections?: SpecialSection[];
+  /** 蓝脊徽章，如 '05-Annual-Review'；缺省或非法值时按自动规则回落 */
+  badgeVariant?: SpineBadgeVariant;
 }
 
 export interface CategoryCounts {
