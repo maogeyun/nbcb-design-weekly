@@ -33,6 +33,7 @@ export const MESSAGES = {
   '文章详情': ['Article', '記事の詳細'],
   '期次详情': ['Issue', '各号の詳細'],
   '技能详情': ['Skill', 'スキルの詳細'],
+  '本期周刊': ['Current issue', '最新号'],
   '往期共 {issues} 期 / {articles} 篇 / {skills} 项技能': [
     '{issues} {issues:issue:issues} / {articles} {articles:article:articles} / {skills} {skills:skill:skills}',
     '全{issues}号 / {articles}本 / {skills}スキル',

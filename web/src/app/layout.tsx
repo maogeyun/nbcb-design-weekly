@@ -2,8 +2,8 @@ import { listAvailableOverlays } from '@/lib/i18n/overlay-manifest';
 import type { Metadata, Viewport } from 'next';
 import { AntdProvider } from '@/components/providers/AntdProvider';
 import { PublicShell } from '@/components/layout/PublicShell';
-import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
-import { buildPageMetadata, SITE_ORIGIN } from '@/lib/seo';
+import { listZhDocumentTitles } from '@/lib/i18n/zh-document-titles';
+import { buildPageMetadata, SEO_SITE_NAME, SEO_SITE_TAGLINE, SITE_ORIGIN } from '@/lib/seo';
 import { getPublishedIssues } from '@/lib/store';
 import { getSkills } from '@/lib/skills-store';
 import { parseSpineBadgeVariant } from '@/lib/spine-badge';
@@ -35,8 +35,8 @@ function getShellStats(): ShellStats {
 }
 
 const homeShare = buildPageMetadata({
-  title: SITE_NAME,
-  description: SITE_TAGLINE,
+  title: SEO_SITE_NAME,
+  description: SEO_SITE_TAGLINE,
   path: '/',
   ogType: 'website',
 });
@@ -44,11 +44,11 @@ const homeShare = buildPageMetadata({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: {
-    default: SITE_NAME,
-    template: `%s · ${SITE_NAME}`,
+    default: SEO_SITE_NAME,
+    template: `%s · ${SEO_SITE_NAME}`,
   },
-  description: SITE_TAGLINE,
-  applicationName: SITE_NAME,
+  description: SEO_SITE_TAGLINE,
+  applicationName: SEO_SITE_NAME,
   openGraph: homeShare.openGraph,
   twitter: homeShare.twitter,
   icons: {
@@ -73,13 +73,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="en">
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
       </head>
       <body suppressHydrationWarning>
         <AntdProvider>
-          <PublicShell stats={getShellStats()} overlays={listAvailableOverlays()}>{children}</PublicShell>
+          <PublicShell stats={getShellStats()} overlays={listAvailableOverlays()} zhTitles={listZhDocumentTitles()}>{children}</PublicShell>
         </AntdProvider>
       </body>
     </html>

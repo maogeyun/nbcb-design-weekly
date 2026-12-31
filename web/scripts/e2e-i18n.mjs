@@ -248,19 +248,34 @@ async function expectTabbarClear(page) {
 
 async function main() {
   console.log('[i18n] 首屏与语言解析');
-  await check('服务端 HTML 固定为中文', async () => {
-    const html = await (await fetch(`${BASE_URL}/?lang=en`, { headers: { 'accept-language': 'en-US' } })).text();
-    assert.match(html, /<html[^>]*lang="zh-CN"/);
-    assert.match(html, /data-locale="zh"/);
-    assert.match(html, /摸鱼周刊/);
+  await check('服务端 HTML 默认英文', async () => {
+    const html = await (await fetch(`${BASE_URL}/`, { headers: { 'accept-language': 'zh-CN' } })).text();
+    assert.match(html, /<html[^>]*lang="en"/);
+    assert.match(html, /data-locale="en"/);
+    assert.match(html, /<title>Moyu Weekly<\/title>/);
+    assert.match(html, /Moyu Weekly/);
+    assert.match(html, />Latest</);
+    assert.doesNotMatch(html, />最新周刊</);
+    assert.doesNotMatch(html, /正在加载本期周刊/);
+    assert.match(html, /Loading this issue/);
+    const article = await (await fetch(`${BASE_URL}/article/art-001/`)).text();
+    const visible = article.split('self.__next_f', 1)[0];
+    assert.match(article, /<html[^>]*lang="en"/);
+    assert.match(article, /Config 2025: Pushing past the limits of design systems · Moyu Weekly/);
+    assert.match(article, /At Config 2025, Figma showed where design systems are heading/);
+    assert.doesNotMatch(visible, /Figma 在 Config 2025 上展示了设计系统的新边界/);
+    assert.match(article, /data-locale="en"/);
+    assert.doesNotMatch(visible, />最新周刊</);
   });
   for (const [name, route, opts, expected] of [
+    ['无参数首次打开默认 en', '/', { browserLocale: 'zh-CN' }, 'en'],
     ['?lang= 优先于 localStorage', '/?lang=ja', { stored: 'en' }, 'ja'],
-    ['localStorage 优先于 navigator', '/', { stored: 'zh', browserLocale: 'en-US' }, 'zh'],
-    ['navigator ja-JP', '/', { browserLocale: 'ja-JP' }, 'ja'],
-    ['navigator en-US', '/', { browserLocale: 'en-US' }, 'en'],
-    ['navigator 其他语言回落 zh', '/', { browserLocale: 'fr-FR' }, 'zh'],
-    ['非法取值逐级回落', '/?lang=xx', { stored: 'yy', browserLocale: 'ja-JP' }, 'ja'],
+    ['?lang=zh 生效', '/?lang=zh', { stored: 'en' }, 'zh'],
+    ['localStorage 优先于默认 en', '/', { stored: 'zh', browserLocale: 'en-US' }, 'zh'],
+    ['navigator ja-JP 不再覆写默认 en', '/', { browserLocale: 'ja-JP' }, 'en'],
+    ['navigator en-US 仍为 en', '/', { browserLocale: 'en-US' }, 'en'],
+    ['navigator 其他语言回落 en', '/', { browserLocale: 'fr-FR' }, 'en'],
+    ['非法取值逐级回落默认 en', '/?lang=xx', { stored: 'yy', browserLocale: 'ja-JP' }, 'en'],
   ]) {
     await check(name, async () => {
       const page = await open(opts);
@@ -289,8 +304,12 @@ async function main() {
           if (locale === 'en') assert.doesNotMatch(shell.join('').replace(/中文|日本語|中|日/g, ''), /[\u3400-\u9fff]/);
           if (route === ZH_SKILL) await expectOriginal(page, locale, 'zh');
           if (route === EN_SKILL) await expectOriginal(page, locale, 'en');
+          if (route === '/article/art-c701/' && locale === 'en') {
+            const body = await page.locator('main').innerText();
+            assert.doesNotMatch(body, /Figma 在 Config 2025|正在加载|最新周刊/);
+          }
           if (route === '/archive/') {
-            assert.equal(await page.title(), localizeDocumentTitle('往期归档 · 摸鱼周刊', locale));
+            assert.equal(await page.title(), localizeDocumentTitle('Archive · Moyu Weekly', locale));
             assert.ok((await page.locator('.v2-filter-pill').allTextContents()).some((s) => s.includes(i18n.category('ui_design'))));
           }
           if (route === ZH_SKILL) {
@@ -379,7 +398,7 @@ async function main() {
         await switchTo(page, other);
         await page.locator(isMobile(page) ? '.v3-tabbar__item[href^="/archive"]' : '.pc-public-nav-link[href^="/archive"]').click();
         await page.waitForURL(/archive/);
-        await page.waitForFunction((title) => document.title === title, localizeDocumentTitle('往期归档 · 摸鱼周刊', other));
+        await page.waitForFunction((title) => document.title === title, localizeDocumentTitle('Archive · Moyu Weekly', other));
         assert.equal(await page.evaluate(() => window.__noReload), true);
         await go(page, '/', other);
       });
@@ -418,7 +437,7 @@ async function main() {
     assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
     await page.locator('.pc-public-nav-link[href^="/about"]').click();
     await page.waitForURL(/about\/?\?lang=en/);
-    await page.waitForFunction((title) => document.title === title, localizeDocumentTitle('关于周刊 · 摸鱼周刊', 'en'));
+    await page.waitForFunction((title) => document.title === title, localizeDocumentTitle('About · Moyu Weekly', 'en'));
   });
   await check('抽屉打开时切换语言', async () => {
     await combo(page, 7);
@@ -435,7 +454,7 @@ async function main() {
     await check('/admin 保持中文且无切换器', async () => {
       const admin = await open({ stored: 'en', browserLocale: 'en-US' });
       const expectPlain = async () => {
-        assert.equal(await admin.evaluate(() => document.documentElement.lang), 'zh-CN');
+        assert.equal(await admin.evaluate(() => document.documentElement.lang), 'en');
         assert.equal(await admin.locator('[data-locale-switcher], .pc-public-shell').count(), 0);
       };
       await admin.goto(`${ADMIN_URL}/admin/login?lang=ja`, { waitUntil: 'domcontentloaded' });
@@ -465,6 +484,50 @@ async function main() {
     assert.ok((await heroCopy.textContent()).includes('复制邮箱'));
   });
   await aboutPage.context().close();
+
+  await check('详情页标题 en → zh → ja → en 可还原', async () => {
+    const titles = {
+      '/': { en: 'Moyu Weekly', zh: '摸鱼周刊', ja: 'Moyu週刊' },
+      '/archive/': {
+        en: 'Archive · Moyu Weekly',
+        zh: '往期归档 · 摸鱼周刊',
+        ja: 'アーカイブ · Moyu週刊',
+      },
+      '/weekly/issue-6/': {
+        en: 'Issue 6, 2026 · Moyu Weekly',
+        zh: '2026 年第 6 期 · 摸鱼周刊',
+      },
+      '/weekly/issue-7/': {
+        en: 'Moyu Weekly · 2027 New Year Special · Moyu Weekly',
+        zh: '摸鱼周刊 · 2027 跨年特刊 · 摸鱼周刊',
+      },
+      '/article/art-003/': {
+        en: 'Mobile Form Design: 12 Practices That Improve Completion Rates · Moyu Weekly',
+        zh: '移动端表单设计：12 条提升完成率的实践 · 摸鱼周刊',
+      },
+      '/skills/empathy-map/': {
+        en: 'Empathy Map · Moyu Weekly',
+        zh: '同理心地图 · 摸鱼周刊',
+      },
+    };
+    const page = await open({ stored: 'en' });
+    for (const [route, expected] of Object.entries(titles)) {
+      await go(page, route, 'en');
+      if (expected.en) assert.equal(await page.title(), expected.en, route);
+      const seen = { en: await page.title() };
+      for (const locale of ['zh', 'ja', 'en']) {
+        await switchTo(page, locale);
+        seen[locale] = await page.title();
+        if (expected[locale]) assert.equal(seen[locale], expected[locale], `${route} ${locale}`);
+        assert.ok(seen[locale].endsWith(getI18n(locale).siteName), `${route} ${locale} ${seen[locale]}`);
+      }
+      assert.equal(seen.en, expected.en ?? seen.en);
+    }
+    await page.reload({ waitUntil: 'networkidle' });
+    await ready(page, 'en');
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), LOCALE_STORAGE_KEY), 'en');
+    await page.context().close();
+  });
 
   await check('控制台无报错、无 hydration 警告', async () => assert.deepEqual(errors, []));
   if (ARTIFACT_DIR) await capture();

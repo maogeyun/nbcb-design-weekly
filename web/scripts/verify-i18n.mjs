@@ -9,6 +9,7 @@ import { SRC, WEB_ROOT, load } from './i18n-test-loader.mjs';
 const L = load('lib/i18n/locale');
 const T = load('lib/i18n/translate');
 const O = load('lib/i18n/overlay');
+const { DEFAULT_EN_OVERLAY } = load('lib/i18n/default-en-overlay');
 const X = load('lib/i18n/text');
 const E = load('lib/i18n/enums');
 const B = load('lib/i18n/banner');
@@ -35,20 +36,20 @@ const ARROWS = /[\u2196-\u2199]/;
 
 /* ---------- 语言解析 ---------- */
 
-test('优先级：?lang= > localStorage > navigator > zh', () => {
+test('优先级：?lang= > localStorage > en', () => {
+  assert.equal(L.DEFAULT_LOCALE, 'en');
   assert.deepEqual(L.resolveLocale({ query: 'ja', stored: 'en', navigatorLanguage: 'zh-CN' }), { locale: 'ja', source: 'query' });
   assert.deepEqual(L.resolveLocale({ query: 'zh', stored: 'en', navigatorLanguage: 'ja' }), { locale: 'zh', source: 'query' });
-  assert.deepEqual(L.resolveLocale({ stored: 'en', navigatorLanguage: 'ja-JP' }), { locale: 'en', source: 'storage' });
-  assert.deepEqual(L.resolveLocale({ navigatorLanguage: 'ja-JP' }), { locale: 'ja', source: 'navigator' });
-  assert.deepEqual(L.resolveLocale({ navigatorLanguage: 'en-US' }), { locale: 'en', source: 'navigator' });
-  assert.deepEqual(L.resolveLocale({}), { locale: 'zh', source: 'default' });
+  assert.deepEqual(L.resolveLocale({ stored: 'zh', navigatorLanguage: 'en-US' }), { locale: 'zh', source: 'storage' });
+  assert.deepEqual(L.resolveLocale({ stored: 'ja', navigatorLanguage: 'zh-CN' }), { locale: 'ja', source: 'storage' });
+  assert.deepEqual(L.resolveLocale({ navigatorLanguage: 'ja-JP' }), { locale: 'en', source: 'default' });
+  assert.deepEqual(L.resolveLocale({ navigatorLanguage: 'zh-CN' }), { locale: 'en', source: 'default' });
+  assert.deepEqual(L.resolveLocale({}), { locale: 'en', source: 'default' });
 });
 
-test('navigator 只识别 ja* 与 en*，其余回落 zh', () => {
-  assert.equal(L.matchNavigatorLocale('JA'), 'ja');
-  assert.equal(L.matchNavigatorLocale('en-GB'), 'en');
-  for (const lang of ['zh-CN', 'zh-TW', 'fr-FR', 'ko', '', null, undefined]) {
-    assert.deepEqual(L.resolveLocale({ navigatorLanguage: lang }), { locale: 'zh', source: 'default' });
+test('navigator.language 不再参与首次解析', () => {
+  for (const lang of ['zh-CN', 'zh-TW', 'ja-JP', 'en-US', 'fr-FR', 'ko', '', null, undefined]) {
+    assert.deepEqual(L.resolveLocale({ navigatorLanguage: lang }), { locale: 'en', source: 'default' });
   }
 });
 
@@ -57,8 +58,8 @@ test('非法取值视为未提供', () => {
     assert.equal(L.parseLocale(bad), null, String(bad));
   }
   assert.equal(L.resolveLocale({ query: 'fr', stored: 'ja' }).locale, 'ja');
-  assert.equal(L.resolveLocale({ query: 'xx', stored: 'klingon', navigatorLanguage: 'en' }).locale, 'en');
-  assert.equal(L.resolveLocale({ query: 'xx', stored: 'yy', navigatorLanguage: 'de' }).locale, 'zh');
+  assert.equal(L.resolveLocale({ query: 'xx', stored: 'klingon', navigatorLanguage: 'zh-CN' }).locale, 'en');
+  assert.equal(L.resolveLocale({ query: 'xx', stored: 'yy', navigatorLanguage: 'ja' }).locale, 'en');
   assert.equal(T.getI18n('xx').locale, 'zh');
 });
 
@@ -159,6 +160,14 @@ test('404、网络错误、坏 JSON 静默回落', async () => {
   }
 });
 
+test('默认英文覆盖层在构建期注入', () => {
+  assert.ok(Object.keys(DEFAULT_EN_OVERLAY.issues).length >= 7);
+  assert.ok(Object.keys(DEFAULT_EN_OVERLAY.articles).length >= 49);
+  assert.ok(Object.keys(DEFAULT_EN_OVERLAY.skills).length >= 138);
+  assert.equal(DEFAULT_EN_OVERLAY.articles['art-001'].title, 'Config 2025: Pushing past the limits of design systems');
+  assert.doesNotMatch(String(DEFAULT_EN_OVERLAY.articles['art-001'].introduction), /[\u3400-\u9fff]/);
+});
+
 test('只请求构建期声明存在的覆盖文件', async () => {
   const calls = [];
   const loader = O.createOverlayLoader(async (url) => { calls.push(url); return { ok: false }; }, []);
@@ -235,10 +244,18 @@ test('原文语种徽标', () => {
 });
 
 test('页面标题与面包屑', () => {
+  assert.equal(T.localizeDocumentTitle('Moyu Weekly', 'en'), 'Moyu Weekly');
+  assert.equal(T.localizeDocumentTitle('Moyu Weekly', 'zh'), '摸鱼周刊');
+  assert.equal(T.localizeDocumentTitle('Moyu Weekly', 'ja'), 'Moyu週刊');
+  assert.equal(T.localizeDocumentTitle('Archive · Moyu Weekly', 'en'), 'Archive · Moyu Weekly');
+  assert.equal(T.localizeDocumentTitle('Archive · Moyu Weekly', 'zh'), '往期归档 · 摸鱼周刊');
+  assert.equal(T.localizeDocumentTitle('Archive · Moyu Weekly', 'ja'), 'アーカイブ · Moyu週刊');
   assert.equal(T.localizeDocumentTitle('摸鱼周刊', 'en'), 'Moyu Weekly');
   assert.equal(T.localizeDocumentTitle('往期归档 · 摸鱼周刊', 'ja'), 'アーカイブ · Moyu週刊');
   assert.equal(T.localizeDocumentTitle('往期归档 · 摸鱼周刊', 'zh'), '往期归档 · 摸鱼周刊');
+  assert.equal(T.localizeDocumentTitle('Title · Moyu Weekly', 'zh', '原标题'), '原标题 · 摸鱼周刊');
   assert.equal(T.localizeDocumentTitle('原标题 · 摸鱼周刊', 'en', 'Title'), 'Title · Moyu Weekly');
+  assert.equal(T.localizeDocumentTitle('Issue 6, 2026 · Moyu Weekly', 'zh'), '2026 年第 6 期 · 摸鱼周刊');
   assert.equal(T.localizeDocumentTitle('别的标题', 'en'), '别的标题');
   const crumbs = (locale) => C.resolveBreadcrumbs({
     pathname: '/skills/x', searchParams: new URLSearchParams(), pageData: { skillName: 'X', skillCategory: 'user_analysis' }, locale,

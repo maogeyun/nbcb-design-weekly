@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getStaticIssueParams } from '@/lib/static-params';
 import { getIssueById, getPublishedIssues } from '@/lib/store';
-import { formatIssueLabel } from '@/lib/v2-content';
 import { formatIssueYearLabel, issueYear, isSpecialIssue } from '@/lib/v3-editorial';
 import { pageTitle } from '@/lib/page-title';
 import { buildPageMetadata, shareDescription } from '@/lib/seo';
+import { englishIssueDescription, englishIssueTitle } from '@/lib/seo-en-copy';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { WeeklyPageClient } from './WeeklyPageClient';
 
@@ -21,13 +21,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const issue = getIssueById(id);
-  const label =
-    issue && issue.status === 'published'
-      ? formatIssueLabel(issue)
-      : '期次详情';
+  const published = issue && issue.status === 'published' ? issue : null;
   return buildPageMetadata({
-    title: pageTitle(label),
-    description: shareDescription(issue?.cover_summary ?? issue?.title),
+    title: pageTitle(englishIssueTitle(published)),
+    description: shareDescription(englishIssueDescription(published)),
     path: `/weekly/${id}`,
     ogType: 'website',
   });

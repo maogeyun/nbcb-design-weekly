@@ -62,19 +62,64 @@ export function localizeIssueText(value: string, locale: Locale): string {
   return value;
 }
 
-const PAGE_TITLE_KEYS: MessageKey[] = ['往期归档', '全站检索', '设计技能库', '关于周刊', '文章详情', '期次详情', '技能详情'];
+const PAGE_TITLE_KEYS: MessageKey[] = ['往期归档', '全站检索', '设计技能库', '关于周刊', '文章详情', '期次详情', '技能详情', '本期周刊'];
 const ZH_SITE = '摸鱼周刊';
+const SITE_TITLES: Record<Locale, string> = {
+  zh: ZH_SITE,
+  en: 'Moyu Weekly',
+  ja: 'Moyu週刊',
+};
 
-/** 把构建期生成的中文 <title> 换成当前语言。override 用于替换正文标题。 */
+function siteTitle(locale: Locale): string {
+  return SITE_TITLES[locale];
+}
+
+function splitDocumentTitle(source: string): { name: string | null; matched: boolean } {
+  for (const site of Object.values(SITE_TITLES)) {
+    if (source === site) return { name: null, matched: true };
+    const suffix = ` · ${site}`;
+    if (source.endsWith(suffix)) return { name: source.slice(0, -suffix.length), matched: true };
+  }
+  return { name: source, matched: false };
+}
+
+function pageTitleKey(name: string): MessageKey | null {
+  for (const key of PAGE_TITLE_KEYS) {
+    if (name === key || name === translate('en', key) || name === translate('ja', key)) return key;
+  }
+  return null;
+}
+
+function localizeIssueTitle(value: string, locale: Locale): string {
+  if (locale !== 'zh') return localizeIssueText(value, locale);
+  const text = value.trim();
+  let match = /^Issue\s+(\d+),\s+(\d{4})$/.exec(text);
+  if (match) return `${match[2]} 年第 ${match[1]} 期`;
+  match = /^Issue\s+(\d+)$/.exec(text);
+  if (match) return `第 ${match[1]} 期`;
+  match = /^(\d{4})年\s*第(\d+)号$/.exec(text);
+  if (match) return `${match[1]} 年第 ${match[2]} 期`;
+  match = /^第(\d+)号$/.exec(text);
+  if (match) return `第 ${match[1]} 期`;
+  if (text === 'Moyu Weekly · 2027 New Year Special' || text === 'Moyu週刊 · 2027 年越し特集号') {
+    return '摸鱼周刊 · 2027 跨年特刊';
+  }
+  return localizeIssueText(value, 'zh');
+}
+
+function localizePageLabel(name: string, locale: Locale): string {
+  const key = pageTitleKey(name);
+  if (key) return locale === 'zh' ? key : translate(locale, key);
+  return localizeIssueTitle(name, locale);
+}
+
+/** 把构建期 <title> 换成当前语言。override 用于替换正文标题。支持中/英/日站点后缀互转。 */
 export function localizeDocumentTitle(source: string, locale: Locale, override?: string | null): string {
-  if (locale === 'zh') return source;
-  const site = translate(locale, ZH_SITE);
-  if (source === ZH_SITE) return site;
-  const suffix = ` · ${ZH_SITE}`;
-  if (!source.endsWith(suffix)) return source;
-  const name = source.slice(0, -suffix.length);
-  const key = PAGE_TITLE_KEYS.find((item) => item === name);
-  const label = override?.trim() || (key ? translate(locale, key) : localizeIssueText(name, locale));
+  const site = siteTitle(locale);
+  const parsed = splitDocumentTitle(source);
+  if (!parsed.matched && !override?.trim()) return source;
+  if (parsed.name == null) return site;
+  const label = override?.trim() || localizePageLabel(parsed.name, locale);
   return `${label} · ${site}`;
 }
 

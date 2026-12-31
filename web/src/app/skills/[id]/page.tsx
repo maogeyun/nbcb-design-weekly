@@ -4,6 +4,7 @@ import { getSkillWithContent, getSkills } from '@/lib/skills-store';
 import { getStaticSkillParams } from '@/lib/static-params';
 import { pageTitle } from '@/lib/page-title';
 import { buildPageMetadata, shareDescription } from '@/lib/seo';
+import { englishSkillDescription, englishSkillTitle } from '@/lib/seo-en-copy';
 import { buildSkillCodes } from '@/lib/v3-editorial';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { SkillDetailClient } from './SkillDetailClient';
@@ -20,8 +21,8 @@ export async function generateMetadata({
   const { id } = await params;
   const detail = id && id !== 'packages' ? getSkillWithContent(id) : null;
   return buildPageMetadata({
-    title: pageTitle(detail?.skill.name ?? '技能详情'),
-    description: shareDescription(detail?.skill.introduction),
+    title: pageTitle(englishSkillTitle(detail?.skill)),
+    description: shareDescription(englishSkillDescription(detail?.skill)),
     path: `/skills/${id}`,
     ogType: 'website',
   });
