@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { getStaticArticleParams } from '@/lib/static-params';
 import { getIssueById, getPublishedArticleById } from '@/lib/store';
 import { pageTitle } from '@/lib/page-title';
+import { buildPageMetadata, shareDescription } from '@/lib/seo';
 import { specialBadgeLabel } from '@/lib/v3-editorial';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { ArticlePageClient } from './ArticlePageClient';
@@ -19,9 +20,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const article = getPublishedArticleById(id);
-  return {
-    title: { absolute: pageTitle(article?.title ?? '文章详情') },
-  };
+  return buildPageMetadata({
+    title: pageTitle(article?.title ?? '文章详情'),
+    description: shareDescription(article?.introduction),
+    path: `/article/${id}`,
+    ogType: 'article',
+  });
 }
 
 export default async function ArticlePage({

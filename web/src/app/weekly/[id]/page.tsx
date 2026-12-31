@@ -6,6 +6,7 @@ import { getIssueById, getPublishedIssues } from '@/lib/store';
 import { formatIssueLabel } from '@/lib/v2-content';
 import { formatIssueYearLabel, issueYear, isSpecialIssue } from '@/lib/v3-editorial';
 import { pageTitle } from '@/lib/page-title';
+import { buildPageMetadata, shareDescription } from '@/lib/seo';
 import { BreadcrumbPageData } from '@/components/layout/BreadcrumbProvider';
 import { WeeklyPageClient } from './WeeklyPageClient';
 
@@ -24,9 +25,12 @@ export async function generateMetadata({
     issue && issue.status === 'published'
       ? formatIssueLabel(issue)
       : '期次详情';
-  return {
-    title: { absolute: pageTitle(label) },
-  };
+  return buildPageMetadata({
+    title: pageTitle(label),
+    description: shareDescription(issue?.cover_summary ?? issue?.title),
+    path: `/weekly/${id}`,
+    ogType: 'website',
+  });
 }
 
 export default async function WeeklyPage({

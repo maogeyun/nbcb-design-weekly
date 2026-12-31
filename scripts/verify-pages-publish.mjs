@@ -427,6 +427,138 @@ function verifyBanners(root, issues, errors) {
   }
 }
 
+const OG_IMAGE_NAME = 'og-wechat.png';
+const OG_IMAGE_ABS = 'https://design-weekly.apps.grok.bot/og-wechat.png';
+const OG_IMAGE_MAX_BYTES = 32768;
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const SHARE_CARD_FIXED_PAGES = [
+  'index.html',
+  'archive/index.html',
+  'about/index.html',
+  'skills/index.html',
+];
+
+function readPngIhdr(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 24) return null;
+  if (!buffer.subarray(0, 8).equals(PNG_MAGIC)) return null;
+  if (buffer.toString('ascii', 12, 16) !== 'IHDR') return null;
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+}
+
+function extractTagBlock(html, tag) {
+  const match = html.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'i'));
+  return match ? match[1] : '';
+}
+
+function parseMetaTags(html) {
+  const metas = [];
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const attrs = {};
+    for (const [, key, value] of tag.matchAll(/([^\s=/>]+)\s*=\s*["']([^"']*)["']/g)) {
+      attrs[key.toLowerCase()] = value;
+    }
+    metas.push(attrs);
+  }
+  return metas;
+}
+
+function metaContents(metas, key, value) {
+  return metas
+    .filter((attrs) => attrs[key] === value)
+    .map((attrs) => (attrs.content ?? '').trim())
+    .filter(Boolean);
+}
+
+function firstDetailPage(root, relDir, skip = new Set()) {
+  const dir = path.join(root, relDir);
+  if (!fs.existsSync(dir)) return null;
+  const name = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !skip.has(entry.name))
+    .map((entry) => entry.name)
+    .sort()
+    .find((entry) => fs.existsSync(path.join(dir, entry, 'index.html')));
+  return name ? `${relDir}/${name}/index.html` : null;
+}
+
+function verifyOgImage(root, errors) {
+  const filePath = path.join(root, OG_IMAGE_NAME);
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    push(errors, 'MISSING_OG_IMAGE', `缺少分享图 ${OG_IMAGE_NAME}`);
+    return;
+  }
+  const body = fs.readFileSync(filePath);
+  if (body.length >= OG_IMAGE_MAX_BYTES) {
+    push(errors, 'INVALID_OG_IMAGE', `${OG_IMAGE_NAME} 体积 ${body.length} 必须小于 ${OG_IMAGE_MAX_BYTES} bytes`);
+  }
+  const size = readPngIhdr(body);
+  if (!size) {
+    push(errors, 'INVALID_OG_IMAGE', `${OG_IMAGE_NAME} 不是合法 PNG`);
+    return;
+  }
+  if (size.width !== 600 || size.height !== 600) {
+    push(errors, 'INVALID_OG_IMAGE', `${OG_IMAGE_NAME} 尺寸 ${size.width}x${size.height}，期望 600x600`);
+  }
+}
+
+function verifySharePage(rel, html, errors) {
+  const head = extractTagBlock(html, 'head');
+  const body = extractTagBlock(html, 'body');
+  if (!head) {
+    push(errors, 'INVALID_OG_CARD', `${rel} 缺少 <head>`);
+    return;
+  }
+  const metas = parseMetaTags(head);
+  const ogImages = metaContents(metas, 'property', 'og:image');
+  const twitterImages = metaContents(metas, 'name', 'twitter:image');
+  const twitterCards = metaContents(metas, 'name', 'twitter:card');
+  const ogTitles = metaContents(metas, 'property', 'og:title');
+  const ogDescriptions = metaContents(metas, 'property', 'og:description');
+  if (!ogImages.includes(OG_IMAGE_ABS)) {
+    push(errors, 'INVALID_OG_CARD', `${rel} 的 og:image 必须是 ${OG_IMAGE_ABS}`);
+  }
+  if (!twitterImages.includes(OG_IMAGE_ABS)) {
+    push(errors, 'INVALID_OG_CARD', `${rel} 的 twitter:image 必须是 ${OG_IMAGE_ABS}`);
+  }
+  if (!twitterCards.includes('summary')) {
+    push(errors, 'INVALID_OG_CARD', `${rel} 的 twitter:card 必须是 summary`);
+  }
+  if (!ogTitles.length) {
+    push(errors, 'INVALID_OG_CARD', `${rel} 缺少非空 og:title`);
+  }
+  if (!ogDescriptions.length) {
+    push(errors, 'INVALID_OG_CARD', `${rel} 缺少非空 og:description`);
+  }
+  if (!/<img\b[^>]*\bsrc=["']\/og-wechat\.png["'][^>]*>/i.test(body || html)) {
+    push(errors, 'INVALID_OG_CARD', `${rel} 的 <body> 缺少微信首图兜底 <img src="/og-wechat.png">`);
+  }
+}
+
+function verifyShareCards(root, errors) {
+  verifyOgImage(root, errors);
+  const pages = [...SHARE_CARD_FIXED_PAGES];
+  const samples = [
+    ['weekly', firstDetailPage(root, 'weekly', new Set(['current']))],
+    ['article', firstDetailPage(root, 'article')],
+    ['skills', firstDetailPage(root, 'skills', new Set(['packages']))],
+  ];
+  for (const [kind, rel] of samples) {
+    if (!rel) {
+      push(errors, 'INVALID_OG_CARD', `缺少可抽检的 ${kind} 详情页`);
+      continue;
+    }
+    pages.push(rel);
+  }
+  for (const rel of pages) {
+    const filePath = safeChild(root, rel);
+    if (!filePath || !fs.existsSync(filePath)) {
+      push(errors, 'INVALID_OG_CARD', `缺少分享卡抽检页 ${rel}`);
+      continue;
+    }
+    verifySharePage(rel, fs.readFileSync(filePath, 'utf8'), errors);
+  }
+}
+
 function verifyPublishDir(dir) {
   const errors = [];
   const resolved = path.resolve(dir);
@@ -466,6 +598,7 @@ function verifyPublishDir(dir) {
 
   verifyBrand(resolved, errors);
   verifyStaticArrows(resolved, errors);
+  verifyShareCards(resolved, errors);
 
   const manifestPath = path.join(resolved, 'static-data', 'manifest.json');
   const issuesPath = path.join(resolved, 'static-data', 'issues.json');
@@ -753,6 +886,10 @@ async function httpCheck(dir, summary) {
     if (noslash.status !== 200 || noslash.redirectedFrom !== 308) {
       push(errors, 'HTTP', `无斜杠路径应 308 到可打开的内页，实际 ${noslash.redirectedFrom ?? noslash.status}`);
     }
+    const ogImage = await request(port, '/og-wechat.png');
+    if (ogImage.status !== 200 || !readPngIhdr(ogImage.body) || ogImage.body.length >= OG_IMAGE_MAX_BYTES) {
+      push(errors, 'HTTP', `分享图 /og-wechat.png 直开失败: ${ogImage.status}`);
+    }
     const manifest = await request(port, '/static-data/manifest.json');
     if (manifest.status !== 200) {
       push(errors, 'HTTP', '清单 JSON 无法直开');
@@ -1034,6 +1171,60 @@ async function selfTest() {
     if (!bannerCodes(specialIssue, bannerIssue).includes('INVALID_BANNER')) {
       failures.push('首页数据丢失 Banner 配置应被拒绝');
     }
+
+    const shareRoot = path.join(temp, 'share');
+    const shareCodes = () => {
+      const errors = [];
+      verifyShareCards(shareRoot, errors);
+      return errors.map((error) => error.code);
+    };
+    const shareHtml = (extraHead = '', extraBody = '') =>
+      `<!DOCTYPE html><html><head>` +
+      `<meta property="og:title" content="摸鱼周刊"/>` +
+      `<meta property="og:description" content="每周精选"/>` +
+      `<meta property="og:image" content="${OG_IMAGE_ABS}"/>` +
+      `<meta name="twitter:card" content="summary"/>` +
+      `<meta name="twitter:image" content="${OG_IMAGE_ABS}"/>` +
+      extraHead +
+      `</head><body><img src="/og-wechat.png" width="300" height="300" alt="" class="wechat-share-thumb"/>` +
+      extraBody +
+      `</body></html>`;
+    const writeSharePage = (rel, html = shareHtml()) => {
+      fs.mkdirSync(path.dirname(path.join(shareRoot, rel)), { recursive: true });
+      fs.writeFileSync(path.join(shareRoot, rel), html);
+    };
+    fs.mkdirSync(shareRoot, { recursive: true });
+    const sourceOg = path.join(REPO_ROOT, 'web', 'public', OG_IMAGE_NAME);
+    if (!fs.existsSync(sourceOg)) {
+      failures.push('源分享图 web/public/og-wechat.png 应存在');
+    } else {
+      fs.copyFileSync(sourceOg, path.join(shareRoot, OG_IMAGE_NAME));
+    }
+    for (const rel of SHARE_CARD_FIXED_PAGES) writeSharePage(rel);
+    writeSharePage('weekly/issue-1/index.html');
+    writeSharePage('article/art-1/index.html');
+    writeSharePage('skills/empathy-map/index.html');
+    if (shareCodes().length) failures.push('合规的微信分享卡应通过');
+    fs.rmSync(path.join(shareRoot, OG_IMAGE_NAME));
+    if (!shareCodes().includes('MISSING_OG_IMAGE')) failures.push('缺少分享图应被拒绝');
+    fs.copyFileSync(sourceOg, path.join(shareRoot, OG_IMAGE_NAME));
+    fs.appendFileSync(path.join(shareRoot, OG_IMAGE_NAME), Buffer.alloc(OG_IMAGE_MAX_BYTES));
+    if (!shareCodes().includes('INVALID_OG_IMAGE')) failures.push('超过体积上限的分享图应被拒绝');
+    fs.writeFileSync(
+      path.join(shareRoot, OG_IMAGE_NAME),
+      Buffer.from(
+        '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
+        'hex',
+      ),
+    );
+    if (!shareCodes().includes('INVALID_OG_IMAGE')) failures.push('非 600x600 的分享图应被拒绝');
+    fs.copyFileSync(sourceOg, path.join(shareRoot, OG_IMAGE_NAME));
+    writeSharePage('index.html', shareHtml().replaceAll(OG_IMAGE_ABS, '/og-wechat.png'));
+    if (!shareCodes().includes('INVALID_OG_CARD')) failures.push('相对路径 og:image 应被拒绝');
+    writeSharePage('index.html', shareHtml().replace('content="summary"', 'content="summary_large_image"'));
+    if (!shareCodes().includes('INVALID_OG_CARD')) failures.push('twitter:card 非 summary 应被拒绝');
+    writeSharePage('index.html', shareHtml().replace(/<img src="\/og-wechat\.png"[^>]*>/, ''));
+    if (!shareCodes().includes('INVALID_OG_CARD')) failures.push('缺少微信首图兜底应被拒绝');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

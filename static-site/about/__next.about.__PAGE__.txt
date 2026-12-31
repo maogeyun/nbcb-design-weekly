@@ -2,5 +2,5 @@
 2:I[3134,["112","static/chunks/112-2ad6590c4aa99445.js","195","static/chunks/195-a1c88d50ccda9953.js","220","static/chunks/app/about/page-f0e31226bdbe3089.js"],"AboutPageClient"]
 3:I[484,[],"OutletBoundary"]
 4:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"issueCount":7,"articleTotal":49,"skillCount":138}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"2LUfu6ksvI7B9pS0PVrUv"}
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"issueCount":7,"articleTotal":49,"skillCount":138}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"XWuQaEj_mb87Uk6KtgrJQ"}
 5:null

@@ -658,6 +658,13 @@
   flex-shrink: 0;
 }
 
+/* 预留 ✦ 2027 Hover 宽度，避免绝对定位标记撑开品牌链 scrollWidth。 */
+@media (min-width: 768px) {
+  .pc-public-shell .pc-public-header__brand {
+    padding-right: 47px;
+  }
+}
+
 .pc-public-shell .nye-2027-icon {
   display: inline-flex;
   flex-shrink: 0;
@@ -666,7 +673,7 @@
 
 .pc-public-shell .nye-2027-hover {
   position: absolute;
-  left: calc(100% + 8px);
+  right: 0;
   top: 50%;
   display: inline-flex;
   align-items: center;

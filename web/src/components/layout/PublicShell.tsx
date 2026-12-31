@@ -33,8 +33,22 @@ export function PublicShell({
   }
 
   return (
-    <I18nProvider overlays={overlays}>
-      <AppShell stats={stats}>{children}</AppShell>
-    </I18nProvider>
+    <>
+      {/* 微信抓取默认首图兜底：仅公开页，不含 /admin。 */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/og-wechat.png"
+        width={300}
+        height={300}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        className="wechat-share-thumb"
+      />
+      <I18nProvider overlays={overlays}>
+        <AppShell stats={stats}>{children}</AppShell>
+      </I18nProvider>
+    </>
   );
 }
