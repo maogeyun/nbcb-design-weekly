@@ -3,8 +3,11 @@ import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
 
 export const SITE_ORIGIN = 'https://design-weekly.apps.grok.bot';
 
+/** 最终分享图切换点：只改这一处，即可在 `/og-wechat.png` 与 `/og-wechat.jpg` 之间切换。 */
+export const OG_WECHAT_SRC = '/og-wechat.png';
+
 export const DEFAULT_OG_IMAGE = {
-  url: '/og-wechat.png',
+  url: OG_WECHAT_SRC,
   width: 600,
   height: 600,
   alt: '摸鱼周刊 · Moyu Weekly',
@@ -46,7 +49,7 @@ export function buildPageMetadata({
       card: 'summary',
       title,
       description: desc,
-      images: ['/og-wechat.png'],
+      images: [OG_WECHAT_SRC],
     },
   };
 }

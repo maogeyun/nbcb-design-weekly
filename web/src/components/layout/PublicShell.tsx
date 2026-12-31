@@ -2,6 +2,7 @@
 
 import { I18nProvider } from '@/components/providers/I18nProvider';
 import { usePathname } from 'next/navigation';
+import { OG_WECHAT_SRC } from '@/lib/seo';
 import type { ShellStats } from '@/lib/v3-editorial';
 import { AppShell } from './AppShell';
 
@@ -37,7 +38,7 @@ export function PublicShell({
       {/* 微信抓取默认首图兜底：仅公开页，不含 /admin。 */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/og-wechat.png"
+        src={OG_WECHAT_SRC}
         width={300}
         height={300}
         alt=""

@@ -427,22 +427,70 @@ function verifyBanners(root, issues, errors) {
   }
 }
 
-const OG_IMAGE_NAME = 'og-wechat.png';
-const OG_IMAGE_ABS = 'https://design-weekly.apps.grok.bot/og-wechat.png';
+function loadOgWechatSrc() {
+  const seoPath = path.join(REPO_ROOT, 'web', 'src', 'lib', 'seo.ts');
+  const text = fs.readFileSync(seoPath, 'utf8');
+  const match = text.match(/export const OG_WECHAT_SRC = '(\/og-wechat\.(?:png|jpg))';/);
+  if (!match) {
+    throw new Error("web/src/lib/seo.ts 必须导出 OG_WECHAT_SRC，值为 '/og-wechat.png' 或 '/og-wechat.jpg'");
+  }
+  return match[1];
+}
+
+const OG_IMAGE_PATH = loadOgWechatSrc();
+const OG_IMAGE_NAME = OG_IMAGE_PATH.slice(1);
+const OG_IMAGE_ABS = `https://design-weekly.apps.grok.bot${OG_IMAGE_PATH}`;
 const OG_IMAGE_MAX_BYTES = 32768;
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const JPEG_SOF_MARKERS = new Set([0xc0, 0xc1, 0xc2]);
 const SHARE_CARD_FIXED_PAGES = [
   'index.html',
   'archive/index.html',
   'about/index.html',
   'skills/index.html',
 ];
+const SHARE_THUMB_RE = new RegExp(
+  `<img\\b[^>]*\\bsrc=["']${OG_IMAGE_PATH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*>`,
+  'i',
+);
 
 function readPngIhdr(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 24) return null;
   if (!buffer.subarray(0, 8).equals(PNG_MAGIC)) return null;
   if (buffer.toString('ascii', 12, 16) !== 'IHDR') return null;
-  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+  return { format: 'png', width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+}
+
+function readJpegSofSize(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return null;
+  if (buffer[0] !== 0xff || buffer[1] !== 0xd8) return null;
+  let offset = 2;
+  while (offset + 3 < buffer.length) {
+    if (buffer[offset] !== 0xff) return null;
+    while (offset < buffer.length && buffer[offset] === 0xff) offset += 1;
+    if (offset >= buffer.length) return null;
+    const marker = buffer[offset];
+    offset += 1;
+    if (marker === 0xd9 || marker === 0xda) return null;
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) continue;
+    if (offset + 1 >= buffer.length) return null;
+    const length = buffer.readUInt16BE(offset);
+    if (length < 2 || offset + length > buffer.length) return null;
+    if (JPEG_SOF_MARKERS.has(marker)) {
+      if (length < 7) return null;
+      return {
+        format: 'jpeg',
+        height: buffer.readUInt16BE(offset + 3),
+        width: buffer.readUInt16BE(offset + 5),
+      };
+    }
+    offset += length;
+  }
+  return null;
+}
+
+function readShareImageSize(buffer) {
+  return readPngIhdr(buffer) ?? readJpegSofSize(buffer);
 }
 
 function extractTagBlock(html, tag) {
@@ -491,9 +539,9 @@ function verifyOgImage(root, errors) {
   if (body.length >= OG_IMAGE_MAX_BYTES) {
     push(errors, 'INVALID_OG_IMAGE', `${OG_IMAGE_NAME} 体积 ${body.length} 必须小于 ${OG_IMAGE_MAX_BYTES} bytes`);
   }
-  const size = readPngIhdr(body);
+  const size = readShareImageSize(body);
   if (!size) {
-    push(errors, 'INVALID_OG_IMAGE', `${OG_IMAGE_NAME} 不是合法 PNG`);
+    push(errors, 'INVALID_OG_IMAGE', `${OG_IMAGE_NAME} 不是合法 PNG 或 JPEG`);
     return;
   }
   if (size.width !== 600 || size.height !== 600) {
@@ -529,8 +577,8 @@ function verifySharePage(rel, html, errors) {
   if (!ogDescriptions.length) {
     push(errors, 'INVALID_OG_CARD', `${rel} 缺少非空 og:description`);
   }
-  if (!/<img\b[^>]*\bsrc=["']\/og-wechat\.png["'][^>]*>/i.test(body || html)) {
-    push(errors, 'INVALID_OG_CARD', `${rel} 的 <body> 缺少微信首图兜底 <img src="/og-wechat.png">`);
+  if (!SHARE_THUMB_RE.test(body || html)) {
+    push(errors, 'INVALID_OG_CARD', `${rel} 的 <body> 缺少微信首图兜底 <img src="${OG_IMAGE_PATH}">`);
   }
 }
 
@@ -886,9 +934,16 @@ async function httpCheck(dir, summary) {
     if (noslash.status !== 200 || noslash.redirectedFrom !== 308) {
       push(errors, 'HTTP', `无斜杠路径应 308 到可打开的内页，实际 ${noslash.redirectedFrom ?? noslash.status}`);
     }
-    const ogImage = await request(port, '/og-wechat.png');
-    if (ogImage.status !== 200 || !readPngIhdr(ogImage.body) || ogImage.body.length >= OG_IMAGE_MAX_BYTES) {
-      push(errors, 'HTTP', `分享图 /og-wechat.png 直开失败: ${ogImage.status}`);
+    const ogImage = await request(port, OG_IMAGE_PATH);
+    const ogSize = ogImage.status === 200 ? readShareImageSize(ogImage.body) : null;
+    if (
+      ogImage.status !== 200 ||
+      !ogSize ||
+      ogSize.width !== 600 ||
+      ogSize.height !== 600 ||
+      ogImage.body.length >= OG_IMAGE_MAX_BYTES
+    ) {
+      push(errors, 'HTTP', `分享图 ${OG_IMAGE_PATH} 直开失败: ${ogImage.status}`);
     }
     const manifest = await request(port, '/static-data/manifest.json');
     if (manifest.status !== 200) {
@@ -1186,7 +1241,7 @@ async function selfTest() {
       `<meta name="twitter:card" content="summary"/>` +
       `<meta name="twitter:image" content="${OG_IMAGE_ABS}"/>` +
       extraHead +
-      `</head><body><img src="/og-wechat.png" width="300" height="300" alt="" class="wechat-share-thumb"/>` +
+      `</head><body><img src="${OG_IMAGE_PATH}" width="300" height="300" alt="" class="wechat-share-thumb"/>` +
       extraBody +
       `</body></html>`;
     const writeSharePage = (rel, html = shareHtml()) => {
@@ -1196,7 +1251,7 @@ async function selfTest() {
     fs.mkdirSync(shareRoot, { recursive: true });
     const sourceOg = path.join(REPO_ROOT, 'web', 'public', OG_IMAGE_NAME);
     if (!fs.existsSync(sourceOg)) {
-      failures.push('源分享图 web/public/og-wechat.png 应存在');
+      failures.push(`源分享图 web/public/${OG_IMAGE_NAME} 应存在`);
     } else {
       fs.copyFileSync(sourceOg, path.join(shareRoot, OG_IMAGE_NAME));
     }
@@ -1219,12 +1274,27 @@ async function selfTest() {
     );
     if (!shareCodes().includes('INVALID_OG_IMAGE')) failures.push('非 600x600 的分享图应被拒绝');
     fs.copyFileSync(sourceOg, path.join(shareRoot, OG_IMAGE_NAME));
-    writeSharePage('index.html', shareHtml().replaceAll(OG_IMAGE_ABS, '/og-wechat.png'));
+    writeSharePage('index.html', shareHtml().replaceAll(OG_IMAGE_ABS, OG_IMAGE_PATH));
     if (!shareCodes().includes('INVALID_OG_CARD')) failures.push('相对路径 og:image 应被拒绝');
     writeSharePage('index.html', shareHtml().replace('content="summary"', 'content="summary_large_image"'));
     if (!shareCodes().includes('INVALID_OG_CARD')) failures.push('twitter:card 非 summary 应被拒绝');
-    writeSharePage('index.html', shareHtml().replace(/<img src="\/og-wechat\.png"[^>]*>/, ''));
+    writeSharePage('index.html', shareHtml().replace(SHARE_THUMB_RE, ''));
     if (!shareCodes().includes('INVALID_OG_CARD')) failures.push('缺少微信首图兜底应被拒绝');
+    const jpeg600 = Buffer.from(
+      '/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgYGBwYHCEhISEhISckJygoKCcnJycoKCgrKyszMzMrKysoKCsrMDAzMzc5NzQ0MzQ5OTw8PEhIRUVUVFdnZ3z/xABNAAEBAAAAAAAAAAAAAAAAAAAABAEBAQEAAAAAAAAAAAAAAAAAAAYHEAEAAAAAAAAAAAAAAAAAAAAAEQEAAAAAAAAAAAAAAAAAAAAA/8AAEQgCWAJYAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8AgAaakwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/9k=',
+      'base64',
+    );
+    const jpeg1 = Buffer.from(
+      '/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcHCAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABLAAEBAAAAAAAAAAAAAAAAAAAABQEBAAAAAAAAAAAAAAAAAAAACBABAAAAAAAAAAAAAAAAAAAAABEBAAAAAAAAAAAAAAAAAAAAAP/AABEIAAEAAQMBIgACEQADEQD/2gAMAwEAAhEDEQA/AJ4A/j+//9k=',
+      'base64',
+    );
+    writeSharePage('index.html');
+    fs.writeFileSync(path.join(shareRoot, OG_IMAGE_NAME), jpeg600);
+    if (shareCodes().length) failures.push('合规的 600x600 JPEG 分享图应通过');
+    fs.writeFileSync(path.join(shareRoot, OG_IMAGE_NAME), jpeg1);
+    if (!shareCodes().includes('INVALID_OG_IMAGE')) failures.push('非 600x600 的 JPEG 分享图应被拒绝');
+    fs.writeFileSync(path.join(shareRoot, OG_IMAGE_NAME), Buffer.concat([jpeg600, Buffer.alloc(OG_IMAGE_MAX_BYTES)]));
+    if (!shareCodes().includes('INVALID_OG_IMAGE')) failures.push('超过体积上限的 JPEG 分享图应被拒绝');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
