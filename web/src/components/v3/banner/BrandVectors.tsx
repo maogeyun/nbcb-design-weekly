@@ -270,13 +270,19 @@ export function RegistrationBadge({
   );
 }
 
-/** 白卡四角 8×8 十字，父元素需为定位元素。 */
-export function CardCrosshairs() {
+/** 白卡四角十字，父元素需为定位元素。默认 8×8，fine 为 6×6 浅灰。 */
+export function CardCrosshairs({ fine = false }: { fine?: boolean }) {
+  const size = fine ? 6 : 8;
+  const mid = size / 2;
   return (
-    <span className="mb-cross" aria-hidden="true">
+    <span className={`mb-cross${fine ? ' mb-cross--fine' : ''}`} aria-hidden="true">
       {['tl', 'tr', 'bl', 'br'].map((corner) => (
-        <svg key={corner} className={`mb-cross--${corner}`} width="8" height="8" viewBox="0 0 8 8" fill="none">
-          <path d="M4 0V8M0 4H8" stroke={C.ink} strokeOpacity="0.45" />
+        <svg key={corner} className={`mb-cross--${corner}`} width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
+          <path
+            d={`M${mid} 0V${size}M0 ${mid}H${size}`}
+            stroke={fine ? '#A9AEB6' : C.ink}
+            strokeOpacity={fine ? undefined : '0.45'}
+          />
         </svg>
       ))}
     </span>

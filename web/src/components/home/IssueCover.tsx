@@ -89,8 +89,9 @@ export function IssueCover({
 
       <div className="v3-cover__art">
         <IssueBanner banner={banner}>
-          {banner.card ? (
+          {banner.card && (banner.template !== 'special-2027' || banner.card.items.length > 0) ? (
             <BannerSummaryCard
+              template={banner.template}
               card={banner.card}
               chapters={resolveSpecialChapters(issue)}
               href={buildAppHref(`/weekly/${issue.id}`, { from: 'home' })}

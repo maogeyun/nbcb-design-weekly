@@ -1018,6 +1018,16 @@ async function selfTest() {
         failures.push(`兼容写法 ${alias} 应通过`);
       }
     }
+    const guideIssue = (items) => ({
+      ...specialIssue,
+      editorial_retrospective: { title: '壹 · 回看' },
+      editorial_notes: { title: '贰 · 手记' },
+      banner_config: { year: 2027, card: { items } },
+    });
+    if (bannerCodes(guideIssue(['壹 回看 · 复盘', '贰 手记 · 来信'])).length) failures.push('按序对应板块的特刊导览应通过');
+    if (!bannerCodes(guideIssue(['贰 手记', '壹 回看'])).includes('INVALID_BANNER')) {
+      failures.push('与板块顺序不符的特刊导览应被拒绝');
+    }
     if (!bannerCodes({ ...bannerIssue, banner_template: 'unknown' }).includes('INVALID_BANNER')) {
       failures.push('未知 Banner 模板应被拒绝');
     }

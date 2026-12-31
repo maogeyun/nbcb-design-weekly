@@ -17,7 +17,7 @@ interface Palette {
 
 const PALETTES: Record<BannerTemplate, Palette> = {
   regular: { ground: C.blue, line: C.white, accent: C.white, soft: C.tint, node: C.deep },
-  'special-2027': { ground: C.ink, line: C.white, accent: C.blue, soft: C.tint, node: C.blue },
+  'special-2027': { ground: C.blue, line: C.white, accent: C.white, soft: C.tint, node: C.deep },
   'topic-ai': { ground: C.deep, line: C.white, accent: C.white, soft: C.tint, node: C.blue },
   'topic-system': { ground: C.tint, line: C.deep, accent: C.blue, soft: C.deep, node: C.blue },
 };
@@ -32,7 +32,7 @@ const HOME: Record<BannerMotif, BannerTemplate> = {
 /** 各图形在原母版中的范围。 */
 const NATIVE_BOX: Record<BannerMotif, Record<BannerLayout, Box>> = {
   regular_wave_grid: { pc: [18, 100, 258, 114], mobile: [14, 92, 190, 74] },
-  annual_timeline_2027: { pc: [20, 112, 224, 116], mobile: [16, 96, 164, 84] },
+  annual_timeline_2027: { pc: [16, 174, 210, 32], mobile: [10, 163, 178, 31] },
   ai_node_graph: { pc: [27, 85, 233, 126], mobile: [18, 90, 180, 44] },
   system_token_ruler: { pc: [20, 64, 236, 148], mobile: [16, 52, 174, 124] },
 };
@@ -40,12 +40,12 @@ const NATIVE_BOX: Record<BannerMotif, Record<BannerLayout, Box>> = {
 /** 换用其他图形时，宿主模板左侧可用的区域，避开标题文字。 */
 const HOST_BOX: Record<BannerTemplate, Record<BannerLayout, Box>> = {
   regular: { pc: [22, 166, 236, 64], mobile: [16, 106, 176, 80] },
-  'special-2027': { pc: [22, 112, 208, 116], mobile: [16, 84, 160, 102] },
+  'special-2027': { pc: [22, 164, 230, 50], mobile: [16, 138, 176, 62] },
   'topic-ai': { pc: [22, 64, 236, 160], mobile: [16, 52, 176, 132] },
   'topic-system': { pc: [22, 64, 236, 160], mobile: [16, 52, 176, 132] },
 };
 
-const round = (value: number) => Math.round(value * 10) / 10;
+const round = (value: number) => Math.round(value * 100) / 100;
 const toPath = (points: Point[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
 
 /* ---------- 常规期弧线 ---------- */
@@ -88,83 +88,71 @@ export function WaveMotif({ layout, palette = PALETTES.regular }: { layout: Bann
   );
 }
 
-/* ---------- 年度折线 ---------- */
+/* ---------- 游标刻度 ---------- */
 
-const TIMELINE: Record<BannerLayout, { points: Point[]; box: Box }> = {
-  pc: {
-    points: [[24, 210], [60, 186], [96, 196], [134, 156], [172, 166], [218, 118]],
-    box: [24, 118, 194, 92],
-  },
-  mobile: {
-    points: [[18, 178], [48, 158], [78, 166], [110, 132], [142, 140], [174, 102]],
-    box: [18, 102, 156, 76],
-  },
-};
-
-export function timelinePoints(layout: BannerLayout, timeline: BannerTimelinePoint[] | null): Point[] {
-  const { points, box } = TIMELINE[layout];
-  if (!timeline) return points;
-  const [x, y, w, h] = box;
-  return timeline.map((point, index) => [
-    round(x + (w * index) / (timeline.length - 1)),
-    round(y + h - (h * point.value) / 100),
-  ]);
+export interface RulerSpec {
+  x: number;
+  y: number;
+  /** 最后一个刻度的位置 */
+  last: number;
+  /** 右端 SP 游标的位置 */
+  end: number;
+  rise: number;
+  size?: number;
 }
 
-export function TimelineMotif({
-  layout,
+const RULERS: Record<BannerLayout, RulerSpec> = {
+  pc: { x: 22, y: 184, last: 163.67, end: 214, rise: 9 },
+  mobile: { x: 16, y: 172, last: 146, end: 176, rise: 8 },
+};
+
+const labelWidth = (label: string, size: number) =>
+  [...label].reduce((sum, char) => sum + size * (char.charCodeAt(0) > 0x2e80 ? 1 : 0.6), 0);
+
+/** 等距刻度，右端以 SP 收尾。刻度过密时隔几个标一次。 */
+export function CursorRuler({
+  spec,
   timeline,
-  palette = PALETTES['special-2027'],
-  extendTo,
+  line = C.white,
+  chip = C.paper,
+  chipText = C.deep,
 }: {
-  layout: BannerLayout;
-  timeline: BannerTimelinePoint[] | null;
-  palette?: Palette;
-  extendTo?: number;
+  spec: RulerSpec;
+  timeline: BannerTimelinePoint[];
+  line?: string;
+  chip?: string;
+  chipText?: string;
 }) {
-  const points = timelinePoints(layout, timeline);
-  const [endX, endY] = points[points.length - 1];
-  const line = <path d={toPath(points)} stroke={palette.accent} strokeWidth={layout === 'pc' ? 2.2 : 2} />;
-  if (layout === 'mobile') {
-    return (
-      <g data-part="timeline" data-points={points.length}>
-        {line}
-        <circle cx={endX} cy={endY} r="4" fill={palette.node} stroke={palette.line} strokeWidth="1.4" />
-      </g>
-    );
-  }
-  const last = points.length - 1;
+  const { x, y, last, end, rise, size = 9 } = spec;
+  const step = (last - x) / (timeline.length - 1);
+  const widest = Math.max(...timeline.map((point) => labelWidth(point.label, size)));
+  const every = Math.max(1, Math.ceil((widest + 4) / step));
+  const ticks = timeline.map((point, index) => ({ label: point.label, at: round(x + step * index) }));
+  const top = y + 6;
   return (
-    <g data-part="timeline" data-points={points.length}>
-      {line}
-      {extendTo ? (
-        <path
-          d={`M${endX} ${endY}H${extendTo}`}
-          stroke={palette.line}
-          strokeOpacity="0.7"
-          strokeWidth="1.2"
-          strokeDasharray="3 2"
-        />
-      ) : null}
-      {points.map(([x, y], index) => (
-        <circle
-          key={index}
-          cx={x}
-          cy={y}
-          r={index === last ? 5 : 3.5}
-          fill={index === last ? palette.node : palette.ground}
-          stroke={palette.line}
-          strokeWidth="1.5"
-        >
-          {timeline ? <title>{timeline[index].label}</title> : null}
-        </circle>
-      ))}
-      <path d="M24 226H226" stroke={palette.line} strokeOpacity="0.25" />
-      <path
-        d={points.map(([x], index) => `M${x} ${index === last ? 219 : 221}V226`).join('')}
-        stroke={palette.line}
-        strokeOpacity="0.55"
-      />
+    <g data-part="timeline" data-points={ticks.length} className="mb-cursor">
+      <path d={`M${x} ${y}H${end}`} stroke={line} strokeOpacity="0.45" />
+      <path d={ticks.map((tick) => `M${tick.at} ${y - 6}V${y}`).join('')} stroke={line} strokeOpacity="0.8" />
+      <path d={`M${end} ${y - rise}V${y + 3}`} stroke={line} strokeWidth="1.2" />
+      {ticks.map((tick, index) =>
+        index % every === 0 ? (
+          <text
+            key={index}
+            x={tick.at}
+            y={top + round(size * 1.025)}
+            textAnchor="middle"
+            fontSize={size}
+            fill={line}
+            fillOpacity="0.7"
+          >
+            {tick.label}
+          </text>
+        ) : null,
+      )}
+      <rect x={end - 12} y={top} width="24" height="16" fill={chip} />
+      <text x={end} y={top + 11.2} textAnchor="middle" fontSize="9" fontWeight="700" fill={chipText}>
+        SP
+      </text>
     </g>
   );
 }
@@ -313,13 +301,10 @@ function MotifShape({ banner, layout, palette }: { banner: ResolvedBanner; layou
     case 'regular_wave_grid':
       return <WaveMotif layout={layout} palette={palette} />;
     case 'annual_timeline_2027':
-      return (
-        <TimelineMotif
-          layout={layout}
-          timeline={banner.timeline}
-          palette={palette}
-          extendTo={banner.template === 'special-2027' ? 244 : undefined}
-        />
+      return palette === PALETTES['topic-system'] ? (
+        <CursorRuler spec={RULERS[layout]} timeline={banner.timeline} line={palette.line} chip={C.deep} chipText={C.white} />
+      ) : (
+        <CursorRuler spec={RULERS[layout]} timeline={banner.timeline} />
       );
     case 'ai_node_graph':
       return <NodeGraphMotif layout={layout} path={banner.highlightPath} palette={palette} />;

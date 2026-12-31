@@ -30,7 +30,7 @@ export const BANNER_TEMPLATE_META = {
     label: '跨年特刊 / 年度回顾',
     motif: 'annual_timeline_2027',
     logos: ['octopus_white'],
-    fields: ['year', 'previous_year', 'stamp_text', 'header_label', 'title', 'subtitle'],
+    fields: ['year', 'previous_year', 'stamp_text', 'header_label', 'secondary_label', 'title', 'subtitle'],
   },
   'topic-ai': {
     label: 'AI 前沿专题',
@@ -71,11 +71,11 @@ const CARD_FIELDS = ['kicker', 'title', 'items'];
 // 与发布门禁禁用的旧暖橙色一致，用数值保存。
 const BANNED_SWATCHES = new Set([16754223, 15045930, 9064712, 16774890, 16765847]);
 
-/** 母版 6 节点折线的归一化高度，用于生成其他节点数的示意轨迹。 */
-const DEFAULT_TREND = [0, 26, 15, 59, 48, 100];
+const DEFAULT_TICKS = 6;
 
 const CHAPTER_NUMERALS = ['壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾'];
 const NUMERAL_PREFIX = /^[壹贰叁肆伍陆柒捌玖拾]\s*·\s*/;
+const INDEX_ITEM = /^([壹贰叁肆伍陆柒捌玖拾])(?:\s*·\s*|\s+)(.+)$/;
 
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const isBlank = (value) => value === undefined || value === null || value === '';
@@ -127,6 +127,18 @@ export function resolveSpecialChapters(issue) {
   });
 }
 
+/** 特刊导览项「壹 回看 2026 · 6 期主线复盘」拆成序号、章名和说明。 */
+export function parseIndexItem(item) {
+  const match = INDEX_ITEM.exec(item);
+  const rest = match ? match[2] : item;
+  const at = rest.indexOf(' · ');
+  return {
+    numeral: match ? match[1] : '',
+    name: at < 0 ? rest : rest.slice(0, at).trim(),
+    note: at < 0 ? '' : rest.slice(at + 3).trim(),
+  };
+}
+
 /* ---------- 文本宽度估算（设计单位 px） ---------- */
 
 const isWide = (char) => /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(char);
@@ -157,13 +169,13 @@ export function cardItemsFitOneRow(items) {
 
 const HEADER_METRICS = {
   regular: { pc: [11, 0.06], mob: [10, 0.05], second: [11, 0.04], pad: 0 },
-  'special-2027': { pc: [11, 0.06], mob: [10, 0.05], pad: 7 },
+  'special-2027': { pc: [10, 0.08], mob: [10, 0.08], second: [10, 0.04], pad: 7 },
   'topic-ai': { pc: [10, 0.06], mob: [10, 0.04], second: [10, 0.04], pad: 9 },
   'topic-system': { pc: [10, 0.06], mob: [10, 0.04], second: [10, 0.04], pad: 8 },
 };
 
 function checkFit(banner, errors) {
-  const { template, stamp, header, mobileHeader, secondary, title, subtitle, rulerLabels, motif, card } = banner;
+  const { template, stamp, header, mobileHeader, secondary, mobileSecondary, title, subtitle, rulerLabels, motif, card } = banner;
   const m = HEADER_METRICS[template];
   const over = (label, width, limit) => {
     if (width > limit) errors.push(`${label}过长（约 ${Math.ceil(width)}px，上限 ${limit}px），请缩短`);
@@ -174,10 +186,11 @@ function checkFit(banner, errors) {
   const headMob = stampMob + monoWidth(mobileHeader, ...m.mob);
 
   if (template === 'special-2027') {
-    over('PC 顶部印章与标签', headPc, 218);
-    over('移动端顶部印章与标签', headMob, 168);
-    over('PC 年份标题', monoWidth(title, 15, 0.04), 210);
-    over('移动端年份标题', monoWidth(title, 13), 164);
+    over('PC 顶部左右标签合计', headPc + 16 + monoWidth(secondary, ...m.second), 440);
+    over('移动端顶部左右标签合计', headMob + 12 + monoWidth(mobileSecondary, ...m.second), 330);
+    // 大号年份右侧是星芒，放不下时星芒会隐藏，但仍要避开章鱼外圈。
+    over('PC 年份标题', sansWidth(title, 68, -0.03), 260);
+    over('移动端年份标题', sansWidth(title, 56, -0.03), 180);
     over('副标题', monoWidth(subtitle, 10, 0.04), 210);
   } else {
     over('PC 顶部左右标签合计', headPc + 16 + monoWidth(secondary, ...m.second), 440);
@@ -191,7 +204,14 @@ function checkFit(banner, errors) {
     over('标尺文字 1', monoWidth(rulerLabels[0], 10, 0.04), 80);
     over('标尺文字 2', monoWidth(rulerLabels[1], 10), 78);
   }
-  if (card) {
+  if (card && template === 'special-2027') {
+    over('白卡眉标与篇数合计', sansWidth(card.kicker, 10.5, 0.02) + 12 + sansWidth(card.count, 10), 412);
+    for (const item of card.items) {
+      const { numeral, name, note } = parseIndexItem(item);
+      const width = (numeral ? 18 : 0) + sansWidth(name, 11.5) + (note ? 6 + sansWidth(`· ${note}`, 10) : 0);
+      over(`白卡导览「${item}」`, width, 200);
+    }
+  } else if (card) {
     over('白卡眉标', sansWidth(card.kicker, 10, 0.06), 412);
     over('白卡主句', sansWidth(card.title, 15), 412);
     if (!cardItemsFitOneRow(card.items)) {
@@ -238,18 +258,23 @@ function readEnum(value, allowed, name, errors) {
 
 function readTimeline(value, errors) {
   if (!Array.isArray(value) || value.length < BANNER_TIMELINE_MIN || value.length > BANNER_TIMELINE_MAX) {
-    errors.push(`折线节点需为 ${BANNER_TIMELINE_MIN}–${BANNER_TIMELINE_MAX} 个`);
+    errors.push(`游标刻度需为 ${BANNER_TIMELINE_MIN}–${BANNER_TIMELINE_MAX} 个`);
     return undefined;
   }
   const points = [];
   for (const [index, point] of value.entries()) {
-    const label = isRecord(point) ? readText(point.label, `折线节点 ${index + 1} 标签`, errors, 12) : undefined;
+    const label = isRecord(point) ? readText(point.label, `刻度 ${index + 1} 标签`, errors, 12) : undefined;
     const v = isRecord(point) ? point.value : undefined;
-    if (!label || typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 100) {
-      errors.push(`折线节点 ${index + 1} 需包含标签和 0–100 的数值`);
+    if (!label) {
+      errors.push(`刻度 ${index + 1} 需填写标签`);
       return undefined;
     }
-    points.push({ label, value: v });
+    // value 是旧折线的高度，刻度不再使用，只校验后忽略。
+    if (!isBlank(v) && (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 100)) {
+      errors.push(`刻度 ${index + 1} 的数值需在 0–100 之间`);
+      return undefined;
+    }
+    points.push({ label });
   }
   return points;
 }
@@ -368,7 +393,20 @@ function readConfig(input, template, issue, errors, warnings) {
   if (has('card')) {
     const card = readCard(input.card, errors);
     const chapters = resolveSpecialChapters(issue).map((chapter) => chapter.label);
-    if (card?.items && chapters.length && card.items.join('\n') !== chapters.join('\n')) {
+    const special = template === 'special-2027';
+    if (special && card?.title) {
+      warnings.push('特刊白卡只显示章节导览，已忽略 card.title');
+      delete card.title;
+    }
+    if (special && card?.items && chapters.length) {
+      const aligned =
+        card.items.length === chapters.length &&
+        card.items.every((item, index) => parseIndexItem(item).numeral === parseIndexItem(chapters[index]).numeral);
+      if (!aligned) {
+        errors.push(`白卡导览需按顺序对应 ${chapters.length} 个特刊板块，并以序号开头：${chapters.join(' / ')}`);
+        delete card.items;
+      }
+    } else if (card?.items && chapters.length && card.items.join('\n') !== chapters.join('\n')) {
       errors.push(`白卡目录需与特刊板块一致：${chapters.join(' / ')}`);
       delete card.items;
     }
@@ -379,14 +417,8 @@ function readConfig(input, template, issue, errors, warnings) {
 
 /* ---------- 解析 ---------- */
 
-function trendFor(count) {
-  return Array.from({ length: count }, (_, index) => {
-    const at = (index / (count - 1)) * (DEFAULT_TREND.length - 1);
-    const low = Math.floor(at);
-    const high = Math.min(low + 1, DEFAULT_TREND.length - 1);
-    const value = DEFAULT_TREND[low] + (DEFAULT_TREND[high] - DEFAULT_TREND[low]) * (at - low);
-    return { label: pad2(index + 1), value: Math.round(value) };
-  });
+function ticksFor(count) {
+  return Array.from({ length: count }, (_, index) => ({ label: pad2(index + 1) }));
 }
 
 function compose(issue, template, config = {}) {
@@ -397,10 +429,9 @@ function compose(issue, template, config = {}) {
   const reviewed = issue?.editorial_retrospective?.issues?.length ?? 0;
   const motif = config.motif ?? meta.motif;
 
-  let timeline = config.timeline ?? null;
-  if (!timeline && reviewed >= BANNER_TIMELINE_MIN && reviewed !== DEFAULT_TREND.length) {
-    timeline = trendFor(Math.min(reviewed, BANNER_TIMELINE_MAX));
-  }
+  const timeline =
+    config.timeline ?? ticksFor(reviewed >= BANNER_TIMELINE_MIN ? Math.min(reviewed, BANNER_TIMELINE_MAX) : DEFAULT_TICKS);
+  const range = `${timeline[0].label}–${timeline[timeline.length - 1].label} → SP`;
 
   let defaults;
   switch (template) {
@@ -419,11 +450,11 @@ function compose(issue, template, config = {}) {
       defaults = {
         stamp: '特刊',
         header: `SPECIAL ED. · ${year}`,
-        secondary: '',
-        title: previousYear === year ? String(year) : `${previousYear} → ${year}`,
+        secondary: `RISO EDITION · ${range}`,
+        title: String(year),
         subtitle: reviewed > 0 ? `ANNUAL REVIEW · ${reviewed} ISSUES` : 'ANNUAL REVIEW',
         alt: `摸鱼周刊 ${year} 特刊封面`,
-        kicker: `${year} 特刊 · SPECIAL EDITION`,
+        kicker: '特刊阅读主线 · SPECIAL EDITION INDEX',
       };
       break;
     case 'topic-ai':
@@ -456,6 +487,15 @@ function compose(issue, template, config = {}) {
   const mobileHeader =
     template === 'regular' ? `${header.split(' / ')[0].trim()} · RISO ED. ${year}` : header;
   const chapters = resolveSpecialChapters(issue);
+  const secondary = config.secondary_label ?? defaults.secondary;
+  const special = template === 'special-2027';
+  // 移动端右上只保留「·」之后的部分，例如「01–06 → SP」。
+  const mobileSecondary = special ? secondary.split(' · ').slice(1).join(' · ') : '';
+  const items = config.card?.items ?? chapters.map((chapter) => chapter.label);
+  const articles = issue?.article_count ?? issue?.article_ids?.length ?? 0;
+  const count = [articles > 0 ? `${articles} 篇精读` : '', items.length ? `${items.length} 章` : '']
+    .filter(Boolean)
+    .join(' · ');
 
   return {
     template,
@@ -464,7 +504,8 @@ function compose(issue, template, config = {}) {
     stamp: config.stamp_text ?? defaults.stamp,
     header,
     mobileHeader,
-    secondary: config.secondary_label ?? defaults.secondary,
+    secondary,
+    mobileSecondary,
     title: config.title ?? defaults.title,
     subtitle: config.subtitle ?? defaults.subtitle,
     motif,
@@ -477,7 +518,8 @@ function compose(issue, template, config = {}) {
       ? {
           kicker: config.card.kicker ?? defaults.kicker,
           title: config.card.title ?? '',
-          items: config.card.items ?? chapters.map((chapter) => chapter.label),
+          items,
+          count,
         }
       : null,
     alt: config.alt ?? defaults.alt,

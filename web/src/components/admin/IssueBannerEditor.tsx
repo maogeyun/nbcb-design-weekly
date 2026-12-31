@@ -38,7 +38,7 @@ type TextField = 'stamp_text' | 'header_label' | 'secondary_label' | 'title' | '
 
 const MOTIF_LABELS: Record<BannerMotif, string> = {
   regular_wave_grid: '双弧线与基准点',
-  annual_timeline_2027: '年度折线',
+  annual_timeline_2027: '游标刻度',
   ai_node_graph: 'AI 节点矩阵',
   system_token_ruler: '色票与模数标尺',
 };
@@ -54,7 +54,7 @@ const PATH_LABELS: Record<BannerHighlightPath, string> = {
 };
 const FIELD_LABELS: Record<BannerField, string> = {
   year: '目标年份',
-  previous_year: '起始年份',
+  previous_year: '回顾年份（详情页显示）',
   stamp_text: '印章文字',
   header_label: '顶部标签',
   secondary_label: '右上标签（仅 PC）',
@@ -62,7 +62,7 @@ const FIELD_LABELS: Record<BannerField, string> = {
   subtitle: '副标题（仅 PC）',
   motif: '主题图形',
   logo: '品牌标识',
-  timeline: '折线节点',
+  timeline: '游标刻度',
   highlight_path: '高亮路径',
   swatches: '色票',
   ruler_labels: '标尺文字',
@@ -83,18 +83,11 @@ function Field({ label, select, children }: { label: string; select?: boolean; c
   );
 }
 
-const formatTimeline = (points?: BannerTimelinePoint[]) =>
-  points ? points.map((point) => `${point.label}:${point.value}`).join(', ') : '';
+const formatTimeline = (points?: BannerTimelinePoint[]) => (points ? points.map((point) => point.label).join(', ') : '');
 
 function parseTimeline(text: string): BannerTimelinePoint[] | undefined {
   const parts = text.split(/[,，\n]/).map((part) => part.trim()).filter(Boolean);
-  if (parts.length === 0) return undefined;
-  return parts.map((part, index) => {
-    const at = part.search(/[:：]/);
-    const label = at < 0 ? String(index + 1).padStart(2, '0') : part.slice(0, at).trim();
-    const raw = (at < 0 ? part : part.slice(at + 1)).trim();
-    return { label, value: raw ? Number(raw) : Number.NaN };
-  });
+  return parts.length ? parts.map((label) => ({ label })) : undefined;
 }
 
 const splitItems = (text: string) => text.split('\n').map((item) => item.trim()).filter(Boolean);
@@ -124,30 +117,42 @@ export function IssueBannerEditor({
   const fields = bannerFieldsFor(template, motif);
   const has = (field: BannerField) => fields.includes(field);
   const chapters = useMemo(() => resolveSpecialChapters(issue), [issue]);
+  const special = template === 'special-2027';
+  const chapterLabels = useMemo(() => chapters.map((chapter) => chapter.label), [chapters]);
 
   const payload = useMemo<BannerConfig>(() => {
     const next: BannerConfig = { ...config, timeline: parseTimeline(timelineText) };
     if (cardOn) {
-      next.card = {
-        ...config.card,
-        items: chapters.length ? chapters.map((chapter) => chapter.label) : splitItems(itemsText),
-      };
+      const typed = splitItems(itemsText);
+      if (special) {
+        next.card = { kicker: config.card?.kicker, items: typed.length ? typed : chapterLabels };
+      } else {
+        next.card = { ...config.card, items: chapterLabels.length ? chapterLabels : typed };
+      }
     } else {
       delete next.card;
     }
     return next;
-  }, [config, timelineText, itemsText, cardOn, chapters]);
+  }, [config, timelineText, itemsText, cardOn, chapterLabels, special]);
 
   const source = { ...issue, banner_template: choice === AUTO ? undefined : choice, banner_config: payload };
   const validation = validateBanner(source);
   const preview = resolveBanner(source);
   const defaults = resolveBanner({
     ...source,
-    banner_config: { year: config.year, previous_year: config.previous_year, motif: config.motif },
+    banner_config: {
+      year: config.year,
+      previous_year: config.previous_year,
+      motif: config.motif,
+      timeline: payload.timeline,
+    },
   });
-  const cardDefaults = resolveBanner({ ...source, banner_config: { year: config.year, card: { title: '-' } } }).card;
+  const cardDefaults = resolveBanner({ ...source, banner_config: { year: config.year, card: { items: ['-'] } } }).card;
   const errors = [...new Set([...validation.errors, ...serverErrors])];
-  if (cardOn && !validation.config?.card && errors.length === 0) errors.push('白卡摘要至少填写一项');
+  if (cardOn && errors.length === 0) {
+    if (special && !validation.config?.card?.items) errors.push('白卡导览至少填写一项');
+    else if (!validation.config?.card) errors.push('白卡摘要至少填写一项');
+  }
 
   const update = (patch: Partial<BannerConfig>) => {
     setServerErrors([]);
@@ -314,7 +319,12 @@ export function IssueBannerEditor({
         <div style={{ maxWidth: layout === 'pc' ? 480 : 358 }}>
           <IssueBanner banner={preview} layout={layout}>
             {preview.card ? (
-              <BannerSummaryCard card={preview.card} chapters={chapters} fallbackTitle="（使用本期封面标题）" />
+              <BannerSummaryCard
+                template={preview.template}
+                card={preview.card}
+                chapters={chapters}
+                fallbackTitle="（使用本期封面标题）"
+              />
             ) : null}
           </IssueBanner>
         </div>
@@ -345,9 +355,9 @@ export function IssueBannerEditor({
         ) : null}
         {textField('stamp_text', defaults.stamp)}
         {textField('header_label', defaults.header)}
-        {textField('secondary_label', defaults.secondary)}
-        {textField('title', defaults.title, template === 'regular' ? '大号期数' : '年份标题')}
-        {textField('subtitle', defaults.subtitle)}
+        {textField('secondary_label', defaults.secondary, special ? '右上标签（移动端显示「·」之后的部分）' : undefined)}
+        {textField('title', defaults.title, template === 'regular' ? '大号期数' : '大号年份')}
+        {textField('subtitle', defaults.subtitle, special ? '副标题（仅详情页）' : undefined)}
         {has('highlight_path') ? (
           <Field select label={FIELD_LABELS.highlight_path}>
             <Select<BannerHighlightPath>
@@ -375,10 +385,10 @@ export function IssueBannerEditor({
       </div>
 
       {has('timeline') ? (
-        <Field label={`折线节点（${BANNER_TIMELINE_MIN}–${BANNER_TIMELINE_MAX} 个，格式「标签:0–100」，逗号分隔）`}>
+        <Field label={`游标刻度（${BANNER_TIMELINE_MIN}–${BANNER_TIMELINE_MAX} 个标签，逗号分隔，末端固定为 SP）`}>
           <Input
             value={timelineText}
-            placeholder="留空使用默认示意折线，例如 01:0, 02:40, 03:100"
+            placeholder="留空按回顾期数生成，例如 01, 02, 03"
             allowClear
             onChange={(event) => {
               setServerErrors([]);
@@ -436,16 +446,30 @@ export function IssueBannerEditor({
                 onChange={(event) => update({ card: { ...config.card, kicker: event.target.value } })}
               />
             </Field>
-            <Field label="白卡主句">
-              <Input
-                value={config.card?.title ?? ''}
-                placeholder="留空使用本期封面标题"
-                maxLength={80}
-                onChange={(event) => update({ card: { ...config.card, title: event.target.value } })}
+            {special ? null : (
+              <Field label="白卡主句">
+                <Input
+                  value={config.card?.title ?? ''}
+                  placeholder="留空使用本期封面标题"
+                  maxLength={80}
+                  onChange={(event) => update({ card: { ...config.card, title: event.target.value } })}
+                />
+              </Field>
+            )}
+          </div>
+          {special ? (
+            <Field label="白卡导览（每行一项，格式「壹 章名 · 说明」，按顺序跳转到特刊板块）">
+              <Input.TextArea
+                rows={4}
+                value={itemsText}
+                placeholder={chapterLabels.join('\n')}
+                onChange={(event) => {
+                  setServerErrors([]);
+                  setItemsText(event.target.value);
+                }}
               />
             </Field>
-          </div>
-          {chapters.length ? (
+          ) : chapters.length ? (
             <Text type="secondary">白卡目录跟随特刊板块：{chapters.map((chapter) => chapter.label).join(' / ')}</Text>
           ) : (
             <Field label="白卡目录（选填，每行一项）">

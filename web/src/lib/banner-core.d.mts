@@ -13,6 +13,7 @@ export type BannerSource = Partial<
   Pick<
     WeeklyIssue,
     | 'issue_number'
+    | 'article_ids'
     | 'publish_date'
     | 'is_special'
     | 'editorial_retrospective'
@@ -20,13 +21,23 @@ export type BannerSource = Partial<
     | 'special_sections'
   >
 > & {
+  article_count?: number;
   banner_template?: unknown;
   banner_config?: unknown;
 };
 
 export type BannerField = keyof BannerConfig;
 
-export type ResolvedBannerCard = Required<BannerCardConfig>;
+export type ResolvedBannerCard = Required<BannerCardConfig> & {
+  /** 例如「10 篇精读 · 4 章」 */
+  count: string;
+};
+
+export interface BannerIndexItem {
+  numeral: string;
+  name: string;
+  note: string;
+}
 
 export interface ResolvedBanner {
   template: BannerTemplate;
@@ -36,12 +47,13 @@ export interface ResolvedBanner {
   header: string;
   mobileHeader: string;
   secondary: string;
+  mobileSecondary: string;
   title: string;
   subtitle: string;
   motif: BannerMotif;
   logo: BannerLogo;
-  /** null 表示使用母版原始 6 节点折线 */
-  timeline: BannerTimelinePoint[] | null;
+  /** 游标刻度，末端固定为 SP */
+  timeline: BannerTimelinePoint[];
   highlightPath: BannerHighlightPath;
   swatches: string[];
   rulerLabels: [string, string];
@@ -77,6 +89,7 @@ export const BANNER_TEMPLATE_META: Record<
   { label: string; motif: BannerMotif; logos: BannerLogo[]; fields: BannerField[] }
 >;
 
+export function parseIndexItem(item: string): BannerIndexItem;
 export function cardItemsFitOneRow(items: string[]): boolean;
 export function normalizeBannerTemplate(value: unknown): BannerTemplate | undefined;
 export function resolveBannerTemplate(issue: BannerSource): BannerTemplate;
@@ -87,6 +100,7 @@ export function resolveBanner(issue: BannerSource): ResolvedBanner;
 export function withPublicBanner<T extends BannerSource>(
   issue: T,
 ): Omit<T, 'banner_template' | 'banner_config'> & {
+  article_count?: number;
   banner_template: BannerTemplate;
   banner_config?: BannerConfig;
 };

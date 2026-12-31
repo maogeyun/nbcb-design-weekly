@@ -189,8 +189,8 @@ export type BannerHighlightPath = 'default' | 'lower' | 'upper';
 
 export interface BannerTimelinePoint {
   label: string;
-  /** 归一化高度 0–100，仅用于绘图 */
-  value: number;
+  /** 旧折线的高度，刻度不再使用，保存时丢弃 */
+  value?: number;
 }
 
 export interface BannerCardConfig {
