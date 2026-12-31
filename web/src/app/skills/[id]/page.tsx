@@ -69,6 +69,8 @@ export default async function SkillDetailPage({
         codes={codes}
         prev={prev}
         next={next}
+        skillNumber={index + 1}
+        skillCount={skills.length}
       />
     </>
   );

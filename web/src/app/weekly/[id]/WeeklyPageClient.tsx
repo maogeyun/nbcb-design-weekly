@@ -32,6 +32,8 @@ import { SpecialNotes, SpecialRetrospective } from '@/components/v3/SpecialEdito
 import { SectionHead } from '@/components/v3/PrintMarks';
 import { MastheadArt, MastheadIndex, MastheadStamp, MastheadTrend } from '@/components/v3/banner/SpecialMasthead';
 import { useSpineBadgeCategory } from '@/components/v3/SpineBadgeStamp';
+import { SharePosterButton } from '@/components/share-poster/SharePosterButton';
+import { mapIssuePoster } from '@/lib/share-poster';
 
 function ArticleGrid({
   articles,
@@ -229,6 +231,9 @@ export function WeeklyPageClient({
             )}
           </p>
           <div className="v3-actions">
+            <SharePosterButton
+              buildModel={(shareUrl) => mapIssuePoster(issue, issue.articles, locale, shareUrl)}
+            />
             {prevIssue ? (
               <Link href={issueHref(prevIssue.id)} className="v2-btn v2-btn--ghost v2-btn--small">
                 <ArrowLeft />
