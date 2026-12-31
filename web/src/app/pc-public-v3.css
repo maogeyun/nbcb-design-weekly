@@ -3582,15 +3582,12 @@
 .pc-public-shell .v3-skill-hero .v2-article-hero__top { align-items: flex-start; }
 .pc-public-shell .v3-skill-hero h1 { font-size: 36px; line-height: 1.25; overflow-wrap: anywhere; }
 .pc-public-shell .v3-skill-hero .v2-page-desc { max-width: 900px; }
-.pc-public-shell .v3-skill-layout { grid-template-columns: 200px minmax(0, 1fr) 260px; gap: 0; align-items: stretch; padding-top: 0; }
+.pc-public-shell .v3-skill-layout { grid-template-columns: 200px minmax(0, 1fr) 260px; gap: 24px; align-items: stretch; padding-top: 0; background: none; }
 .pc-public-shell .v3-skill-layout.v2-article-layout--no-toc { grid-template-columns: minmax(0, 1fr) 260px; }
 .pc-public-shell .v3-skill-layout > .v2-sticky-side { align-self: start; margin: 32px 0 0; padding: 4px 16px 4px 0; }
-.pc-public-shell .v3-skill-layout > .v3-rail { gap: 24px; padding: 4px 0 4px 16px; }
-.pc-public-shell .v3-skill-layout > .v2-read-card { position: relative; margin-top: 32px; }
-.pc-public-shell .v3-skill-layout > .v2-toc-card { margin-right: 24px; }
-.pc-public-shell .v3-skill-layout > .v3-rail { margin-left: 40px; }
-.pc-public-shell .v3-skill-layout { --rail-l: 199px; --rail-r: 260px; background: linear-gradient(var(--v3-rule), var(--v3-rule)) var(--rail-l) 32px / 1px calc(100% - 32px) no-repeat, linear-gradient(var(--v3-rule), var(--v3-rule)) right var(--rail-r) top 32px / 1px calc(100% - 32px) no-repeat; }
-.pc-public-shell .v3-skill-layout.v2-article-layout--no-toc { --rail-l: -10px; }
+.pc-public-shell .v3-skill-layout > .v2-toc-card { border-right: 1px solid var(--v3-rule); }
+.pc-public-shell .v3-skill-layout > .v3-rail { gap: 24px; margin-left: 0; padding: 4px 0 4px 16px; border-left: 1px solid var(--v3-rule); }
+.pc-public-shell .v3-skill-layout > .v2-read-card { position: relative; margin-top: 32px; padding-right: 8px; }
 .pc-public-shell .v3-skill-layout .v2-side-card h2 { padding: 0 0 6px; border: 0; font-size: 16px; font-weight: 700; }
 .pc-public-shell .v3-toc-sub { font-family: var(--font-v3-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--v3-ink-muted); }
 .pc-public-shell .v3-skill-layout .v2-toc-list { gap: 4px; margin-top: 12px; }
@@ -3668,10 +3665,8 @@
   .pc-public-shell .v2-skill-card__foot { flex-wrap: wrap; gap: 8px; }
   .pc-public-shell .v3-issue-head { grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; }
   .pc-public-shell .v3-issue-head h1 { font-size: 28px; }
-  .pc-public-shell .v3-skill-layout > .v2-toc-card { margin-right: 16px; }
-  .pc-public-shell .v3-skill-layout > .v3-rail { margin-left: 20px; padding-left: 12px; }
-  .pc-public-shell .v3-skill-layout { --rail-l: 159px; --rail-r: 210px; }
-  .pc-public-shell .v3-skill-layout.v2-article-layout--no-toc { --rail-r: 240px; }
+  .pc-public-shell .v3-skill-layout > .v2-toc-card { padding-right: 16px; }
+  .pc-public-shell .v3-skill-layout > .v3-rail { margin-left: 0; padding-left: 16px; }
 }
 
 /* ---------- 移动端与平板 ---------- */
@@ -4082,7 +4077,7 @@
   .pc-public-shell:has(.v3-skill-page) .pc-public-footer-wrap { margin-bottom: 32px; }
   .pc-public-shell .v3-skill-hero h1 { font-size: 28px; }
   .pc-public-shell .v3-skill-layout, .pc-public-shell .v3-skill-layout.v2-article-layout--no-toc { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 20px; }
-  .pc-public-shell .v3-skill-layout > .v2-sticky-side, .pc-public-shell .v3-skill-layout > .v2-read-card { margin: 0; padding: 0; }
+  .pc-public-shell .v3-skill-layout > .v2-sticky-side, .pc-public-shell .v3-skill-layout > .v2-read-card, .pc-public-shell .v3-skill-layout > .v3-rail { margin: 0; padding: 0; border: 0; }
   .pc-public-shell .v3-skill-layout { background: none; }
   .pc-public-shell .v3-toc-sub { display: none; margin-top: 12px; }
   .pc-public-shell .v2-toc-card.is-open .v3-toc-sub { display: block; }
