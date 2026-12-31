@@ -33,7 +33,10 @@ export function HomeHeroBanner({ issue, articles }: HomeHeroBannerProps) {
           <a href={`#${READINGS_ANCHOR}`} className="v2-btn v3-btn-ink v3-btn-cover">
             {t('阅读本期内容')}<ArrowDown />
           </a>
-          <SharePosterButton buildModel={(shareUrl) => mapIssuePoster(issue, articles, locale, shareUrl)} />
+          <SharePosterButton
+            variant="cover"
+            buildModel={(shareUrl) => mapIssuePoster(issue, articles, locale, shareUrl)}
+          />
           <Link href="/archive" className="v2-btn v3-btn-line v3-btn-cover">
             {t('浏览往期归档')}<ArrowUpRight />
           </Link>
