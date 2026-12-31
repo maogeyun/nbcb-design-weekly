@@ -1,0 +1,361 @@
+{
+  "data": {
+    "issue-1": {
+      "title": "2026年 第1号",
+      "cover_summary": "創刊号では、デザインシステムの実践、チームを越えた協働の知見、そしてAIがデザインのワークフローをどう変えつつあるかを取り上げます。公開記事から10本を厳選しました。今週押さえておきたいデザイン界の話題を、15分でつかめます。",
+      "cover_copy": {
+        "headline": {
+          "lead": "デザインシステムは前へ、",
+          "turn": "AIが仕事の流れを変える。"
+        }
+      }
+    },
+    "issue-2": {
+      "title": "2026年 第2号",
+      "cover_summary": "今号は、5つの角度から同じ一つの見方に迫ります。AIがデザインを変え、デザインもまたAIを変えている、ということです。デザインの意思決定を「AIが読める」基盤に変える話から、常時稼働するAIのために机の上に「第三の画面」を用意する話まで。経験とセンスを再利用できるSkillにまとめる方法から、認知負荷を限りなくゼロに近づけるLinear流の「無重力デザイン」まで。さらにRAGの仕組みを理解し、信頼と透明性についてデザイナーが担う新しい責任を見つめます。5本の記事が示す結論は一つです。AIはあなたの判断の代わりにはなりませんが、その質を忠実に増幅します。",
+      "cover_copy": {
+        "headline": {
+          "lead": "AIがデザインを変え、",
+          "turn": "デザインもAIを変える。"
+        }
+      }
+    },
+    "issue-3": {
+      "title": "2026年 第3号",
+      "cover_summary": "今週のテーマは、AIをデザイナーが「使いこなせる相棒」にするにはどうすればよいか、です。『自律性の調整ダイヤル』は、人がAIをどこまで制御するかを細やかに設計する方法を探り、『RAGをやさしく解説』は、検索の仕組みの裏にある体験の課題を明らかにします。『デザインシステムのAI負債』は命名とドキュメントの見えないコストに注意を促し、『AIエージェントの大規模設計』は複数エージェントの協調を支える分散型の考え方をひも解きます。さらに『Words of Type』で書体の専門用語を固め、『A Better Lou』で認知負荷を下げた実例を学び、『GPT Image 2の実案件活用』でプロトタイプから納品までの全工程を実演します。AIツールを日々の仕事に組み込みたい方にも、より堅実なデザインシステムを築きたい方にも、「感覚」を再利用できる方法論に変える手がかりになる号です。",
+      "cover_copy": {
+        "headline": {
+          "lead": "感覚を言葉にして、",
+          "turn": "AIを相棒に。"
+        }
+      }
+    },
+    "issue-4": {
+      "title": "2026年 第4号",
+      "cover_summary": "今号のテーマは「AI協働時代のシステム思考のデザイン」です。Agentic AIに「Why?」を添える説明レイヤー、実際の所有関係をモデル化するKYC認証、コミュニティアプリからコミュニティプラットフォームへと広げるシステム思考。さらに、編集可能でブランドに沿った素材を組み直すLarge Design Model、AI生成画面におけるアイコンの規範、Claude Codeのプロジェクト構成も取り上げます。いずれも同じ流れを示しています。デザイナーの価値は、画面を作ることだけではなくなりました。ルールを定め、文脈を整え、信頼を築くこと。そして明確な制約の中で、AIをより頼れるデザインパートナーにすることです。",
+      "cover_copy": {
+        "headline": {
+          "lead": "画面を一枚減らし、",
+          "turn": "ルールを一つ増やす。"
+        }
+      }
+    },
+    "issue-5": {
+      "title": "2026年 第5号",
+      "cover_summary": "今号は「負債」から「ナッジ」までをたどります。FigmaはConfigで、デザインシステムの乱れを誰の目にも見える数字に変え、システムの負債を誰が返すのかをチームに問い直しました。一方でAIは、デザイナーをこれまでにない立場へ押し出しています。コードを一行も書かずに、Figmaのデザインを動くプロダクトにできるのです。それでも本当に希少なのは、プロンプトではなく判断力です。\n\nもう一歩踏み込むと、AIプロダクトの「記憶」は、気の利いたプロンプトの小技から、信頼に関わるプロダクトデザインの課題へと変わりつつあります。何が記憶され、なぜ記憶され、削除できるのか。ユーザーはそれをどう知ればよいのでしょうか。そしてごく普通の日常の場面では、一枚の買い物袋が教えてくれます。デザインの最も強い力は、多くの場合、形ではなく、そっと変えられた初期設定にあるのだと。\n\n最後に、視点をツールそのものへ移します。AIエージェントがHook（トリガー）で動き始め、ワークフローは「質問を待つ」ものから「何かが起きれば自動で応じる」ものへ向かっています。これこそ、人とAIの協働の次の段階で磨くべき技なのかもしれません。\n\n5本の記事、5つの角度。システムと習慣とツールの間でデザインの答えを探す、すべての人に贈ります。",
+      "cover_copy": {
+        "headline": {
+          "lead": "システム負債から、",
+          "turn": "小さなナッジまで。"
+        }
+      }
+    },
+    "issue-6": {
+      "title": "2026年 第6号",
+      "cover_summary": "この2年、AIはデザイナーの時間を節約し続けてきました。画面を生成し、素材を審査し、インタビューを整理し、ときには人に代わって用事まで済ませます。浮いた時間は本物です。しかし手間を省く一歩ごとに、判断も一つずつ後ろへ送られています。その果てに、確定ボタンを押す人が根拠を見られないのなら、判断はただうなずくだけのものになってしまいます。\n\nまずは画面から見ていきましょう。ChatGPTの生成UIは、回答の種類ごとにカードを用意しておくのをやめ、質問に応じてモデルが基本コンポーネントからその場で組み立てます。淘宝（タオバオ）のデザインチームは、デザイナーが広告素材を審査してきた経験を再利用できる審査項目に分解し、繰り返しの照合をAIに任せ、最終判断はデザイナーの手に残しました。2本が語るのは同じことです。制作は機械に任せられても、ルールと取捨選択は先に書いておく必要があります。\n\n次に、人が決める瞬間に目を向けます。フリクションデザインの記事と、AIのレコメンドを論じたSmashing Magazineの記事が注目するのは、同じ種類の「間」です。毎回ダイアログを出すことではありません。取り返しがつきにくいとき、意図がまだはっきりしないときに、根拠と前提と影響が見え、直すことも引き返すこともできるようにすることです。UX Collectiveの記事は、問題をさらに手前へさかのぼらせます。AIがまとめた調査の要約は、一文一文が事実でも、全体としては、ある製品を使わない少数の人たちの本当の理由を取りこぼすことがあります。\n\n最後は、金融機関からのインタビューです。JPモルガン・チェースのローン申請プラットフォームは、毎月数十億規模の業務を扱っています。そのリニューアルは、コンプライアンスを体験の敵とは見なしませんでした。語り手の見方は、ここまでの記事ともつながります。生成はますます安くなり、より価値を持つのは、課題を定義し、判断を下し、結果に責任を負うことです。",
+      "cover_copy": {
+        "headline": {
+          "lead": "浮いた時間のぶん、",
+          "turn": "判断は後回しに。"
+        },
+        "themes": {
+          "art-c489": "生成UI：質問から画面を組む",
+          "art-c490": "デザイン審査：照合は自動化",
+          "art-c491": "フリクション：確定前に一呼吸"
+        }
+      }
+    },
+    "issue-7": {
+      "title": "Moyu週刊 · 2027 年越し特集号",
+      "cover_summary": "年をまたぐこの数日、デザイン界では一年の総括が次々と公開されています。Moyu週刊が2026年に出した6号と並べて読むと、どれも巡り巡って同じ場所にたどり着くことがわかります。それなりの画面を作ることは、以前よりずっと簡単になりました。けれども、なぜそうするのか、誰に影響するのかを説明することは、少しも簡単になっていません。\n\nまずは週刊そのものを振り返ります。6月からの各号は、デザインシステムからAIがワークフローに入り込む過程までを扱いました。7月の第5号はデザインシステムの負債と初期設定を取り上げ、12月末の第6号は「浮いた時間のぶん、判断は後回しに」という一言に行き着きました。半年近い間が空いても、話題はつながっています。\n\n続いて、外の総括に目を向けます。NN/gは12月、2026年に最も注目されたUX記事10本を発表しました。そこに並ぶのは、圧縮されるプロセス、AIで仕事は速くなっても複雑な心境の実務者、そしてAIの後始末を担う段階に入ったUXです。年初の年次レポートはもっと率直で、UIはもはや差別化の要因ではなくなりつつあると述べています。優設（Uisdc）に掲載された2027年のデザイナーの進路を論じた記事も、別の角度から同じことに触れています。企業のデザイン需要は減っていません。変わりつつあるのは、デザイン専任の職を置く理由のほうです。\n\n最後に、12月の記事を何本か紹介します。似通っていくセンス、規制当局に制裁金を科された無限スクロール、AI生成コードに残るアクセシビリティの負債、確認ダイアログが招く承認疲れ、そしてデザイナーがツールを自分の判断のために使い直す方法。問われているのは、AIにできるかどうかではありません。できあがった後に誰が判断し、その根拠は何か、ということです。",
+      "special_badge": "年越し特集号",
+      "special_sections": [
+        {
+          "title": "年間総括"
+        },
+        {
+          "title": "2027に持ち越す問い"
+        }
+      ],
+      "editorial_retrospective": {
+        "kicker": "SECTION 01 / REVIEW 2026",
+        "title": "2026を振り返る",
+        "source_title": "01 · 2026を振り返る：Moyu週刊の全6号",
+        "intro": "Moyu週刊は2026年に全6号を発行しました。発行順に並べます。",
+        "issues": [
+          {
+            "issue_id": "issue-1",
+            "number": "01",
+            "theme": "デザインシステムは前へ、AIが仕事の流れを変える",
+            "source_label": "第1号",
+            "publish_date": "2026-06-13",
+            "article_count": 10
+          },
+          {
+            "issue_id": "issue-2",
+            "number": "02",
+            "theme": "AIがデザインを変え、デザインもAIを変える",
+            "source_label": "第2号",
+            "publish_date": "2026-06-20",
+            "article_count": 5
+          },
+          {
+            "issue_id": "issue-3",
+            "number": "03",
+            "theme": "感覚を言葉にして、AIを相棒に",
+            "source_label": "第3号",
+            "publish_date": "2026-06-25",
+            "article_count": 5
+          },
+          {
+            "issue_id": "issue-4",
+            "number": "04",
+            "theme": "画面を一枚減らし、ルールを一つ増やす",
+            "source_label": "第4号",
+            "publish_date": "2026-06-30",
+            "article_count": 9
+          },
+          {
+            "issue_id": "issue-5",
+            "number": "05",
+            "theme": "システム負債から、小さなナッジまで",
+            "source_label": "第5号",
+            "publish_date": "2026-07-09",
+            "article_count": 5
+          },
+          {
+            "issue_id": "issue-6",
+            "number": "06",
+            "theme": "浮いた時間のぶん、判断は後回しに",
+            "source_label": "第6号",
+            "publish_date": "2026-12-29",
+            "article_count": 6
+          }
+        ],
+        "threads_intro": "6号を並べると、繰り返し現れる3つの流れが見えてきます。",
+        "threads": [
+          {
+            "code": "THREAD 01",
+            "title": "デザインシステムは、人が読む規範からAIが読むルールへ。",
+            "source_title": "流れ1：デザインシステムは、人が読む規範からAIが読むルールへ。",
+            "summary": "AIがうまくできないのは、多くの場合モデルのせいではなく、チームがデザインの意思決定を書き残してこなかったからです。",
+            "body": "第1号の[Config 2025: Pushing past the limits of design systems](https://www.figma.com/blog/config-2025-design-systems/)は、デザインシステムをプロダクト、開発、ブランドをつなぐセマンティックレイヤーとして描きました。第2号の[How To Make Your Design System AI-Ready](https://smashingmagazine.com/2026/06/how-make-design-system-ai-ready)は、そこから一歩進めます。AIがうまくできないのは、多くの場合モデルのせいではなく、チームがデザインの意思決定を書き残してこなかったからです。第3号の[『あなたのデザインシステムにはAI負債がある。まだ気づいていないだけ』](https://designsystemscollective.com/your-design-system-has-ai-debt-you-just-havent-measured-it-yet-even-if-it-looks-fine-to-humans-545c74152902)は、この問題に名前を付けました。同僚が口頭で補ってきた暗黙のルールをAIは読み取れず、誤った推測をそのまま広げてしまいます。そして第6号では、[ChatGPTの生成UIの分解](https://uisdc.com/openai-intelligent-ui)が同じ問いを生成UIに持ち込みました。画面はその場で組み立てられても、コンポーネント、初期スタイル、組み合わせのルールは先に書いておかなければなりません。",
+            "links": [
+              {
+                "label": "Config 2025",
+                "href": "/article/art-001/"
+              },
+              {
+                "label": "AI対応デザインシステム",
+                "href": "/article/art-c8/"
+              },
+              {
+                "label": "生成UIの分解",
+                "href": "/article/art-c489/"
+              }
+            ],
+            "source_links": [
+              {
+                "label": "Config 2025: Pushing past the limits of design systems",
+                "original_url": "https://www.figma.com/blog/config-2025-design-systems/",
+                "href": "/article/art-001/"
+              },
+              {
+                "label": "How To Make Your Design System AI-Ready",
+                "original_url": "https://smashingmagazine.com/2026/06/how-make-design-system-ai-ready",
+                "href": "/article/art-c8/"
+              },
+              {
+                "label": "『あなたのデザインシステムにはAI負債がある。まだ気づいていないだけ』",
+                "original_url": "https://designsystemscollective.com/your-design-system-has-ai-debt-you-just-havent-measured-it-yet-even-if-it-looks-fine-to-humans-545c74152902",
+                "href": "/article/art-c156/"
+              },
+              {
+                "label": "ChatGPTの生成UIの分解",
+                "original_url": "https://uisdc.com/openai-intelligent-ui",
+                "href": "/article/art-c489/"
+              }
+            ]
+          },
+          {
+            "code": "THREAD 02",
+            "title": "デザインの対象は、画面から意思決定へ移りました。",
+            "source_title": "流れ2：デザインの対象は、画面から意思決定へ移りました。",
+            "summary": "エージェントがユーザーに代わって判断し実行し始めると、デザイナーは、何を自動で済ませ、何を人が確認すべきかを決めることになります。",
+            "body": "第4号の[You don't design the interface anymore. You design the deciding.](https://uxdesign.cc/you-dont-design-the-interface-anymore-you-design-the-deciding-835c01982ead)は、この言葉をそのままタイトルに掲げました。エージェントがユーザーに代わって判断し実行し始めると、デザイナーは、何を自動で済ませ、何を人が確認すべきかを決めることになります。同じ号の[Agentic AI Transparency](https://medium.com/@iizzathisharah/agentic-ai-transparency-why-every-ai-decision-now-needs-a-why-button-2d40947b619b)は、AIの決定に「なぜ」を添えることを論じています。第5号の[AIの記憶はプロンプトの小技ではなく、プロダクトの状態である](https://medium.com/@woshiliyana/ai-memory-is-not-a-prompt-trick-8a21b52efecd)は、ユーザーが記憶を確認し、一時停止し、削除できることを求めました。第6号の[フリクションデザイン](https://uisdc.com/ai-friction-design)と[Designing AI Recommendations Users Can Own](https://smashingmagazine.com/2026/12/designing-ai-recommendations-users-can-own)は、さらに問いかけます。確定を押す前に、人は根拠を見て、前提を変え、操作を取り消せるでしょうか。",
+            "links": [
+              {
+                "label": "You design the deciding",
+                "href": "/article/art-c344/"
+              },
+              {
+                "label": "フリクションデザイン",
+                "href": "/article/art-c491/"
+              },
+              {
+                "label": "AI提案の主導権",
+                "href": "/article/art-c492/"
+              }
+            ],
+            "source_links": [
+              {
+                "label": "You don't design the interface anymore. You design the deciding.",
+                "original_url": "https://uxdesign.cc/you-dont-design-the-interface-anymore-you-design-the-deciding-835c01982ead",
+                "href": "/article/art-c344/"
+              },
+              {
+                "label": "Agentic AI Transparency",
+                "original_url": "https://medium.com/@iizzathisharah/agentic-ai-transparency-why-every-ai-decision-now-needs-a-why-button-2d40947b619b",
+                "href": "/article/art-c302/"
+              },
+              {
+                "label": "AIの記憶はプロンプトの小技ではなく、プロダクトの状態である",
+                "original_url": "https://medium.com/@woshiliyana/ai-memory-is-not-a-prompt-trick-8a21b52efecd",
+                "href": "/article/art-c463/"
+              },
+              {
+                "label": "フリクションデザイン",
+                "original_url": "https://uisdc.com/ai-friction-design",
+                "href": "/article/art-c491/"
+              },
+              {
+                "label": "Designing AI Recommendations Users Can Own",
+                "original_url": "https://smashingmagazine.com/2026/12/designing-ai-recommendations-users-can-own",
+                "href": "/article/art-c492/"
+              }
+            ]
+          },
+          {
+            "code": "THREAD 03",
+            "title": "初期設定と細部が、プロダクトがそっと促す行動を決めます。",
+            "source_title": "流れ3：初期設定と細部が、プロダクトがそっと促す行動を決めます。",
+            "summary": "初期設定は、説教をせずに行動を変えられます。",
+            "body": "第5号の[買い物袋が語るデザインの話](https://medium.com/@azimah.najihah/what-your-grocery-bag-says-about-design-ccb6b1ac0618)は、スーパーのレジ袋有料化を例に、初期設定が説教をせずに行動を変えられることを示しました。第6号の[ユーザーリサーチの統合分析をAIに任せるリスク](https://uxdesign.cc/the-danger-of-delegating-ux-research-synthesis-to-ai-d743f4f0b51e)は、要約の一文一文が事実でも、少数の人たちの本当の理由がまとめられて消えてしまう可能性を指摘します。この流れは、下で紹介する新しい記事にも登場します。初期設定が左右するのはユーザーだけではありません。デザイナー自身が受け取るAIの出力も同じです。",
+            "links": [
+              {
+                "label": "買い物袋と初期設定",
+                "href": "/article/art-c467/"
+              },
+              {
+                "label": "調査分析をAIに任せる",
+                "href": "/article/art-c493/"
+              }
+            ],
+            "source_links": [
+              {
+                "label": "買い物袋が語るデザインの話",
+                "original_url": "https://medium.com/@azimah.najihah/what-your-grocery-bag-says-about-design-ccb6b1ac0618",
+                "href": "/article/art-c467/"
+              },
+              {
+                "label": "ユーザーリサーチの統合分析をAIに任せるリスク",
+                "original_url": "https://uxdesign.cc/the-danger-of-delegating-ux-research-synthesis-to-ai-d743f4f0b51e",
+                "href": "/article/art-c493/"
+              }
+            ]
+          }
+        ]
+      },
+      "editorial_notes": {
+        "kicker": "SECTION 04 / NOTES",
+        "title": "編集後記",
+        "source_title": "04 · 編集後記：2027年の仕事始めの前に、4つの問い",
+        "intro": "この4つの問いは結論ではありません。ここまでの記事から整理した自己点検の視点です。新年最初のデザインレビューや、個人の振り返りにお使いください。",
+        "questions": [
+          {
+            "title": "類似の製品と並べても、自分たちのものだとわかりますか？",
+            "body": "センスの均質化に対応する問いです。AIの初期出力は、たいてい見苦しくありません。難しいのは、他と同じだと気づくことです。",
+            "skills": [
+              {
+                "id": "critique",
+                "label": "UXデザインレビュー"
+              },
+              {
+                "id": "first-principles",
+                "label": "第一原理思考"
+              }
+            ]
+          },
+          {
+            "title": "ユーザーには、はっきりした「やめどき」がありますか？",
+            "body": "無限スクロールの規制をめぐる議論に対応する問いです。滞在時間が延びても、体験が良くなったとは限りません。",
+            "skills": [
+              {
+                "id": "hook-model",
+                "label": "フックモデル"
+              },
+              {
+                "id": "fogg-behavior-model",
+                "label": "フォッグ行動モデル"
+              }
+            ]
+          },
+          {
+            "title": "この確認ダイアログは判断を助けていますか、注意力を削っていますか？",
+            "body": "承認疲れとフリクションデザインに対応する問いです。確認は、影響が大きく取り消しにくい操作のために取っておきましょう。",
+            "skills": [
+              {
+                "id": "daci",
+                "label": "DACI 意思決定フレームワーク"
+              },
+              {
+                "id": "ai-interaction-mode-selection",
+                "label": "AIインタラクションモード選定"
+              }
+            ]
+          },
+          {
+            "title": "なぜこの案なのかを、自分の言葉で説明できますか？",
+            "body": "デザイナーの進路とツール疲れを扱った2本の記事に対応する問いです。案を生成できる時代には、取捨選択を説明する力がより価値を持ちます。",
+            "skills": [
+              {
+                "id": "critique",
+                "label": "UXデザインレビュー"
+              },
+              {
+                "id": "first-principles",
+                "label": "第一原理思考"
+              }
+            ]
+          }
+        ],
+        "skills_intro": "スキル集の項目と組み合わせてお使いください。",
+        "extra_skills": [
+          {
+            "title": "デザインシステム関連の振り返り",
+            "skills": [
+              {
+                "id": "semantic-token-naming",
+                "label": "セマンティックトークン命名"
+              }
+            ]
+          }
+        ],
+        "footer": "スキル集の項目と組み合わせてお使いください。"
+      },
+      "banner_config": {
+        "stamp_text": "特集号",
+        "header_label": "SPECIAL ED. · 2027",
+        "secondary_label": "RISO EDITION · 01–06 → SP",
+        "title": "2027",
+        "subtitle": "ANNUAL REVIEW · 6 ISSUES",
+        "card": {
+          "kicker": "特集号の読みどころ · SPECIAL EDITION INDEX",
+          "items": [
+            "2026を振り返る · 全6号の総括",
+            "年間総括 · トレンド2本",
+            "2027への問い · AIと判断力",
+            "編集後記 · 読者への手紙"
+          ]
+        },
+        "alt": "Moyu週刊 2027 年越し特集号：2026年の全6号を振り返る"
+      },
+      "cover_copy": {
+        "headline": {
+          "lead": "画面は楽に作れても、",
+          "turn": "判断は外注できない。"
+        }
+      }
+    }
+  }
+}

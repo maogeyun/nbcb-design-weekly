@@ -1,0 +1,2494 @@
+{
+  "data": {
+    "art-001": {
+      "title": "Config 2025: Pushing past the limits of design systems",
+      "introduction": "At Config 2025, Figma showed where design systems are heading: from component libraries to cross-product token governance, and on to AI-assisted variant generation. The article argues that a mature design system is no longer just a set of UI components but a \"semantic layer\" connecting product, engineering, and brand. For banking apps, that means a tighter token mapping between components and business states such as successful transactions and risk alerts. If you are upgrading a mobile banking design system, this is a useful look at how leading international teams are evolving theirs.",
+      "focus_tags": [
+        "Design systems",
+        "Token governance",
+        "Semantic layer"
+      ],
+      "key_points": [
+        {
+          "title": "More than components",
+          "summary": "A mature design system is the semantic layer connecting product, engineering, and brand."
+        },
+        {
+          "title": "Cross-product tokens",
+          "summary": "Governance extends from the component library to cross-product tokens, with AI-generated variants added."
+        },
+        {
+          "title": "Mapping bank states",
+          "summary": "Business states such as successful transactions and risk alerts need a tighter mapping to tokens."
+        }
+      ],
+      "ued_takeaway": "When building a mobile banking design system, don't just grow the component list. Write business states such as successful transactions and risk alerts into the token mapping, so product, engineering, and brand share one set of semantics and individual pages stop interpreting states in their own way.",
+      "infographic": {
+        "title": "From components to a semantic layer",
+        "caption": "Component libraries, cross-product token governance, and business-state mapping need to work as one layer.",
+        "layers": [
+          {
+            "name": "Brand semantics",
+            "blocks": [
+              {
+                "name": "Product",
+                "note": "Aligns with goals"
+              },
+              {
+                "name": "Engineering",
+                "note": "Guides the build"
+              },
+              {
+                "name": "Brand",
+                "note": "Keeps identity consistent"
+              }
+            ]
+          },
+          {
+            "name": "Tokens",
+            "blocks": [
+              {
+                "name": "Cross-product rules",
+                "note": "Shared set of values"
+              },
+              {
+                "name": "AI variants",
+                "note": "Helps extend variants"
+              }
+            ]
+          },
+          {
+            "name": "Components",
+            "blocks": [
+              {
+                "name": "Component library",
+                "note": "More than a collection"
+              },
+              {
+                "name": "Business states",
+                "note": "Success and risk alerts"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-002": {
+      "title": "Material 3 Expressive: Bringing more emotion to UX",
+      "introduction": "Material 3 Expressive introduces a richer vocabulary of shape, motion, and color in search of a balance between consistency and emotion. The article explains that being \"expressive\" does not mean abandoning the rules; controlled, flexible tokens give an interface more brand personality. Financial products have long leaned conservative, yet younger users increasingly expect digital experiences with some warmth. The idea of using expressive elements with restraint is worth borrowing, with marketing pages and core transaction flows treated differently.",
+      "focus_tags": [
+        "Emotional design",
+        "Flexible tokens",
+        "Brand expression"
+      ],
+      "key_points": [
+        {
+          "title": "Expressive, not lawless",
+          "summary": "Controlled, flexible tokens allow expression while preserving consistency."
+        },
+        {
+          "title": "Shape, motion, color",
+          "summary": "Richer shapes, motion, and color bring warmth to the interface."
+        },
+        {
+          "title": "Vary by context",
+          "summary": "Marketing pages and core transaction flows can use different levels of expression."
+        }
+      ],
+      "ued_takeaway": "Mobile banking doesn't have to choose between steady and warm. Use flexible tokens to set the range for shape, motion, and color: let marketing pages be a little more expressive, while core flows such as transfers and payments stay clear, stable, and predictable.",
+      "infographic": {
+        "title": "Steady rules, restrained expression",
+        "caption": "Financial products can stay restrained in core transaction flows and use expressive elements sparingly on marketing pages.",
+        "left": {
+          "title": "Playing it safe",
+          "items": [
+            "Uniformly conservative UI",
+            "Young users want warmth",
+            "Brand personality gets lost"
+          ]
+        },
+        "right": {
+          "title": "Restrained expression",
+          "items": [
+            "Flexible tokens keep rules",
+            "Warmer marketing pages",
+            "Transaction flows stay clear"
+          ]
+        }
+      }
+    },
+    "art-003": {
+      "title": "Mobile Form Design: 12 Practices That Improve Completion Rates",
+      "introduction": "UISDC rounds up 12 practices for mobile form design, covering label placement, error timing, keyboard matching, multi-step forms, and more. In banking apps, account opening, transfers, and loan applications all rely heavily on forms, and any unnecessary field or vague validation message leads directly to drop-off. Principles such as \"simple first, detail later\" and \"instant inline validation\" align closely with mainstream design guidelines, making the article a handy checklist for design reviews.",
+      "focus_tags": [
+        "Form completion",
+        "Inline validation",
+        "Multi-step forms"
+      ],
+      "key_points": [
+        {
+          "title": "Simple first",
+          "summary": "Collect the essentials first, then reveal further fields, to make account opening less of a burden."
+        },
+        {
+          "title": "Instant inline validation",
+          "summary": "Show errors next to the field so users don't discover them only after submitting."
+        },
+        {
+          "title": "Keyboards and steps",
+          "summary": "Match the keyboard to the input and split long flows into steps."
+        }
+      ],
+      "ued_takeaway": "When reviewing account opening, transfers, and loan applications, turn simple-first ordering, keyboard matching, instant inline validation, and multi-step forms into a checklist. Treat any redundant field or vague error as a drop-off risk, not as copy to patch later.",
+      "infographic": {
+        "title": "A path to higher form completion",
+        "caption": "Account opening, transfers, and loan applications all depend on forms. Extra fields and vague validation drive users away.",
+        "steps": [
+          {
+            "title": "Simple first",
+            "desc": "Essentials, then the rest"
+          },
+          {
+            "title": "Match the keyboard",
+            "desc": "Fit the input type"
+          },
+          {
+            "title": "Validate inline",
+            "desc": "Instant errors by the field"
+          },
+          {
+            "title": "Submit in steps",
+            "desc": "Split up long flows"
+          }
+        ]
+      }
+    },
+    "art-004": {
+      "title": "How to Run a Design Critique That Actually Helps",
+      "introduction": "NN/g explains how to run a genuinely useful design critique from three angles: structure, roles, and feedback style. The core idea is that a critique should improve the design, not judge the designer. That means sharing context in advance and limiting open-ended \"I would do this\" suggestions. The advice applies directly to weekly design meetings, requirement reviews, and cross-functional walkthroughs, and is especially useful for design managers who want a shared critique vocabulary and fewer debates over personal taste.",
+      "focus_tags": [
+        "Design critique",
+        "Feedback style",
+        "Critique language"
+      ],
+      "key_points": [
+        {
+          "title": "Improve the design",
+          "summary": "A critique exists to improve the design, not to judge the designer."
+        },
+        {
+          "title": "Share context early",
+          "summary": "Brief everyone beforehand so the meeting isn't spent filling in background."
+        },
+        {
+          "title": "Limit tangents",
+          "summary": "Cut back on \"I would do this\" suggestions and bring the discussion back to the goal."
+        }
+      ],
+      "ued_takeaway": "For weekly design meetings, requirement reviews, and cross-functional walkthroughs, start by agreeing on the ground rules: the goal is a better design, context is shared beforehand, and open-ended suggestions are limited. This reduces debates over taste and helps design managers check whether each critique actually moved the work forward.",
+      "infographic": {
+        "title": "A critique that actually helps",
+        "caption": "Structure, roles, and feedback style shift critiques from debates over taste to improving the design.",
+        "steps": [
+          {
+            "title": "Set the goal",
+            "desc": "Improve work, not judge people"
+          },
+          {
+            "title": "Share context",
+            "desc": "Background and constraints"
+          },
+          {
+            "title": "Define roles",
+            "desc": "Facilitate, present, respond"
+          },
+          {
+            "title": "Focus feedback",
+            "desc": "End with actionable changes"
+          }
+        ]
+      }
+    },
+    "art-005": {
+      "title": "How Designers Can Build Trust with Product Managers",
+      "introduction": "Drawing on experience with internet products, this ZCOOL author maps out how designers and product managers can collaborate from end to end: aligning on requirements, reviewing prototypes, and running post-launch retrospectives. The emphasis is on shared goals rather than functional rivalry, backed by practical communication templates. Banking projects come with complex business rules and heavy compliance constraints, so design needs to be involved early in defining requirements. The methods here can be turned into an internal collaboration checklist.",
+      "focus_tags": [
+        "Trust at work",
+        "Aligning on needs",
+        "Post-launch review"
+      ],
+      "key_points": [
+        {
+          "title": "Shared goals first",
+          "summary": "Collaboration centers on shared goals, not functional rivalry."
+        },
+        {
+          "title": "End-to-end alignment",
+          "summary": "It runs from requirements and prototype reviews through to the post-launch retrospective."
+        },
+        {
+          "title": "Design joins early",
+          "summary": "Banking rules are complex, so design needs to be part of defining requirements sooner."
+        }
+      ],
+      "ued_takeaway": "Banking projects carry heavy business rules and compliance constraints, so design shouldn't wait until requirements are final. Turn requirement alignment, prototype reviews, and post-launch retrospectives into an internal checklist, replace functional rivalry with shared goals, and bring design into early discussions about what information to collect.",
+      "infographic": {
+        "title": "How designers and PMs work together",
+        "caption": "Digital banking projects are heavily constrained, so design needs to help define requirements early.",
+        "steps": [
+          {
+            "title": "Align on needs",
+            "desc": "Agree on goals and rules"
+          },
+          {
+            "title": "Review prototypes",
+            "desc": "Use practical templates"
+          },
+          {
+            "title": "Look back",
+            "desc": "Review results, not just dates"
+          }
+        ]
+      }
+    },
+    "art-006": {
+      "title": "The UX Research Reckoning",
+      "introduction": "UX Collective reconsiders the value of user research in the age of AI. When teams can generate far faster than they can validate, lightweight, frequent, embedded research matters more than large reports. The author argues for building research questions into the rhythm of design iteration and replacing lengthy documents with actionable insights. Financial institutions still can't skip usability validation in compliance-sensitive scenarios, but the research itself can be more agile. Design leaders may want to rethink how their teams' skills are allocated.",
+      "focus_tags": [
+        "Value of research",
+        "Embedded research",
+        "Agile validation"
+      ],
+      "key_points": [
+        {
+          "title": "Validation lags behind",
+          "summary": "When generation outpaces validation, large reports struggle to keep up."
+        },
+        {
+          "title": "Light, frequent, embedded",
+          "summary": "Build research questions into design iterations instead of adding a report afterward."
+        },
+        {
+          "title": "Compliance still counts",
+          "summary": "Financial institutions can't skip usability validation, but it can take a more agile form."
+        }
+      ],
+      "ued_takeaway": "When planning team capabilities, design leaders can write research questions into the iteration cycle and replace lengthy reports with actionable insights. Compliance-sensitive scenarios such as account opening, transactions, and authorization still need usability validation; just make it shorter, more frequent, and closer to the change at hand.",
+      "infographic": {
+        "title": "Large reports or embedded research?",
+        "caption": "Research can be more agile, but usability validation is still essential in compliance-sensitive scenarios.",
+        "left": {
+          "title": "Large reports",
+          "items": [
+            "Slow, hard to fit iterations",
+            "Too long to act on",
+            "Outdated as output speeds up"
+          ]
+        },
+        "right": {
+          "title": "Embedded research",
+          "items": [
+            "Light, frequent, in rhythm",
+            "Insights over long documents",
+            "Key compliance checks stay"
+          ]
+        }
+      }
+    },
+    "art-007": {
+      "title": "Figma AI: From mockup to code with more control",
+      "introduction": "Figma has updated its AI capabilities to generate more editable code from designs while giving designers finer control over the results. The article shows progress in layout, component recognition, and token mapping, but cautions that generated does not mean ready to ship: design system constraints and engineering review are still required. For teams exploring design-to-code as a way to work more efficiently, it is an important signal of where the product is going.",
+      "focus_tags": [
+        "Design to code",
+        "Controlled output",
+        "Engineering review"
+      ],
+      "key_points": [
+        {
+          "title": "Editable output",
+          "summary": "Designs become more editable code, with fine-grained control retained."
+        },
+        {
+          "title": "Layout, components, tokens",
+          "summary": "AI continues to improve at layout, component recognition, and token mapping."
+        },
+        {
+          "title": "Generated isn't shipped",
+          "summary": "Output still needs design system constraints and engineering review before delivery."
+        }
+      ],
+      "ued_takeaway": "When exploring design-to-code, make editable output, design system constraints, and engineering review fixed checkpoints. AI can speed up layout, component recognition, and token mapping, but banking pages should still ship on guideline compliance and human review. Never treat generated output as production-ready.",
+      "infographic": {
+        "title": "From design file to shippable code",
+        "caption": "Generated output must stay within design system constraints and pass engineering review.",
+        "layers": [
+          {
+            "name": "Design input",
+            "blocks": [
+              {
+                "name": "Design file",
+                "note": "Layout and components"
+              },
+              {
+                "name": "Designer control",
+                "note": "Fine-tunes the output"
+              }
+            ]
+          },
+          {
+            "name": "Recognition",
+            "blocks": [
+              {
+                "name": "Layout",
+                "note": "Rebuilds structure"
+              },
+              {
+                "name": "Components",
+                "note": "Matches existing ones"
+              },
+              {
+                "name": "Token mapping",
+                "note": "Aligns to set values"
+              }
+            ]
+          },
+          {
+            "name": "Delivery checks",
+            "blocks": [
+              {
+                "name": "System constraints",
+                "note": "Keeps output on-system"
+              },
+              {
+                "name": "Engineering review",
+                "note": "Generated isn't shipped"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-008": {
+      "title": "8 Essential AI Tools and Workflows for Designers in 2026",
+      "introduction": "SSPAI surveys the AI tools designers commonly use in 2026, covering ideation, copywriting support, image processing, and faster prototyping. It also proposes a division of labor: AI handles divergent exploration and first drafts, while designers handle judgment, constraints, and final acceptance. The advice is practical for teams in China and works well as a starter list for an internal AI tool trial.",
+      "focus_tags": [
+        "AI toolchain",
+        "Human-AI split",
+        "Trial checklist"
+      ],
+      "key_points": [
+        {
+          "title": "Four use cases",
+          "summary": "The toolchain covers ideation, copy, image processing, and faster prototyping."
+        },
+        {
+          "title": "AI explores and drafts",
+          "summary": "Leave exploration and first drafts to AI; designers still make the calls."
+        },
+        {
+          "title": "People sign off",
+          "summary": "Designers own judgment, constraints, and acceptance, so output isn't used as is."
+        }
+      ],
+      "ued_takeaway": "When trialing AI tools internally, list them under four use cases (ideation, copy, images, and prototypes) and spell out the division of labor: AI explores and drafts, while designers judge, constrain, and accept. This makes it easier to assess whether a tool truly works for teams in China, rather than just how good the demo looks.",
+      "infographic": {
+        "title": "A checklist for trialing AI tools",
+        "caption": "Start with a clear human-AI split, then decide which steps belong in the everyday workflow.",
+        "items": [
+          {
+            "title": "Ideation",
+            "desc": "Use AI to open up directions, not to reach conclusions."
+          },
+          {
+            "title": "Copy support",
+            "desc": "Generate options, then have a designer check tone and compliance."
+          },
+          {
+            "title": "Image processing",
+            "desc": "Speed up asset work while checking for a consistent style."
+          },
+          {
+            "title": "Faster prototypes",
+            "desc": "Quickly build something to discuss, then add constraints and review."
+          }
+        ]
+      }
+    },
+    "art-009": {
+      "title": "Building Agents for Design Operations",
+      "introduction": "Google Design describes how agents can support design operations: organizing design assets automatically, syncing token changes, generating critique summaries, and more. The article positions agents as process automation assistants rather than replacements for designers, and discusses permission and audit requirements. For large design teams, it is a practical exploration of AI moving from creation into management, and worth reading alongside your own design asset management needs.",
+      "focus_tags": [
+        "Design Ops",
+        "Process assistant",
+        "Access and audit"
+      ],
+      "key_points": [
+        {
+          "title": "Assist, don't replace",
+          "summary": "Agents are positioned as process automation assistants, not replacements for designers."
+        },
+        {
+          "title": "Three ops tasks",
+          "summary": "They can organize assets, sync token changes, and generate critique summaries."
+        },
+        {
+          "title": "Permissions and audits",
+          "summary": "Large teams must address permissions and audit requirements as part of any rollout."
+        }
+      ],
+      "ued_takeaway": "Large design teams bringing agents into operations can pilot repetitive tasks first, such as asset organization, token syncing, and critique summaries, and make permissions and audits a condition of launch. Agents remain process assistants; key decisions stay with designers and managers.",
+      "infographic": {
+        "title": "Agent layers in Design Ops",
+        "caption": "Agents handle repetitive work. Permissions and audits form their own layer to prevent unauthorized asset changes.",
+        "layers": [
+          {
+            "name": "Governance",
+            "blocks": [
+              {
+                "name": "Permissions",
+                "note": "Limits what can be done"
+              },
+              {
+                "name": "Audit log",
+                "note": "Keeps a change trail"
+              }
+            ]
+          },
+          {
+            "name": "Operations",
+            "blocks": [
+              {
+                "name": "Asset organization",
+                "note": "Collects design assets"
+              },
+              {
+                "name": "Token sync",
+                "note": "Pushes changes downstream"
+              },
+              {
+                "name": "Critique summaries",
+                "note": "Drafts discussion notes"
+              }
+            ]
+          },
+          {
+            "name": "Roles",
+            "blocks": [
+              {
+                "name": "Process assistant",
+                "note": "Handles repetitive work"
+              },
+              {
+                "name": "Designers",
+                "note": "Judge and decide"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-c110": {
+      "title": "How I Would Design AI Agents at Scale Today",
+      "introduction": "Once your AI agent grows from a chatbot that answers questions into a \"digital employee\" that must plan, call tools, coordinate multiple roles, remember history, and run reliably in production, prompt tuning alone is nowhere near enough. This article compares designing agent systems to the move from monolithic applications to distributed systems, and breaks down the core challenges: single-agent bottlenecks, multi-agent specialization, event-driven communication, layered memory, latency and cost control, observability, and fault tolerance. Its reminder to designers is that success at scale often depends less on the model itself than on how agents collaborate, remember, adapt, and are monitored, much like distributed services.",
+      "focus_tags": [
+        "Multi-agent",
+        "Layered memory",
+        "Observability"
+      ],
+      "key_points": [
+        {
+          "title": "Single agents hit limits",
+          "summary": "Once an agent has to plan, call tools, and coordinate roles, better prompts are no longer enough."
+        },
+        {
+          "title": "Work like distributed systems",
+          "summary": "Multiple agents need specialization, event-based communication, and collaboration that can be monitored."
+        },
+        {
+          "title": "Memory, latency, cost",
+          "summary": "Layered memory, latency, cost, and fault tolerance determine whether agents run reliably in production."
+        }
+      ],
+      "ued_takeaway": "If a bank moves its assistant from answering questions to executing tasks, both the interface and the back end need to be designed as a collaborative system: how roles are divided, how memory is layered, and how failures become visible. Prompt tuning alone won't solve latency, cost, and accountability at scale.",
+      "infographic": {
+        "title": "System layers for agents at scale",
+        "caption": "Success often depends less on the model than on how agents collaborate, remember, adapt, and are monitored.",
+        "layers": [
+          {
+            "name": "Collaboration",
+            "blocks": [
+              {
+                "name": "Multi-agent roles",
+                "note": "Split planning and action"
+              },
+              {
+                "name": "Event messaging",
+                "note": "Coordinates roles"
+              }
+            ]
+          },
+          {
+            "name": "Memory",
+            "blocks": [
+              {
+                "name": "Layered memory",
+                "note": "Short-term vs. long-term"
+              },
+              {
+                "name": "History",
+                "note": "Supports ongoing tasks"
+              }
+            ]
+          },
+          {
+            "name": "Runtime",
+            "blocks": [
+              {
+                "name": "Latency and cost",
+                "note": "Limits waits and spend"
+              },
+              {
+                "name": "Observability",
+                "note": "Shows what's running"
+              },
+              {
+                "name": "Fault tolerance",
+                "note": "Recovers after failure"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-c125": {
+      "title": "After Building Several Hit Skills, I Realized They're the Biggest Capability Product of the Agent Era",
+      "introduction": "Many people assume AI levels the field, now that anyone can write code or make slides. The truth is the opposite: agents don't erase capability gaps, they widen them. Given the same instruction, some people get stunning work while others get a pile of half-finished output that reeks of AI. The key to closing that gap is the Skill: expert experience, workflows, and taste packaged into a unit that can be distributed, reused, and iterated on. For designers, the idea is especially intriguing. Building a good design Skill means turning taste into constraints, so that tacit judgment built up over a decade can be encoded, checked, and called on repeatedly for the first time.",
+      "focus_tags": [
+        "Packaging Skills",
+        "Taste as constraint",
+        "Reusable capability"
+      ],
+      "key_points": [
+        {
+          "title": "Agents widen the gap",
+          "summary": "With the same instruction, output quality depends on how much experience has been packaged in."
+        },
+        {
+          "title": "Skills travel",
+          "summary": "Expert experience, workflows, and taste become a capability unit you can iterate on."
+        },
+        {
+          "title": "Taste becomes constraint",
+          "summary": "Tacit judgment can be checked and reused only once it has been encoded."
+        }
+      ],
+      "ued_takeaway": "When a design team builds a design Skill, the point isn't to write yet another prompt but to turn a decade of accumulated judgment into checkable constraints. The same type of task can then be run repeatedly, and it becomes clear which unwritten rules haven't yet made it into the team's shared capability.",
+      "infographic": {
+        "title": "Same prompt, different results",
+        "caption": "A Skill turns expert experience into constraints that can be distributed, reused, and checked.",
+        "left": {
+          "title": "Just one instruction",
+          "items": [
+            "Some get stunning work",
+            "Some get half-finished work",
+            "The capability gap widens"
+          ]
+        },
+        "right": {
+          "title": "Packaged as a Skill",
+          "items": [
+            "Expertise can be shared",
+            "Workflows can be reused",
+            "Taste becomes checkable"
+          ]
+        }
+      }
+    },
+    "art-c126": {
+      "title": "A Plain-Language Guide to RAG for Product Designers Who Don't Code",
+      "introduction": "We obsess over prompts but rarely ask where AI actually looks up its answers before it speaks. You do something similar every day: when your boss asks why engagement dropped, you dig through the data and feedback before you respond. One technique follows exactly the same logic. It's called RAG: retrieve first, then generate. It is the antidote to AI confidently making things up, because it pulls up real documents and answers from them. But the article's main point is that while RAG looks technical, most of its hard problems are experience problems. Should sources be shown? Can the original be opened? How do you convey uncertainty? What happens when nothing is found? All of that is a designer's job.",
+      "focus_tags": [
+        "Retrieve first",
+        "Visible sources",
+        "No-result endings"
+      ],
+      "key_points": [
+        {
+          "title": "Retrieve, then generate",
+          "summary": "RAG pulls up real documents and answers from them, reducing unfounded responses."
+        },
+        {
+          "title": "Mostly a UX problem",
+          "summary": "Showing sources, opening originals, and conveying uncertainty are all design questions."
+        },
+        {
+          "title": "End no-results well",
+          "summary": "How the experience ends when retrieval fails also needs clear design."
+        }
+      ],
+      "ued_takeaway": "If a bank builds retrieval-augmented Q&A, the interface can't simply present a fluent answer. Decide whether sources are shown, whether originals can be opened, how uncertainty is explained, and what happens when nothing is found, so users know where an answer came from and when to stop relying on it.",
+      "infographic": {
+        "title": "UX steps around a RAG answer",
+        "caption": "Beyond the technical pipeline, designers must handle sources, originals, uncertainty, and failure.",
+        "steps": [
+          {
+            "title": "Retrieve",
+            "desc": "Find the real documents"
+          },
+          {
+            "title": "Generate",
+            "desc": "Answer from what was found"
+          },
+          {
+            "title": "Show the evidence",
+            "desc": "Sources and originals on view"
+          },
+          {
+            "title": "Fail gracefully",
+            "desc": "Say so, then close"
+          }
+        ]
+      }
+    },
+    "art-c128": {
+      "title": "Words of Type",
+      "introduction": "You keep adjusting a letter's curve, weight, or aperture in Figma or FontLab, but can't find the right term to discuss it with your peers. The Words of Type encyclopedia is like a pocket anatomical atlas for type. From Alphabet to Ascender and from Aperture to Bézier Curve, it unpacks hundreds of typography and type design terms through clear definitions, historical background, design considerations, and beautiful illustrations, combining practical rules with aesthetic insight. For designers, it does more than help you say \"this arm is too short\" in a critique. It also helps you build structured criteria for choosing among countless typefaces, turning a vague feeling into a reusable design language.",
+      "focus_tags": [
+        "Type terminology",
+        "Critique language",
+        "Selection criteria"
+      ],
+      "key_points": [
+        {
+          "title": "Terms sharpen discussion",
+          "summary": "With accurate terms, reviewers can clearly describe curves, weight, and apertures."
+        },
+        {
+          "title": "Definitions plus rationale",
+          "summary": "Entries combine definitions, historical background, and design trade-offs."
+        },
+        {
+          "title": "Feelings become language",
+          "summary": "Vague impressions of a typeface turn into reusable criteria."
+        }
+      ],
+      "ued_takeaway": "Type reviews in mobile banking easily stall at \"not clear enough\" or \"make it more refined.\" Agree on common type terms first so the team can be specific about size, weight, and structure, then build selection criteria from there. What began as a vague feeling becomes a reusable design language.",
+      "infographic": {
+        "title": "Turn type instincts into language",
+        "caption": "A shared glossary lets selection, critique, and revision all point to the same part of a letterform.",
+        "items": [
+          {
+            "title": "Align on terms",
+            "desc": "Use shared entries to describe curves, weight, and apertures."
+          },
+          {
+            "title": "Add definitions",
+            "desc": "Ground every judgment in a clear definition, not a feeling."
+          },
+          {
+            "title": "Record the rationale",
+            "desc": "Note practical rules and aesthetic trade-offs for reuse."
+          },
+          {
+            "title": "Use it in critiques",
+            "desc": "Turn \"this feels off\" into feedback that points to a specific fix."
+          }
+        ]
+      }
+    },
+    "art-c133": {
+      "title": "Designing A Better Lou: Reducing Cognitive Load Through Design, Content, and Systems",
+      "introduction": "Open a healthcare website buried under layers of treatment descriptions, service lists, insurance FAQs, and competing CTAs, and you'll probably do what most visitors do: close it before you finish reading. Using the men's health site A Better Lou as a case study, this article shows how to reduce cognitive load significantly without sacrificing professional credibility, through clear visual hierarchy, lifestyle photography, content structured around outcomes rather than treatments, and a reusable Webflow system. It reminds designers that real simplicity isn't about cutting content. It's about establishing rules that scale as content grows, so users can find the answers relevant to them as quickly as possible. For any project balancing information density against user patience, it's a highly valuable practical reference.",
+      "focus_tags": [
+        "Cognitive load",
+        "Outcome-led content",
+        "Scalable rules"
+      ],
+      "key_points": [
+        {
+          "title": "Overload drives people away",
+          "summary": "When descriptions, lists, FAQs, and multiple CTAs pile up, visitors tend to leave."
+        },
+        {
+          "title": "Simple isn't less content",
+          "summary": "The real work is setting rules that scale as content grows."
+        },
+        {
+          "title": "Relevant answers first",
+          "summary": "Help users quickly see the information that relates to their problem."
+        }
+      ],
+      "ued_takeaway": "Bank product pages, benefits pages, and help centers are just as prone to information overload. Sort out the hierarchy, reframe content around the outcomes users want, then use reusable modules to absorb growth. Simplicity isn't about removing necessary information; it's about helping people find what's relevant to them as quickly as possible.",
+      "infographic": {
+        "title": "Four ways to reduce cognitive load",
+        "caption": "Help users find relevant answers faster without sacrificing professional credibility.",
+        "items": [
+          {
+            "title": "Clear visual hierarchy",
+            "desc": "Make the key points visible first, then expand on the details."
+          },
+          {
+            "title": "Everyday expression",
+            "desc": "Use approachable imagery and tone to reduce distance."
+          },
+          {
+            "title": "Organize by outcome",
+            "desc": "Lead with results, not a pile of treatments or features."
+          },
+          {
+            "title": "Reusable system",
+            "desc": "Use scalable rules to support future content."
+          }
+        ]
+      }
+    },
+    "art-c156": {
+      "title": "Your Design System Has AI Debt. You Just Haven't Noticed Yet.",
+      "introduction": "Your design system looks fine. Engineers know to dig through Slack for answers, designers know which variant to use, and senior colleagues quietly steer around the components with known traps. But put an AI agent in charge of writing code and it won't ask questions, won't open Figma, and can't read the unwritten rules people fill in from memory. It will simply spread its wrong guesses across dozens of files, at machine speed and with total confidence. This is what the author calls AI debt: vague token names, undocumented component rules, and missing constraints. It isn't new debt but a long-standing backlog that AI has suddenly exposed. The article shows what five types of debt really look like and offers a way to pay them down without starting over.",
+      "focus_tags": [
+        "AI debt",
+        "Unwritten rules",
+        "Paying it down"
+      ],
+      "key_points": [
+        {
+          "title": "People fill the gaps",
+          "summary": "Colleagues steer around problem components, but AI won't ask questions or open the design file."
+        },
+        {
+          "title": "Speed amplifies debt",
+          "summary": "Vague names and missing constraints quickly spread across multiple files."
+        },
+        {
+          "title": "No rebuild required",
+          "summary": "Pay down existing debt item by item until the system is readable again."
+        }
+      ],
+      "ued_takeaway": "If AI agents are going to use your design system, write down token naming, component rules, and prohibited uses instead of relying on chat history and verbal understanding. You can start by filling gaps in documentation and constraints. There's no need to rebuild, but machines must be able to read it.",
+      "infographic": {
+        "title": "The system debt AI exposes",
+        "caption": "This isn't new debt. People used to fill these gaps informally; now machines amplify them.",
+        "layers": [
+          {
+            "name": "Naming",
+            "blocks": [
+              {
+                "name": "Token names",
+                "note": "Too vague to interpret"
+              },
+              {
+                "name": "Component names",
+                "note": "Verbal labels, hard to find"
+              }
+            ]
+          },
+          {
+            "name": "Rules",
+            "blocks": [
+              {
+                "name": "Component rules",
+                "note": "Usage never written down"
+              },
+              {
+                "name": "Missing constraints",
+                "note": "No clear boundaries"
+              }
+            ]
+          },
+          {
+            "name": "Collaboration",
+            "blocks": [
+              {
+                "name": "Word of mouth",
+                "note": "Answers buried in chats"
+              },
+              {
+                "name": "Problem components",
+                "note": "Only senior staff know"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-c189": {
+      "title": "From Prototype to Production: Using GPT Image 2 in Real Design Projects",
+      "introduction": "You're facing a large-screen dashboard with countless modules and a complex information hierarchy, while still struggling with trial and error over visual direction, inconsistent asset styles, and map effects that are hard to preview. GPT Image 2 may be the design partner you need. Using a real operations monitoring platform as an example, this article walks through the full process: validating visual direction, building up design assets, supporting decisions, unifying icons, and previewing map concepts. It stresses that the hardest part of AI isn't producing images but making it controllable, stable, and easy to direct. Final delivery still depends on designers to handle business understanding and implementation details. For B2B and UI designers who want AI to be a real part of their workflow, this is a highly practical guide.",
+      "focus_tags": [
+        "Visual previews",
+        "Building assets",
+        "Controlled output"
+      ],
+      "key_points": [
+        {
+          "title": "Validate direction first",
+          "summary": "For large-screen projects, use generated images to test the direction before detailed design."
+        },
+        {
+          "title": "Build reusable assets",
+          "summary": "Unify icons and asset styles instead of piecing them together mid-project."
+        },
+        {
+          "title": "Control is the hard part",
+          "summary": "After images are generated, designers still own business understanding and implementation details."
+        }
+      ],
+      "ued_takeaway": "For B2B dashboards, introduce generated images in stages: validate direction, build assets, support decisions, unify icons, and preview maps. AI speeds up trial and error, while designers handle business understanding and implementation details, so asset styles don't drift and force a full-page redo.",
+      "infographic": {
+        "title": "Generated images in real projects",
+        "caption": "An operations monitoring platform shows that AI must be controllable, stable, and directable to join the workflow.",
+        "steps": [
+          {
+            "title": "Validate direction",
+            "desc": "Preview visuals and maps"
+          },
+          {
+            "title": "Build assets",
+            "desc": "Unify icons and styles"
+          },
+          {
+            "title": "Support decisions",
+            "desc": "Compare, don't finalize"
+          },
+          {
+            "title": "Designer finalizes",
+            "desc": "Owns business fit and details"
+          }
+        ]
+      }
+    },
+    "art-c266": {
+      "title": "AI-Generated Icons Looking Cheap? Try These 10 Icon Libraries Big Tech Designers Swear By",
+      "introduction": "Now that AI can generate interfaces quickly, what separates polished work is often not the overall layout but small parts such as icons. Without constraints, AI easily mixes icons from different styles: uneven stroke widths, mismatched corner radii, strained meanings. The page instantly looks thrown together. A designer's prompt shouldn't just say \"add some icons\"; it should specify the icon library, how to import it, sizes, colors, and fallback rules. Choosing icons may seem like a detail, but it reflects visual consistency, design system thinking, and the quality of collaboration with AI.",
+      "focus_tags": [
+        "Icon consistency",
+        "Style constraints",
+        "Fallback rules"
+      ],
+      "key_points": [
+        {
+          "title": "Small parts, big polish",
+          "summary": "Differences in polish often come down to icon stroke width, corner radius, and meaning."
+        },
+        {
+          "title": "Put constraints in prompts",
+          "summary": "Don't just ask for some icons; specify the library, size, and color."
+        },
+        {
+          "title": "Icons show system thinking",
+          "summary": "Icon choices reflect visual consistency and the quality of AI collaboration."
+        }
+      ],
+      "ued_takeaway": "When asking AI to fill out an interface, specify the icon library, import method, size, color, and fallback rules in the prompt. Once a banking page mixes stroke widths and corner radii, it immediately looks thrown together and undermines the consistency a design system is meant to provide.",
+      "infographic": {
+        "title": "Set icon rules before AI starts",
+        "caption": "Without constraints, icon styles easily get mixed and the page looks thrown together.",
+        "items": [
+          {
+            "title": "Name the library",
+            "desc": "Specify one library to avoid mixing sources."
+          },
+          {
+            "title": "Define the import",
+            "desc": "Explain how icons enter the page, with no ad hoc pasting."
+          },
+          {
+            "title": "Unify size and color",
+            "desc": "Fix size, stroke width, and color to keep one visual language."
+          },
+          {
+            "title": "Plan fallbacks",
+            "desc": "Replace missing icons by rule, not with a rough lookalike."
+          }
+        ]
+      }
+    },
+    "art-c285": {
+      "title": "Claude Code Project Structure for Design Project",
+      "introduction": "When designers start using Claude Code on projects, what really shapes the output is often not a single prompt but whether the project gives AI clear context. A good design project structure is like a workspace prepared for a new team member: it holds the PRD, user flows, design principles, design system, tokens, and component specs, plus a clear CLAUDE.md that serves as a long-term guide. For designers, this isn't technical fussiness but the infrastructure for working with AI. Only when goals, constraints, and standards are laid out in a structured way can AI stop guessing and become a more reliable partner in design execution and thinking.",
+      "focus_tags": [
+        "Project context",
+        "Long-term guide",
+        "Groundwork for AI"
+      ],
+      "key_points": [
+        {
+          "title": "Quality needs context",
+          "summary": "Output often depends less on a single prompt than on whether the project explains its background."
+        },
+        {
+          "title": "Stock the workspace",
+          "summary": "Requirements, flows, principles, the system, and tokens should all live in the project."
+        },
+        {
+          "title": "A long-term guide",
+          "summary": "A clear project guide means AI no longer has to guess."
+        }
+      ],
+      "ued_takeaway": "When designers use a coding assistant on a project, put requirements, flows, principles, the design system, tokens, and component specs in the repository first, and maintain a long-term guide. The more complete the context, the less AI has to guess and the closer its output stays to the team's existing constraints.",
+      "infographic": {
+        "title": "A design workspace ready for AI",
+        "caption": "With goals, constraints, and standards structured in the project, AI can collaborate more reliably.",
+        "layers": [
+          {
+            "name": "Goals",
+            "blocks": [
+              {
+                "name": "Requirements",
+                "note": "Defines the problem"
+              },
+              {
+                "name": "User flows",
+                "note": "Maps key paths"
+              }
+            ]
+          },
+          {
+            "name": "Standards",
+            "blocks": [
+              {
+                "name": "Design principles",
+                "note": "Guide decisions"
+              },
+              {
+                "name": "Design system",
+                "note": "Component reference"
+              },
+              {
+                "name": "Tokens",
+                "note": "One set of values"
+              }
+            ]
+          },
+          {
+            "name": "Guidance",
+            "blocks": [
+              {
+                "name": "Component specs",
+                "note": "Set usage limits"
+              },
+              {
+                "name": "Long-term guide",
+                "note": "Manual for collaboration"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-c302": {
+      "title": "Agentic AI Transparency: Why Every AI Decision Now Needs a “Why?” Button",
+      "introduction": "When AI stops passively answering questions and starts carrying out tasks for us, why should users trust it? Once AI can act, it delivers not a single answer but the result of a chain of black-box decisions, and that is where trust begins to crack. Product interfaces are being redesigned around one principle: never leave users asking, \"Why did it do that?\" A small \"Why?\" button or a line of specific explanation forms an explanation layer that is becoming new infrastructure for the agentic era, and the baseline for building trust, meeting compliance requirements, and supporting correction. The AI that wins users over isn't the smartest one but the one willing to lay out its reasoning. Designers now have a new brief: keep explanations restrained and specific, and always pair them with user control.",
+      "focus_tags": [
+        "Explanation layer",
+        "Why button",
+        "User control"
+      ],
+      "key_points": [
+        {
+          "title": "Action strains trust",
+          "summary": "Once AI acts on its own, users face a chain of black-box decisions."
+        },
+        {
+          "title": "Specific and restrained",
+          "summary": "A Why button or one line of explanation works better than questions after the fact."
+        },
+        {
+          "title": "Pair it with control",
+          "summary": "Along with the reason, users still need to be able to understand and step in."
+        }
+      ],
+      "ued_takeaway": "When an assistant begins acting for customers or presenting completed results, the page should offer a restrained, specific reason and keep ways to view, correct, and stop the action. Banking in particular can't show results alone, or trust, compliance, and later explanation will have nothing to stand on.",
+      "infographic": {
+        "title": "No one should have to ask why",
+        "caption": "The explanation layer should serve trust, compliance, and correction, and always sit alongside control.",
+        "steps": [
+          {
+            "title": "Show the action",
+            "desc": "Let users see what was done"
+          },
+          {
+            "title": "Give the reason",
+            "desc": "Specifics, not a black box"
+          },
+          {
+            "title": "Support correction",
+            "desc": "Let users question and fix"
+          },
+          {
+            "title": "Keep control",
+            "desc": "Explain and hand over control"
+          }
+        ]
+      }
+    },
+    "art-c317": {
+      "title": "KYC Was Blocking the Wrong Trucks",
+      "introduction": "In many verification flows, the system rejects users not necessarily because they are wrong but because the product has oversimplified the real world. That was the problem with KYC at BlackBuck: whenever the driver's name didn't match the vehicle's registered owner, the system flagged it as an exception, ignoring complex but legitimate ownership such as family-held vehicles, company vehicles, and recent purchases. For designers, this isn't merely a form optimization problem but a fresh look at how trust is modeled. When an interface can't express real circumstances, the complexity gets pushed onto users, customer support, and offline processes. Good verification design isn't about reaching pass or fail faster. It starts by understanding the user's situation, then translates a messy reality into a path that can be verified, explained, and continued.",
+      "focus_tags": [
+        "Modeling verification",
+        "Real-world context",
+        "A way forward"
+      ],
+      "key_points": [
+        {
+          "title": "Rejected, not wrong",
+          "summary": "When a system oversimplifies the real world, legitimate cases get flagged too."
+        },
+        {
+          "title": "Ownership is complex",
+          "summary": "Family ownership, company vehicles, and recent purchases can all cause name mismatches."
+        },
+        {
+          "title": "Understand, then guide",
+          "summary": "Verification should offer a path that can be verified, explained, and continued."
+        }
+      ],
+      "ued_takeaway": "Account opening, card linking, and credential checks shouldn't stop at pass or fail. When a case is complex but possibly legitimate, such as a name mismatch, understand the user's situation first, then offer a path that can be verified, explained, and continued. Don't push all the complexity onto customer support and branches.",
+      "infographic": {
+        "title": "Turn messy reality into a way forward",
+        "caption": "If an interface can't express real circumstances, complexity falls on users, support, and offline processes.",
+        "steps": [
+          {
+            "title": "See the situation",
+            "desc": "Spot legitimate mismatches"
+          },
+          {
+            "title": "Explain the reason",
+            "desc": "Say why, not just \"failed\""
+          },
+          {
+            "title": "Add verification",
+            "desc": "Offer proof users can submit"
+          },
+          {
+            "title": "Move forward",
+            "desc": "Keep it clear and passable"
+          }
+        ]
+      }
+    },
+    "art-c318": {
+      "title": "Designing a Community Platform, Not Just a Community App",
+      "introduction": "Most residential community products begin with features such as visitor registration, repair requests, notices, and payments. But real community life isn't a set of isolated entry points; it's a system built on trust, order, relationships, and everyday cooperation. The lesson for designers is not to rush into designing a \"community app\" but to understand first how the community itself works. The gate establishes trust, roads organize paths, the clubhouse brings people together, and buildings form the information architecture. When the order of physical space is translated into a digital experience, the product becomes more than a management tool: it becomes a platform residents want to use every day, and one that can grow with the community.",
+      "focus_tags": [
+        "Community order",
+        "Spatial metaphor",
+        "Platform growth"
+      ],
+      "key_points": [
+        {
+          "title": "Not a feature list",
+          "summary": "Real communities run on trust, order, relationships, and everyday cooperation."
+        },
+        {
+          "title": "Understand, then build",
+          "summary": "Don't rush to make a community app; look first at how the community works."
+        },
+        {
+          "title": "Translate spatial order",
+          "summary": "Gates, roads, clubhouses, and buildings can map to trust, paths, gathering, and information architecture."
+        }
+      ],
+      "ued_takeaway": "For corporate banking or ecosystem platforms, first reconstruct how collaboration really happens, then map it to entry points, paths, and gathering places. Start by piling up registration, notices, and payments, and the product will likely remain a management tool rather than a platform people want to keep using.",
+      "infographic": {
+        "title": "From community space to digital structure",
+        "caption": "The product should be a platform residents want to use every day, and one that grows with the community.",
+        "layers": [
+          {
+            "name": "Trust",
+            "blocks": [
+              {
+                "name": "Gate",
+                "note": "Builds trust at entry"
+              },
+              {
+                "name": "Visitor order",
+                "note": "Confirms who can enter"
+              }
+            ]
+          },
+          {
+            "name": "Paths",
+            "blocks": [
+              {
+                "name": "Roads",
+                "note": "Organize daily movement"
+              },
+              {
+                "name": "Buildings",
+                "note": "Form the IA"
+              }
+            ]
+          },
+          {
+            "name": "Gathering",
+            "blocks": [
+              {
+                "name": "Clubhouse",
+                "note": "Hosts shared activity"
+              },
+              {
+                "name": "Daily cooperation",
+                "note": "Repairs, notices, fees"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-c323": {
+      "title": "The Large Design Model: Why Brands Need Design AI, Not Just Image AI",
+      "introduction": "When AI image tools can produce beautiful pictures in seconds, the question designers should ask isn't \"Can it draw?\" but \"Does it understand design?\" Brands often need not a flat image but design assets that are editable, reusable, on-brand, and adaptable across channels and languages. That is the value of a Large Design Model: it treats design as structured communication rather than pixel generation. Text hierarchy, layout relationships, brand components, CTAs, and visual systems are no longer flattened into one picture but become an adjustable design file. For designers, AI's next stop isn't replacing creativity. It's becoming a design partner that understands goals, organizes information, and maintains consistency.",
+      "focus_tags": [
+        "Design models",
+        "Editable assets",
+        "Brand consistency"
+      ],
+      "key_points": [
+        {
+          "title": "Drawing isn't designing",
+          "summary": "Brands need assets that are editable, reusable, and on-brand."
+        },
+        {
+          "title": "Structured communication",
+          "summary": "Hierarchy, layout, components, and CTAs shouldn't be flattened into one image."
+        },
+        {
+          "title": "Every channel and language",
+          "summary": "Assets must remain adjustable across channels and languages."
+        }
+      ],
+      "ued_takeaway": "Brand and marketing materials shouldn't stop at \"generate a nice picture.\" Banks have more use for design files that are editable, reusable, compliant with guidelines, and adaptable to other channels and languages. When evaluating AI tools, look at whether they can maintain hierarchy, components, and consistency, not just how fast they produce images.",
+      "infographic": {
+        "title": "Generated images vs. design assets",
+        "caption": "The next stop isn't replacing creativity but understanding goals, organizing information, and staying consistent.",
+        "left": {
+          "title": "Just an image",
+          "items": [
+            "Beautiful in seconds",
+            "Text hierarchy is flattened",
+            "Hard to edit or reuse"
+          ]
+        },
+        "right": {
+          "title": "Editable design file",
+          "items": [
+            "Keeps hierarchy and layout",
+            "Adjustable components, CTAs",
+            "Fits channels and languages"
+          ]
+        }
+      }
+    },
+    "art-c344": {
+      "title": "You don’t design the interface anymore. You design the deciding.",
+      "introduction": "In the AI era, the object of design is shifting from what an interface looks like to what a system is allowed to decide. When agents no longer just respond to instructions but begin to judge, act, and escalate tasks for users, designers are no longer dealing mainly with buttons, pages, or flowcharts. They're dealing with decision boundaries: what can be completed automatically, what must be confirmed by a person, why the system reached its judgment, and how users can understand, question, and correct it. In other words, the future of UX design isn't just making machines easy to use. It's making their autonomous behavior trustworthy, controllable, and accountable.",
+      "focus_tags": [
+        "Decision boundaries",
+        "Human confirmation",
+        "Accountability"
+      ],
+      "key_points": [
+        {
+          "title": "From interface to decision",
+          "summary": "The focus of design becomes what the system can decide, not just what the page looks like."
+        },
+        {
+          "title": "Separate auto from confirm",
+          "summary": "Define in advance what can be automated and what a person must confirm."
+        },
+        {
+          "title": "Trustworthy, controllable",
+          "summary": "Users should be able to understand, question, and correct the system's autonomous behavior."
+        }
+      ],
+      "ued_takeaway": "If a banking assistant starts making judgments or escalating tasks for customers, design deliverables should include decision boundaries: what can be automated, what must be confirmed, how reasons are shown, and how users can make corrections. Drawing clear pages is no longer enough to cover responsibility for autonomous behavior.",
+      "infographic": {
+        "title": "Designing interfaces vs. decisions",
+        "caption": "The future of UX is making autonomous machine behavior trustworthy, controllable, and accountable.",
+        "left": {
+          "title": "Interface only",
+          "items": [
+            "Buttons, pages, and flows",
+            "Assumes systems obey orders",
+            "Rarely addresses autonomy"
+          ]
+        },
+        "right": {
+          "title": "Decision boundaries",
+          "items": [
+            "Split auto and human steps",
+            "Explain the system's judgment",
+            "Let users question and fix"
+          ]
+        }
+      }
+    },
+    "art-c352": {
+      "title": "Figma Is Making Design System Debt Everyone's Problem",
+      "introduction": "When Figma unveiled AI agents, Code Connect, Make, and Check designs all at once at Config 2026, a hidden logic emerged: every new feature reads your design system. If that system is messy, AI-generated interfaces become bland and distorted, code mappings break, and team collaboration falters. This time, the mess doesn't just trouble its maintainers; engineers, PMs, and marketers feel the consequences directly. The article argues that the biggest change brought by Check designs is that design system debt finally has a number anyone can understand. But the author also cautions that visibility isn't the same as influence, and that the tool itself can misjudge.",
+      "focus_tags": [
+        "System debt",
+        "A visible number",
+        "Tool misjudgment"
+      ],
+      "key_points": [
+        {
+          "title": "New features read the system",
+          "summary": "Generation, mapping, and checks all read the design system, so any mess is amplified."
+        },
+        {
+          "title": "Debt gets a number",
+          "summary": "Check results let everyone see system problems, not just the maintainers."
+        },
+        {
+          "title": "Visible isn't influential",
+          "summary": "Tools can misjudge, and seeing a problem doesn't mean you have the power to drive governance."
+        }
+      ],
+      "ued_takeaway": "Checking tools can support design system governance by turning debt into results everyone understands, but don't treat the score as a verdict. Banking teams still need people to review misjudgments and turn visible problems into maintenance priorities. Visibility won't become influence on its own.",
+      "infographic": {
+        "title": "More roles now read the system",
+        "caption": "When the system is messy, engineers, product, and marketing all feel it, not just maintainers.",
+        "layers": [
+          {
+            "name": "Readers",
+            "blocks": [
+              {
+                "name": "AI agents",
+                "note": "Generate UI from system"
+              },
+              {
+                "name": "Code mapping",
+                "note": "Links design to code"
+              },
+              {
+                "name": "Design checks",
+                "note": "Give visible results"
+              }
+            ]
+          },
+          {
+            "name": "Impact",
+            "blocks": [
+              {
+                "name": "Engineers",
+                "note": "Broken maps stall work"
+              },
+              {
+                "name": "Product, marketing",
+                "note": "See distorted results"
+              }
+            ]
+          },
+          {
+            "name": "Governance",
+            "blocks": [
+              {
+                "name": "Visible number",
+                "note": "Debt anyone can read"
+              },
+              {
+                "name": "Misjudgment risk",
+                "note": "Results need review"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-c371": {
+      "title": "AI Code Keeps Going Wrong? Try These 2 Essential Prompts for Vibe Coding",
+      "introduction": "AI coding is pushing designers from \"only able to draw concepts\" toward a new frontier: \"able to build products.\" But vibe coding doesn't mean tossing an idea to AI and waiting for a usable tool to appear. It's more like a high-speed prototyping experiment: designers define the problem, break down the logic, and judge the experience, while AI generates and iterates. What sets people apart isn't whether they can write code but whether they can use first principles to get to the essence, then use adversarial review to find risks early.",
+      "focus_tags": [
+        "Prototype experiments",
+        "First principles",
+        "Adversarial review"
+      ],
+      "key_points": [
+        {
+          "title": "Not toss and wait",
+          "summary": "Vibe coding is closer to a high-speed prototyping experiment than automatic delivery."
+        },
+        {
+          "title": "Designers define it",
+          "summary": "Designers define the problem, break down the logic, and judge the experience."
+        },
+        {
+          "title": "Review adversarially",
+          "summary": "Use adversarial review to find risks early instead of fixing them later."
+        }
+      ],
+      "ued_takeaway": "When prototyping with AI, define the problem and break down the logic first, then let the model generate and iterate. Afterward, use adversarial review to check failure paths. For banking experiments in particular, keep experience judgment and risk review in human hands, and don't treat generated output as a finished tool.",
+      "infographic": {
+        "title": "Four steps to fast prototyping",
+        "caption": "What sets people apart isn't coding ability but getting to the essence and seeing risks early.",
+        "items": [
+          {
+            "title": "Define the problem",
+            "desc": "Write down what you're solving before AI starts."
+          },
+          {
+            "title": "Break down the logic",
+            "desc": "Separate flows and rules; don't generate one big tangle."
+          },
+          {
+            "title": "Judge the experience",
+            "desc": "Designers decide whether it is truly usable and understandable."
+          },
+          {
+            "title": "Review adversarially",
+            "desc": "Actively look for failure paths to expose risks early."
+          }
+        ]
+      }
+    },
+    "art-c376": {
+      "title": "Curious About Loop Engineering? Start with These 6 Hooks",
+      "introduction": "If you've already started using agent tools such as Claude Code, this article shows you where Loop Engineering really begins: with hooks. It explains what a hook is through everyday comparisons, such as smart-home windows that open on schedule and alarms that ring on time, then presents six practical uses: permission prompts, a daily schedule briefing at startup, context summary cards, automatic file organization, reminders to stand up, and notifications when long tasks finish. Together, they show AI workflows moving from passive Q&A to event-driven automation. For designers and creators who want AI agents to be part of their daily rhythm rather than just a chat window, it's a very down-to-earth introduction.",
+      "focus_tags": [
+        "Loop Engineering",
+        "Event triggers",
+        "Work rhythm"
+      ],
+      "key_points": [
+        {
+          "title": "It starts with a hook",
+          "summary": "Loop Engineering begins with hooks, not with longer conversations."
+        },
+        {
+          "title": "From Q&A to events",
+          "summary": "AI workflows are moving from passive Q&A to event-driven automation."
+        },
+        {
+          "title": "Part of the daily rhythm",
+          "summary": "The goal is to become part of everyday work, not just a chat window."
+        }
+      ],
+      "ued_takeaway": "Internally, permission alerts, schedule briefings, context summaries, and long-task notifications can all become hooks that bring the assistant into the rhythm of work. Actions involving permissions or external sending should still require confirmation, so automation never performs high-risk steps unattended.",
+      "infographic": {
+        "title": "Agents: from Q&A to event-driven",
+        "caption": "Like a scheduled window or an alarm, a hook can start an action automatically at the right moment.",
+        "steps": [
+          {
+            "title": "Define the event",
+            "desc": "Decide when it should fire"
+          },
+          {
+            "title": "Attach an action",
+            "desc": "Auto-remind, sum up, or sort"
+          },
+          {
+            "title": "Rejoin the rhythm",
+            "desc": "Results appear when needed"
+          },
+          {
+            "title": "Keep confirmation",
+            "desc": "People can take over key steps"
+          }
+        ]
+      }
+    },
+    "art-c432": {
+      "title": "With AI Writing the Code, Designers Can Build Products Too",
+      "introduction": "Vibe coding is blurring the line between design and development, and designers are in the best position to benefit. This article shows how to turn Figma files into working prototypes with tools like ChatGPT, Lovable and Base44, without writing a line of code. It doesn't pretend AI can do everything, though. It is frank about where vibe coding stops working (complex systems with strict security or compliance needs), how precise your prompts have to be, and why the code still needs review. Its central point is a sober one: your value was never the tool, but your judgment about what users need. If you're wondering which small tasks to start with and how to work up to a product of your own, this is a practical roadmap.",
+      "focus_tags": [
+        "Where it fits",
+        "Precise prompts",
+        "Code review"
+      ],
+      "key_points": [
+        {
+          "title": "Designers have a head start",
+          "summary": "They can take a design all the way to a working prototype, but the result still depends on how well they judge user needs."
+        },
+        {
+          "title": "Not for high-compliance work",
+          "summary": "Complex systems with strict security or compliance requirements shouldn't be shipped this way."
+        },
+        {
+          "title": "Start with small tasks",
+          "summary": "Begin small, then work up to a standalone product."
+        }
+      ],
+      "ued_takeaway": "Bank design teams can encourage AI for low-risk prototypes, but systems with strict security and compliance requirements can't be shipped this way. Write precise prompts, review the code, start with small tasks, and keep the judgment about user needs with designers.",
+      "infographic": {
+        "title": "A practical path to building with AI",
+        "caption": "The value isn't in the tool. It's in judging what users need.",
+        "steps": [
+          {
+            "title": "Start small",
+            "desc": "Pick low-risk features"
+          },
+          {
+            "title": "Prompt clearly",
+            "desc": "Spell out goals and limits"
+          },
+          {
+            "title": "Review the code",
+            "desc": "Check quality before use"
+          },
+          {
+            "title": "Hold the line",
+            "desc": "No shortcuts on compliance"
+          }
+        ]
+      }
+    },
+    "art-c45": {
+      "title": "From BANG!CASE to AI Display: Why I Want to Give AI a Place on the Desk",
+      "introduction": "When you work with Codex or Claude Code, much of the time you aren't conversing but waiting: for it to finish, to get stuck, or to ask whether it should continue. So you keep switching windows and glancing at the terminal, and your attention is dragged away again and again. That exposes an overlooked gap: the desktop has no information layer between the main screen and notifications. This article records one product idea: a \"third screen\" reserved for AI, where its status registers in your peripheral vision and light actions are within easy reach. As AI shifts from software you open to a partner that is always on, is it time for our interface paradigm to change too?",
+      "focus_tags": [
+        "Third screen",
+        "Peripheral view",
+        "Light actions"
+      ],
+      "key_points": [
+        {
+          "title": "Collaboration is often waiting",
+          "summary": "Working with a coding assistant means spending a lot of time waiting and switching windows."
+        },
+        {
+          "title": "A middle layer is missing",
+          "summary": "The desktop has no status layer between the main screen and notifications."
+        },
+        {
+          "title": "Status at a glance",
+          "summary": "AI status should register in peripheral vision, with light actions within easy reach."
+        }
+      ],
+      "ued_takeaway": "When designing an internal AI workspace, consider a separate status layer. Running, stuck and awaiting confirmation should all be visible at the edge of your vision, and common actions shouldn't require a return to the main window. This cuts down on repeated interruptions and suits the way people work with an always-on assistant.",
+      "infographic": {
+        "title": "Window switching vs. a third screen",
+        "caption": "As AI goes from software you open to an always-on partner, the interface paradigm has to adapt.",
+        "left": {
+          "title": "Constant switching",
+          "items": [
+            "Glancing at the terminal",
+            "Attention pulled away",
+            "Status hidden off-screen"
+          ]
+        },
+        "right": {
+          "title": "A third screen",
+          "items": [
+            "Status in peripheral view",
+            "Light actions in reach",
+            "Between screen and alerts"
+          ]
+        }
+      }
+    },
+    "art-c455": {
+      "title": "8 Typography Best Practices in UI Design",
+      "introduction": "Type isn't decoration in an interface. It is the first path users take to understanding a product. Size, weight, line height, letter spacing, case and alignment may look like visual details, but they decide whether information is clear, whether hierarchy holds, and whether reading feels easy. Good UI typography isn't about making text look pretty. It helps users find the point and make a decision in the least time, in an interface that feels stable and trustworthy. Starting from eight basic, frequently used practices, this article helps designers turn type from something adjusted by feel into design decisions they can reuse and verify.",
+      "focus_tags": [
+        "Type hierarchy",
+        "Reading to decide",
+        "Verifiable"
+      ],
+      "key_points": [
+        {
+          "title": "Type is a path to understanding",
+          "summary": "Size, weight, line height and letter spacing decide whether information is clear."
+        },
+        {
+          "title": "Typography serves decisions",
+          "summary": "The goal is to help users see the point and decide quickly."
+        },
+        {
+          "title": "From feel to decision",
+          "summary": "Turn adjustments made by feel into rules you can reuse and verify."
+        }
+      ],
+      "ued_takeaway": "Mobile banking screens are dense, so typography should first help users see what matters and make a decision. Turn size, weight, line height, letter spacing and alignment into verifiable rules. Design reviews can then rely less on feel and focus on whether the hierarchy holds and the text reads easily.",
+      "infographic": {
+        "title": "Four things to check first in UI type",
+        "caption": "Good typography isn't pretty text. It makes an interface feel trustworthy and puts the key point first.",
+        "items": [
+          {
+            "title": "Size and weight",
+            "desc": "Separate headings, body and supporting text."
+          },
+          {
+            "title": "Line height and spacing",
+            "desc": "Keep reading easy, neither cramped nor scattered."
+          },
+          {
+            "title": "Alignment and case",
+            "desc": "Support scanning without extra effort."
+          },
+          {
+            "title": "Verifiable rules",
+            "desc": "Write frequent type decisions as checkable standards."
+          }
+        ]
+      }
+    },
+    "art-c463": {
+      "title": "AI Memory Is Product State, Not a Prompting Trick",
+      "introduction": "Once an AI product starts remembering users' dreams, emotional patterns and private worries, memory is no longer a simple technical feature. It becomes a product design question about the boundaries of trust. While building a Jungian self-exploration app, the author arrived at a principle: memory should be product state that users can inspect, approve, pause and delete, not black-box data slipped into a prompt. The article offers concrete design ideas, such as favoring session summaries over raw transcripts and requiring retrieved memories to come with \"receipts\" rather than \"vibes\", along with a practical checklist for memory features. For anyone designing an AI product that remembers, it is an excellent reference on privacy, transparency and user control.",
+      "focus_tags": [
+        "Memory ownership",
+        "Inspectable",
+        "Session summaries"
+      ],
+      "key_points": [
+        {
+          "title": "Memory is product state",
+          "summary": "Users should be able to inspect, approve, pause and delete it. It shouldn't be a black box."
+        },
+        {
+          "title": "Summaries beat raw transcripts",
+          "summary": "Session summaries make better memory than storing every original conversation."
+        },
+        {
+          "title": "Retrieval needs receipts",
+          "summary": "A recalled memory needs evidence behind it, not just a feeling."
+        }
+      ],
+      "ued_takeaway": "If a mobile banking app or internal assistant is going to have memory, design it as product state that can be inspected, approved, paused and deleted. Favor session summaries, and make sure retrieved results can show their basis. Don't slip private content into prompts where no one can account for it later.",
+      "infographic": {
+        "title": "Pre-launch check for AI memory",
+        "caption": "Once a product remembers private things, memory becomes a question of trust boundaries.",
+        "items": [
+          {
+            "title": "Inspectable",
+            "desc": "Users can open and read memories, not just the back end."
+          },
+          {
+            "title": "Approve and pause",
+            "desc": "Confirm before saving, and pause when not needed."
+          },
+          {
+            "title": "Deletable",
+            "desc": "Users can remove what shouldn't be kept."
+          },
+          {
+            "title": "Backed by evidence",
+            "desc": "Show the basis for a memory, not just a feeling."
+          }
+        ]
+      }
+    },
+    "art-c467": {
+      "title": "The Design Story Your Shopping Bag Is Telling",
+      "introduction": "How did an ordinary shopping bag quietly change the habits of millions of people in Malaysia? This short piece starts with a question at the supermarket checkout, \"Do you need a bag?\", and uses it to reveal one of the most overlooked and most powerful levers in design: the default. A small change, from free plastic bags to a 20-sen charge, shifted behavior naturally and without any lecturing. Canvas bags then went from functional objects to badges of identity. Brief as it is, the article goes straight to an essential design question: what habits are your product's defaults quietly encouraging? It is a good coffee-break read for designers and brand strategists who want to rethink the power of the nudge.",
+      "focus_tags": [
+        "Defaults",
+        "Nudges",
+        "Habit shifts"
+      ],
+      "key_points": [
+        {
+          "title": "Defaults beat lectures",
+          "summary": "One question at the checkout can change a habit without any preaching."
+        },
+        {
+          "title": "Small costs redirect behavior",
+          "summary": "Moving from free to a small charge changes what people do naturally."
+        },
+        {
+          "title": "Objects become identity",
+          "summary": "The replacement came to be more than functional. It became a form of self-expression."
+        }
+      ],
+      "ued_takeaway": "When reviewing account opening, payment and marketing pages, start by listing the habits your current defaults encourage. If a default path can deliver the nudge, you don't need a long explanation first. In banking, though, key authorizations must never be quietly pre-checked. A nudge can't override informed consent.",
+      "infographic": {
+        "title": "Which habit does your default encourage?",
+        "caption": "Defaults quietly shape behavior, so designers first need to see what they encourage.",
+        "left": {
+          "title": "Old default",
+          "items": [
+            "Free single-use items",
+            "Habits run on autopilot",
+            "Change needs lecturing"
+          ]
+        },
+        "right": {
+          "title": "New default",
+          "items": [
+            "Alternative built into default",
+            "Small cost shifts behavior",
+            "Objects signal identity"
+          ]
+        }
+      }
+    },
+    "art-c489": {
+      "title": "From Prebuilt Cards to Real-Time Generation: Inside ChatGPT's Intelligent UI",
+      "introduction": "AI answers used to be mostly formatted text or a card prepared in advance. This UISDC article takes apart ChatGPT's \"intelligent UI\". Prebuilt cards are polished, but when a user wants to compare the weather in two cities, the system can only line up several cards. Having the model write HTML directly is too slow, and on a phone it feels like an embedded web page. Intelligent UI gives the model a set of basic components with default styles and lets it assemble them to suit the question: side by side for a comparison, controls for a calculation. The article points out that no one has seen the final interface in advance, so design work moves one step upstream, from drawing one fixed card to defining components, default styles and composition rules. That is close to the problem design systems set out to solve: an interface can be generated on the fly, but its constraints have to be written down first.",
+      "focus_tags": [
+        "Intelligent UI",
+        "Composition rules",
+        "Constraints"
+      ],
+      "key_points": [
+        {
+          "title": "Prebuilt cards can't compare",
+          "summary": "When users want a comparison, the system can only line up several prebuilt cards."
+        },
+        {
+          "title": "Components assembled on the spot",
+          "summary": "Give the model basic components with default styles and let it combine them to fit the question."
+        },
+        {
+          "title": "Design moves upstream",
+          "summary": "The work shifts from drawing fixed cards to defining components, default styles and composition rules."
+        }
+      ],
+      "ued_takeaway": "If a banking assistant will generate interfaces in response to questions, the design effort should move upstream to components, default styles and composition rules. Agree in advance which controls are available for comparison, calculation and confirmation. Otherwise the model may improvise pages that can't be reviewed or brought into the design system.",
+      "infographic": {
+        "title": "Prebuilt cards vs. on-the-spot UI",
+        "caption": "Interfaces can be improvised. Components, default styles and composition rules must be set first.",
+        "left": {
+          "title": "Prebuilt cards",
+          "items": [
+            "Polished but inflexible",
+            "Comparison = cards in a row",
+            "Raw HTML is slow and heavy"
+          ]
+        },
+        "right": {
+          "title": "Smart assembly",
+          "items": [
+            "Components fit the question",
+            "Side by side to compare",
+            "Controls to calculate"
+          ]
+        }
+      }
+    },
+    "art-c490": {
+      "title": "How Designers Can Escape Repetitive Reviews: Taobao's AI-Assisted Design Approval Workflow",
+      "introduction": "Marketing campaigns involve large volumes of assets and tight deadlines. Designers have to check each one for brand marks, campaign details and legible text, as well as the dimensions and safe areas of every channel. Taobao's design team first reconstructed how a designer judges a single asset, then organized the review criteria by logos and type, IP characters, and campaign posters. A workflow links recognition, guideline checks and visual assessment, and passes the results to the legal team's brand authorization review. The team also uses AI to organize placement requirements that arrive in different formats from each channel, and to composite designs into photos of real outdoor ad sites for preview. The article ends on a clear note: AI handles repetitive checks, while designers both codify the expertise and make the final call on quality. It is a useful reference for any team that reviews large volumes of material while upholding brand and compliance requirements.",
+      "focus_tags": [
+        "Review workflow",
+        "Brand guidelines",
+        "Human sign-off"
+      ],
+      "key_points": [
+        {
+          "title": "Map the judgment first",
+          "summary": "Start with what designers actually check when they review an asset."
+        },
+        {
+          "title": "Sort criteria by type",
+          "summary": "Logos and type, characters, and posters each call for different checks."
+        },
+        {
+          "title": "AI checks, people sign off",
+          "summary": "Repetitive checks go to AI. Designers still have the final say on quality."
+        }
+      ],
+      "ued_takeaway": "For marketing assets, start by writing brand marks, campaign details, text legibility and safe areas into a list of review criteria. Then have AI run the repetitive checks and feed the results into the authorization review that follows. Designers codify the expertise and make the final call. Brand and compliance decisions can't be left to a model alone.",
+      "infographic": {
+        "title": "Turn repeat reviews into a checkable flow",
+        "caption": "AI handles repetitive checks. Designers codify the expertise and make the final quality call.",
+        "steps": [
+          {
+            "title": "Map judgment",
+            "desc": "Trace how people review"
+          },
+          {
+            "title": "Set criteria",
+            "desc": "List rules by asset type"
+          },
+          {
+            "title": "Link the checks",
+            "desc": "Recognition, rules, visuals"
+          },
+          {
+            "title": "Human sign-off",
+            "desc": "Designers make the call"
+          }
+        ]
+      }
+    },
+    "art-c491": {
+      "title": "Smoother Isn't Always Better for AI Products: How Should Designers Approach Friction?",
+      "introduction": "One less click or one less second of waiting used to be almost the same thing as a better experience. This article points out that once AI moves from answering questions to acting on people's behalf, green lights all the way can magnify mistakes. Asked to \"send the meeting notes to the relevant colleagues\", AI has to guess the format, recipients and channel, and it may sound just as confident when it guesses wrong. The author sorts friction into four levels (don't interrupt, notify, confirm, block) and argues for the lowest level that still controls the risk. Friction shouldn't be fixed either. When things go well, confirmation can drop to a notification. After an error, or in an unauthorized situation, it should go back up. Aligning on direction before starting, showing real progress along the way, and flagging the least certain assumption at the end all work better than asking someone to check a whole report word by word afterward. Confirmations, authorizations and risk warnings in finance can all be measured against this scale.",
+      "focus_tags": [
+        "Friction design",
+        "Risk levels",
+        "Staying aligned"
+      ],
+      "key_points": [
+        {
+          "title": "Green lights magnify mistakes",
+          "summary": "When AI acts for people, too much smoothness sends its wrong guesses straight out the door."
+        },
+        {
+          "title": "Four levels of friction",
+          "summary": "Don't interrupt, notify, confirm, block. Choose the lowest level that controls the risk."
+        },
+        {
+          "title": "Friction can go up or down",
+          "summary": "Ease off when things go well. Raise it after an error or without authorization."
+        }
+      ],
+      "ued_takeaway": "Don't default to the fewest clicks for transfers, authorizations and outbound messages. Choose the lowest level that controls the risk: don't interrupt, notify, confirm or block. Align on direction before starting, show progress while the task runs, and flag the least certain assumption when it is done.",
+      "infographic": {
+        "title": "Too smooth vs. graded friction",
+        "caption": "Use this scale to check confirmations, authorizations and risk warnings in finance.",
+        "left": {
+          "title": "All green lights",
+          "items": [
+            "Fewer clicks seen as better",
+            "Model guesses key details",
+            "Confident even when wrong"
+          ]
+        },
+        "right": {
+          "title": "Graded friction",
+          "items": [
+            "Lowest level for the risk",
+            "Ease to notify if all is well",
+            "Raise on error or no access"
+          ]
+        }
+      }
+    },
+    "art-c492": {
+      "title": "Letting Users Answer for AI's Advice: From Explaining Algorithms to Designing Ownership",
+      "introduction": "AI needs only seconds to make a recommendation, but the person who presses Confirm is still the one accountable for the result. This article argues that explaining an algorithm clearly doesn't mean people are equipped to make a decision. The author names several common failures: showing an 87% confidence score without saying what it means, passing off a process log as an explanation, offering one-click execution without saying how many records it affects, or showing the confirm button after the first forty records have already been changed. The author poses five questions. What is the basis? What are the key assumptions? Who is affected? Can the user step in? Can they explain the reasoning afterward? These map to viewable sources, editable assumptions, impact previews, reversible actions and a saved record of the rationale. For approvals, customer record merges and refund recommendations in enterprise systems, this is more useful than adding one more confidence label.",
+      "focus_tags": [
+        "Ownership",
+        "Impact preview",
+        "Reversible"
+      ],
+      "key_points": [
+        {
+          "title": "Explained isn't accountable",
+          "summary": "Explaining an algorithm clearly doesn't mean users have what they need to decide."
+        },
+        {
+          "title": "The failures are specific",
+          "summary": "A bare confidence score, a log posing as an explanation, and an unclear scope of impact all fail."
+        },
+        {
+          "title": "Five questions to answer",
+          "summary": "The basis, the assumptions, who is affected, whether users can step in, and whether they can explain why later."
+        }
+      ],
+      "ued_takeaway": "Before launching approvals, customer record merges or refund recommendations, check that users can see the basis and assumptions, preview the impact, undo the action and save their reasons. A lone confidence score, or records changed before anyone confirms, won't let the person who presses Confirm be truly accountable.",
+      "infographic": {
+        "title": "What users need to own AI's advice",
+        "caption": "Approvals, record merges and refund advice need more than a confidence label.",
+        "items": [
+          {
+            "title": "Visible basis",
+            "desc": "Sources and key assumptions can be opened."
+          },
+          {
+            "title": "Impact preview",
+            "desc": "Show who and how many records are affected first."
+          },
+          {
+            "title": "Reversible",
+            "desc": "Users can step in. Nothing changes before they confirm."
+          },
+          {
+            "title": "Saved rationale",
+            "desc": "The reason for the decision can be explained later."
+          }
+        ]
+      }
+    },
+    "art-c493": {
+      "title": "The Risks of Handing User Research Synthesis to AI",
+      "introduction": "AI can take several hundred survey responses that once needed ten people and a week to read, and get through them in an afternoon. This article cautions that greater efficiency doesn't necessarily mean more reliable conclusions. The author uses twelve interviews for a beverage brand as an example. None of the interviewees used its app, but for four different reasons: they didn't know it could take payments, paying was too much trouble, it only worked with the brand's own vending machines, or they usually bought by the case at the supermarket. Even if every sentence in an AI summary is true, it may miss the smallest group, or merge \"didn't know\" and \"too much trouble\" into \"users prefer digital wallets\". The article recommends stating whether the model is extracting, categorizing, interpreting or prioritizing, and making every finding traceable to the source material. Design teams that use AI to organize research can take this as a prompt to examine the judgments behind their reports.",
+      "focus_tags": [
+        "Synthesis",
+        "Minority reasons",
+        "Traceable"
+      ],
+      "key_points": [
+        {
+          "title": "Faster isn't more reliable",
+          "summary": "Large volumes of material can be processed sooner, but the conclusions aren't necessarily more credible."
+        },
+        {
+          "title": "Minority reasons get lost",
+          "summary": "Even when every sentence is true, a summary may miss the smallest group."
+        },
+        {
+          "title": "Findings must be traceable",
+          "summary": "State whether the model is extracting or interpreting, and link findings back to the source."
+        }
+      ],
+      "ued_takeaway": "When AI organizes interviews and surveys, the report should say whether the model was extracting, categorizing or interpreting. Spot-check whether the least common reasons were dropped or merged. Every finding should lead back to the source material. Otherwise, the greater the efficiency, the faster a misreading spreads.",
+      "infographic": {
+        "title": "Four checks for AI-assisted research",
+        "caption": "Don't merge different reasons into one smooth, empty line. The judgment behind a report must be checkable.",
+        "items": [
+          {
+            "title": "State the method",
+            "desc": "Extracting, categorizing, interpreting or prioritizing?"
+          },
+          {
+            "title": "Keep minority reasons",
+            "desc": "A summary can't simply erase the smallest group."
+          },
+          {
+            "title": "Avoid false merges",
+            "desc": "Don't fold different reasons into one tidy conclusion."
+          },
+          {
+            "title": "Traceable findings",
+            "desc": "Each one leads back to an interview or survey."
+          }
+        ]
+      }
+    },
+    "art-c494": {
+      "title": "Interview with a Senior Experience Designer at JPMorgan Chase: What Keeps You Competitive in the AI Era?",
+      "introduction": "Yichun Liu is a senior experience designer at JPMorgan Chase, responsible for lending products. In this interview she discusses the redesign of a private banking loan application platform. It handles billions in business every month, so a single sticking point in the flow is magnified, and compliance constraints can't be bypassed. The team first interviewed frontline users to find the most error-prone and time-consuming steps, then confirmed with business and risk teams which information had to be collected. The client questionnaire was divided into sections and is read-only by default, editable only in specific circumstances, to reduce mistakes. In her view, compliance isn't the opposite of experience, and understanding the rules actually leads to better solutions. On AI, she expects generation to keep getting cheaper, with designers' focus shifting to defining problems, exercising judgment and being accountable for results. For bank design teams, this is closer to daily work than the usual career talk.",
+      "focus_tags": [
+        "Compliance UX",
+        "Frontline friction",
+        "Problem framing"
+      ],
+      "key_points": [
+        {
+          "title": "Big sums magnify friction",
+          "summary": "In a high-value flow, the impact of one sticking point grows quickly."
+        },
+        {
+          "title": "Find the error-prone steps",
+          "summary": "Interview frontline users first, then confirm the required information with business and risk teams."
+        },
+        {
+          "title": "Compliance isn't the enemy",
+          "summary": "Understanding the rules can lead to a better experience solution."
+        }
+      ],
+      "ued_takeaway": "For lending and application redesigns, interview frontline staff first to find the most error-prone and time-consuming steps, then confirm the required information with business and risk teams. Sectioned questionnaires that are read-only by default and editable only in specific circumstances reduce mistakes. A clear grasp of compliance makes for a sounder experience.",
+      "infographic": {
+        "title": "Layers of a loan application redesign",
+        "caption": "Compliance can't be bypassed, but understanding the rules can lead to a structure with fewer mistakes.",
+        "layers": [
+          {
+            "name": "Discovery",
+            "blocks": [
+              {
+                "name": "Frontline interviews",
+                "note": "Find slow, risky steps"
+              },
+              {
+                "name": "Magnified friction",
+                "note": "High-value flows feel it more"
+              }
+            ]
+          },
+          {
+            "name": "Rules",
+            "blocks": [
+              {
+                "name": "Business check",
+                "note": "What must be collected"
+              },
+              {
+                "name": "Risk check",
+                "note": "Compliance is a must"
+              }
+            ]
+          },
+          {
+            "name": "Interface",
+            "blocks": [
+              {
+                "name": "Sectioned form",
+                "note": "Organized by chapter"
+              },
+              {
+                "name": "Read-only default",
+                "note": "Editable in set cases"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-c701": {
+      "title": "Top 10 UX Articles of 2026",
+      "introduction": "At the end of each year, NN/g lists its ten most popular UX articles, ranked by how they performed soon after publication. More than half of the 2026 list relates to AI, and first place goes to \"State of UX 2026\" from the start of the year. The other articles take up questions such as these: AI has sped up design work, but the call to \"throw out the process\" misreads experienced designers. Research and design outputs are changing from documents written for people into context prepared for AI. AI makes work faster, yet practitioners feel lukewarm about it. AI-generated synthetic users reach the same conclusions as real people, but their answers have far less variety. The list itself passes no judgment, but it does show what practitioners cared about this year: once things speed up, where do process, research and judgment belong?",
+      "focus_tags": [
+        "Year in review",
+        "AI and UX",
+        "Research outputs"
+      ],
+      "key_points": [
+        {
+          "title": "An early-year view on top",
+          "summary": "State of UX 2026 ranks first."
+        },
+        {
+          "title": "AI dominates the list",
+          "summary": "Process, context, synthetic users and anthropomorphism all appear."
+        },
+        {
+          "title": "The focus is shifting",
+          "summary": "The question has moved from whether AI is usable to how process and judgment should be arranged."
+        }
+      ],
+      "ued_takeaway": "In your annual review, treat this list as an outside reference. Compare it with how your team's process, research and use of AI actually changed this year, rather than adopting its judgments wholesale.",
+      "infographic": {
+        "title": "Threads in NN/g's 2026 top ten",
+        "caption": "The list reflects reader interest, not an industry verdict.",
+        "items": [
+          {
+            "title": "Process is compressed, not gone",
+            "desc": ""
+          },
+          {
+            "title": "Research becomes context for AI",
+            "desc": ""
+          },
+          {
+            "title": "Faster work, mixed feelings",
+            "desc": ""
+          },
+          {
+            "title": "Synthetic users: same answers, less variety",
+            "desc": ""
+          },
+          {
+            "title": "Humanizing AI is a trap",
+            "desc": ""
+          }
+        ]
+      }
+    },
+    "art-c702": {
+      "title": "State of UX 2026: Design Deeper to Differentiate",
+      "introduction": "This article took first place on NN/g's 2026 list. Published in January, it suits a New Year special as something to hold up against what actually happened over the year. It says the job market is starting to stabilize after layoffs and hiring freezes, though entry-level roles remain scarce. It calls 2026 a year of \"AI fatigue\": practitioners are tired of having to prove they won't be replaced, and users are tired of AI features stuck on everything. The author also argues that UI is ceasing to be a differentiator, as design systems make interfaces cheaper and assistants or agents take over more interactions. What resists automation is taste, research-based understanding, critical thinking and judgment.",
+      "focus_tags": [
+        "Annual outlook",
+        "AI fatigue",
+        "UI differentiation"
+      ],
+      "key_points": [
+        {
+          "title": "The market is stabilizing",
+          "summary": "Entry-level roles are still scarce, though, and job requirements are broader."
+        },
+        {
+          "title": "AI fatigue sets in",
+          "summary": "Practitioners and users alike are growing tired of the flood of AI features."
+        },
+        {
+          "title": "UI no longer sets you apart",
+          "summary": "Taste, research and judgment are harder to replace."
+        }
+      ],
+      "ued_takeaway": "Use this start-of-year article as a year-end checklist. Did your team run into AI fatigue too? Now that interfaces are faster to produce, does differentiation depend more on research and judgment?",
+      "infographic": {
+        "title": "Looking back at 2026 from January",
+        "caption": "These were January's judgments. Check each one against your team's own year.",
+        "steps": [
+          {
+            "title": "Job market steadies",
+            "desc": ""
+          },
+          {
+            "title": "AI: from hype to fatigue",
+            "desc": ""
+          },
+          {
+            "title": "UI stops differentiating",
+            "desc": ""
+          },
+          {
+            "title": "Value shifts to deep thinking",
+            "desc": ""
+          }
+        ]
+      }
+    },
+    "art-c703": {
+      "title": "AI gave everyone good taste. The same taste.",
+      "introduction": "The article opens with a 1952 study. The US Air Force measured 4,063 pilots, took ten dimensions, and screened out anyone who fell outside the average range on each. The number of men who were average on all ten was zero. It reminds the author of the personal website she built with AI. It was clean and modern but looked much like everyone else's, and in the end she had to redo it piece by piece. A model isn't necessarily computing an average, but unless you push it elsewhere, it leans toward the most likely and most familiar answer. The trouble is that the result doesn't look bad, so it is easy to ship as is. A writing study she cites found something similar: pieces written with AI help scored higher individually, but were more alike as a group.",
+      "focus_tags": [
+        "Converging taste",
+        "Default output",
+        "Differentiation"
+      ],
+      "key_points": [
+        {
+          "title": "The average pilot doesn't exist",
+          "summary": "The number of people in the average range on all ten measures was zero."
+        },
+        {
+          "title": "Better alone, alike together",
+          "summary": "AI helps individuals produce better work, but the results look more alike."
+        },
+        {
+          "title": "\"Not bad\" slips through",
+          "summary": "When a result looks decent, it's easy to ship it as is."
+        }
+      ],
+      "ued_takeaway": "When you review an AI-generated page, ask one more question: placed next to similar products, would anyone still recognize it as ours? If not, the likely problem is that no one pushed beyond the default output.",
+      "infographic": {
+        "title": "Individually better, collectively alike",
+        "caption": "Judge AI output against similar products, not only against your own past work.",
+        "left": {
+          "title": "Looking at yourself",
+          "items": [
+            "Better than last year's you",
+            "Clean, modern, easy to pass",
+            "Overlap goes unnoticed"
+          ]
+        },
+        "right": {
+          "title": "Looking at everyone",
+          "items": [
+            "Many get similar advice",
+            "Default looks keep recurring",
+            "Differences quietly fade"
+          ]
+        }
+      }
+    },
+    "art-c704": {
+      "title": "From glossy buttons to Liquid Glass",
+      "introduction": "This article looks back at several shifts in the iPhone's interface style. The early iPhone is often remembered as skeuomorphic, but the rounded corners, gloss and shadows on its icons were in fact added automatically by the system. In 2013, iOS 7 removed the gloss and most of the imitation of real objects, described its new direction in three words (clarity, deference, depth), and put content at the center. In 2025, Apple introduced Liquid Glass with iOS 26, describing it as the functional layer for controls and navigation that floats above the content layer. Its usage rules include keeping it out of the content layer and using it sparingly. Seen from the end of the year, styles come and go. What lasts is each round's judgment about whether interface or content should step back.",
+      "focus_tags": [
+        "Visual style",
+        "Liquid Glass",
+        "Functional layer"
+      ],
+      "key_points": [
+        {
+          "title": "The system added the gloss",
+          "summary": "Most early icon effects were generated automatically by the system."
+        },
+        {
+          "title": "iOS 7 stepped back",
+          "summary": "Clarity, deference and depth put content at the center."
+        },
+        {
+          "title": "Liquid Glass has its layer",
+          "summary": "It is for controls and navigation, not the content layer."
+        }
+      ],
+      "ued_takeaway": "Before adopting a new visual language, look at the scope the platform sets for it. Liquid Glass, for example, belongs to the functional layer of controls and navigation and shouldn't be spread across the content layer.",
+      "infographic": {
+        "title": "Three turns in iPhone interface style",
+        "caption": "Each change redraws the relationship between interface decoration and content.",
+        "steps": [
+          {
+            "title": "Early gloss and skeuomorphism",
+            "desc": ""
+          },
+          {
+            "title": "2013: iOS 7 goes flat",
+            "desc": ""
+          },
+          {
+            "title": "2025: iOS 26 Liquid Glass",
+            "desc": ""
+          }
+        ]
+      }
+    },
+    "art-c705": {
+      "title": "Infinite Scroll Just Got a $2 Billion Price Tag",
+      "introduction": "The article reports that the European Commission has fined TikTok EUR 1.91 billion under the Digital Services Act, the largest penalty issued under the law so far. The author stresses that the fine targets design rather than content: infinite scroll, autoplay, short videos and a highly personalized feed. TikTok must submit a remediation plan by May 31, 2027, and says it will appeal. The article also notes that the decision directly addresses large platforms with more than 45 million EU users, but further legislative proposals are on the way. Its advice for design teams is specific: use pagination or \"Load more\" to create stopping points, make autoplay something users choose to turn on, let people see where content ends, and rethink time spent as a metric.",
+      "focus_tags": [
+        "Infinite scroll",
+        "Regulation",
+        "Attention design"
+      ],
+      "key_points": [
+        {
+          "title": "The fine targets design",
+          "summary": "It is aimed at feed design such as infinite scroll and autoplay."
+        },
+        {
+          "title": "There is a deadline",
+          "summary": "TikTok must submit its plan by May 31, 2027."
+        },
+        {
+          "title": "Stopping points can be designed",
+          "summary": "Pagination, \"Load more\" and a visible end give control back to users."
+        }
+      ],
+      "ued_takeaway": "When you check feeds, recommendation lists and campaign pages, see whether users have a clear stopping point. If time spent is your only core metric, also ask whether users are happy to be kept there this way.",
+      "infographic": {
+        "title": "Check how your product holds attention",
+        "caption": "More time spent doesn't always mean a better experience.",
+        "items": [
+          {
+            "title": "Does the feed have a natural stopping point?",
+            "desc": ""
+          },
+          {
+            "title": "Is autoplay on by default?",
+            "desc": ""
+          },
+          {
+            "title": "Can users see where content ends?",
+            "desc": ""
+          },
+          {
+            "title": "Is time spent the only core metric?",
+            "desc": ""
+          }
+        ]
+      }
+    },
+    "art-c706": {
+      "title": "The Accessibility Debt Of Vibe Coding",
+      "introduction": "Vibe coding is a way of developing in which AI generates most of the code and people adjust it by feel. This article discusses the accessibility debt that comes with it and cites one figure: 95.9% of home pages have automatically detectable WCAG 2 failures, commonly low-contrast text, missing alt text and empty buttons. AI models reproduce the biases in their training data, and public code and popular tutorials have long failed to put accessibility first. Unless prompts and reviews ask for it explicitly, generated components tend to repeat those patterns. The article recommends setting requirements early, writing them into prompts and project guidelines, and continuing to check after generation, rather than skipping the step because code now arrives faster.",
+      "focus_tags": [
+        "Accessibility",
+        "AI-generated code",
+        "Rules up front"
+      ],
+      "key_points": [
+        {
+          "title": "The problem was already common",
+          "summary": "Most home pages have accessibility issues that can be detected automatically."
+        },
+        {
+          "title": "Models repeat old patterns",
+          "summary": "Debt in the training data carries over into the output."
+        },
+        {
+          "title": "State requirements up front",
+          "summary": "Cover them in prompts, project guidelines and checks after generation."
+        }
+      ],
+      "ued_takeaway": "When your team generates pages or components with AI, write contrast, form labels, alt text and keyboard operation into both the generation requirements and the acceptance checklist, so you don't have to pay off the debt all at once after launch.",
+      "infographic": {
+        "title": "Build accessibility into AI generation",
+        "caption": "Automated checks catch some issues, but can't replace real keyboard and screen reader use.",
+        "steps": [
+          {
+            "title": "State the requirements",
+            "desc": ""
+          },
+          {
+            "title": "Generate the code",
+            "desc": ""
+          },
+          {
+            "title": "Run automated and manual checks",
+            "desc": ""
+          },
+          {
+            "title": "Fix, then ship",
+            "desc": ""
+          }
+        ]
+      }
+    },
+    "art-c707": {
+      "title": "Approval Fatigue Is Not Safety",
+      "introduction": "When teams realize that letting an agent run fully on its own is risky, a common reaction is to add a confirmation dialog to every step. This article argues that the result is approval fatigue. Someone interrupted twenty times an hour to confirm low-risk actions stops judging each one and clicks \"Approve\" out of habit, and will do the same when a truly serious error comes along. The author's answer isn't to remove human oversight but to place pauses according to risk. Low-risk, reversible actions run directly, with a log and one-click undo. Medium-risk actions show a diff first, and users confirm them in batches. Only high-risk decisions, such as moving money, publishing externally, deleting and changing permissions, get a confirmation that can't be bypassed.",
+      "focus_tags": [
+        "Approval fatigue",
+        "Human in the loop",
+        "Risk tiers"
+      ],
+      "key_points": [
+        {
+          "title": "Too many prompts stop working",
+          "summary": "Frequent interruptions train people to click Approve by habit."
+        },
+        {
+          "title": "Place pauses by risk",
+          "summary": "Undo for low risk, preview for medium risk, a hard stop for high risk."
+        },
+        {
+          "title": "Oversight isn't obstruction",
+          "summary": "Human checks belong at the points that really matter."
+        }
+      ],
+      "ued_takeaway": "When designing approvals for agents or automation, start by grading actions by their scope of impact. Keep explicit confirmation for transfers, outbound messages, deletions and permission changes. For everything else, prefer logs and undo.",
+      "infographic": {
+        "title": "Place agent pauses by impact",
+        "caption": "The fewer dialogs on small things, the more seriously people take them on big ones.",
+        "layers": [
+          {
+            "name": "Low risk",
+            "blocks": [
+              {
+                "name": "Run, log, allow undo"
+              }
+            ]
+          },
+          {
+            "name": "Medium risk",
+            "blocks": [
+              {
+                "name": "Preview diff, batch confirm"
+              }
+            ]
+          },
+          {
+            "name": "High risk",
+            "blocks": [
+              {
+                "name": "Confirmation can't be skipped"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "art-c708": {
+      "title": "More Design Demand, Fewer Design Jobs? Where Designers Go from Here in 2027",
+      "introduction": "The author starts with a counterintuitive question: if AI has lowered the cost of design, demand for design ought to grow, so why does it feel as though design jobs are shrinking? His explanation is that needing design and wanting to hire a designer are two different things. A professional designer can deliver a 95 and an ordinary employee with AI can deliver a 75. What the boss cares about is how much those 20 points affect the business. In the author's view, what protects a design job lies in the hardest problems, such as turning \"make the brand younger\" into something users can feel and would recognize even with the logo covered. For 2027, he expects demand from companies to split. Some will keep pushing design costs down. Others, once everyone can reach 75, will need 95-point designers all the more.",
+      "focus_tags": [
+        "Career paths",
+        "Business value",
+        "Recorded judgment"
+      ],
+      "key_points": [
+        {
+          "title": "More demand, not more jobs",
+          "summary": "Needing design isn't the same as needing to hire a designer."
+        },
+        {
+          "title": "Hard problems are the moat",
+          "summary": "Turn abstract business goals into something users can feel."
+        },
+        {
+          "title": "Demand will split",
+          "summary": "Companies cutting costs and companies that need top-tier design will go separate ways."
+        }
+      ],
+      "ued_takeaway": "In your own annual review, look back at this year's projects. Which ones simply got something made, and which showed judgment no one else could have supplied? You could also start recording the reasons behind your trade-offs, as something to build on in the next stage.",
+      "infographic": {
+        "title": "75 or 95: who decides if it matters?",
+        "caption": "The author argues that profit margins and design's business value decide whether a company will pay for good design.",
+        "left": {
+          "title": "Just good enough",
+          "items": [
+            "Staff with AI can do it",
+            "Gap barely affects business",
+            "Prefers lower design cost"
+          ]
+        },
+        "right": {
+          "title": "Design is the value",
+          "items": [
+            "Drives sales and recognition",
+            "Rivals can all reach 75",
+            "Needs people who reach 95"
+          ]
+        }
+      }
+    },
+    "art-c709": {
+      "title": "You Keep Learning AI Tools. Why Aren't Your Design Skills Getting Stronger?",
+      "introduction": "The author, a visual designer, begins with a failed investment in tools: he paid for a year's membership to an AI tool and let it sit idle after less than two months. Looking back on his path from curiosity to chasing to anxiety, he admits that at one point he couldn't tell whether he needed the tools for work or was just afraid of being the only one who couldn't use them. When he first completed a full commercial project with AI, what he used was a simple chat box. The most telling moment is a job interview. The interviewer liked his visual work but pressed him on what had inspired it and why he had done it that way, and he struggled to answer. His conclusion: AI can quickly produce plenty of good-looking images, but it still takes a person to judge which one conveys the intent accurately.",
+      "focus_tags": [
+        "Tool anxiety",
+        "Visual judgment",
+        "Workflow"
+      ],
+      "key_points": [
+        {
+          "title": "Chasing tools isn't progress",
+          "summary": "Buying lots of tools doesn't make you a stronger designer."
+        },
+        {
+          "title": "Good-looking needs a reason",
+          "summary": "You should be able to make a good image and explain why you made it that way."
+        },
+        {
+          "title": "Old methods still work",
+          "summary": "Sketches and 3D can help control AI output."
+        }
+      ],
+      "ued_takeaway": "Before bringing in a new AI tool, prepare a few real, everyday tasks as a comparison. Switch only if it clearly improves quality, control, efficiency or cost, and spend the learning time you save on judgment and communication.",
+      "infographic": {
+        "title": "Chasing tools vs. training judgment",
+        "caption": "The author isn't against learning new tools, only against making that the goal.",
+        "left": {
+          "title": "Chasing tools",
+          "items": [
+            "Switch at every new model",
+            "Pay for fear of falling behind",
+            "Idle tools with no purpose"
+          ]
+        },
+        "right": {
+          "title": "Training judgment",
+          "items": [
+            "Test tools on real tasks",
+            "Explain why a design works",
+            "Return to sketches and 3D"
+          ]
+        }
+      }
+    },
+    "art-c710": {
+      "title": "A product manager's 24 reflections on 2026",
+      "introduction": "The author, who moved from product manager to people manager in 2026, wrote down 24 reflections at the end of the year. The first is: don't let AI talk you into mediocrity. While working on year-end strategy, he gave AI the requests from each team. The answer was fully reasoned and anticipated objections. He couldn't find a flaw, yet his instinct told him the plan wouldn't work. As he added more context, each answer became more persuasive, and also more ordinary. He later realized that AI's reasoning was beautiful but heading toward whatever would satisfy the most people. His advice is to use AI to gather information first, then form your own view. It is the same point made by this issue's article on converging taste, only moved from visuals to decisions.",
+      "focus_tags": [
+        "Year-end reflection",
+        "Judgment",
+        "AI and decisions"
+      ],
+      "key_points": [
+        {
+          "title": "Good reasoning, wrong direction",
+          "summary": "A plan with no visible flaws may simply be pleasing the majority."
+        },
+        {
+          "title": "Instinct deserves a hearing",
+          "summary": "Discomfort you can't explain may be your judgment at work."
+        },
+        {
+          "title": "Form your own view first",
+          "summary": "After gathering information with AI, work out what you think."
+        }
+      ],
+      "ued_takeaway": "When using AI to compare options or discuss strategy, write down your own judgment and reasons before reading its suggestions. If the two disagree, find out where they diverge instead of simply taking the more complete one.",
+      "infographic": {
+        "title": "The right order for deciding with AI",
+        "caption": "Reverse the order and a reasonable-looking average answer can easily carry you away.",
+        "steps": [
+          {
+            "title": "Let AI gather and organize",
+            "desc": ""
+          },
+          {
+            "title": "Simplify the problem yourself",
+            "desc": ""
+          },
+          {
+            "title": "Form your own view",
+            "desc": ""
+          },
+          {
+            "title": "Then hear AI and others",
+            "desc": ""
+          }
+        ]
+      }
+    },
+    "art-c8": {
+      "title": "How To Make Your Design System AI-Ready",
+      "introduction": "Hand a design to AI and the result looks as if it came through frosted glass: spacing is off, colors stray from the tokens, and interaction states vanish. The problem isn't that AI isn't smart enough, but that we never clearly told it our decisions. This article argues for treating design decisions as infrastructure. Capture priorities and principles in structured spec files, gather every usable value in a token layer, catch AI's overreach with audit scripts, and keep the specs fresh as the system changes. AI can't replace your judgment, but it does amplify its quality. The more clearly you explain, the more reliably it performs.",
+      "focus_tags": [
+        "AI-ready",
+        "Decision capture",
+        "Audit scripts"
+      ],
+      "key_points": [
+        {
+          "title": "Decisions weren't written down",
+          "summary": "Spacing slips and stray colors often mean AI was never clearly told the decision."
+        },
+        {
+          "title": "Specs as infrastructure",
+          "summary": "Use structured files to capture priorities, principles and available tokens."
+        },
+        {
+          "title": "Audits catch overreach",
+          "summary": "Use audit scripts to stop AI from going out of bounds, and keep the specs up to date."
+        }
+      ],
+      "ued_takeaway": "To make a design system usable by AI, first write priorities, principles and tokens into structured specs, then use audit scripts to check spacing, colors and interaction states for violations. Specs need to be updated along with the system. Otherwise, AI will only spread vague judgments faster.",
+      "infographic": {
+        "title": "Handing designs to AI: before and after",
+        "caption": "AI amplifies the quality of your judgment. The clearer the specs, the more reliable the output.",
+        "left": {
+          "title": "Decisions unwritten",
+          "items": [
+            "Spacing and colors drift",
+            "Interaction states vanish",
+            "Blurred, like frosted glass"
+          ]
+        },
+        "right": {
+          "title": "Decisions as infrastructure",
+          "items": [
+            "Specs set priorities",
+            "Tokens hold all values",
+            "Audit scripts catch overreach"
+          ]
+        }
+      }
+    },
+    "art-c93": {
+      "title": "Antigravity Design: The Technology Behind Minimalist and Premium Interfaces",
+      "introduction": "Browse Linear, Vercel or Stripe and elements seem to float while the interface gently breathes. That hard-to-name \"premium\" feel comes from a quiet revolution called Antigravity Design, the design of weightlessness. Its aim is to bring cognitive load close to zero: generous white space instead of crowding, soft shadows and layers instead of hard borders, and glassmorphism for depth. This lightness is a joint effort of design and engineering. backdrop-filter, spring animations and CSS gradients in place of heavy images walk a careful line between beauty and performance. What users want was never \"power\" built from enormous menus, but something clean, light and effortless.",
+      "focus_tags": [
+        "Weightlessness",
+        "Cognitive load",
+        "Light interfaces"
+      ],
+      "key_points": [
+        {
+          "title": "The aim is less load",
+          "summary": "White space, soft layers and depth bring cognitive load down."
+        },
+        {
+          "title": "Lightness takes engineering",
+          "summary": "Glassmorphism and lightweight implementation have to balance beauty with performance."
+        },
+        {
+          "title": "Users want effortless",
+          "summary": "Clean and light is closer to what people need than power built from enormous menus."
+        }
+      ],
+      "ued_takeaway": "If a banking app borrows from weightless design, it should reduce cognitive load first, not pile on decoration. Replace crowded borders with white space, soft layers and restrained depth, and weigh the performance cost of blur, motion and gradients. Core transaction pages must stay clear, stable and easy to complete.",
+      "infographic": {
+        "title": "Where weightless layers come from",
+        "caption": "Lightness isn't less design. White space, layers and light implementation reduce load together.",
+        "layers": [
+          {
+            "name": "Perception",
+            "blocks": [
+              {
+                "name": "White space",
+                "note": "Replaces crowding"
+              },
+              {
+                "name": "Gentle breathing",
+                "note": "Invites users to linger"
+              }
+            ]
+          },
+          {
+            "name": "Hierarchy",
+            "blocks": [
+              {
+                "name": "Soft shadows",
+                "note": "Replace hard borders"
+              },
+              {
+                "name": "Glass depth",
+                "note": "Adds front and back"
+              }
+            ]
+          },
+          {
+            "name": "Implementation",
+            "blocks": [
+              {
+                "name": "Blur layers",
+                "note": "backdrop-filter"
+              },
+              {
+                "name": "Spring motion",
+                "note": "Keeps response light"
+              },
+              {
+                "name": "Gradients",
+                "note": "Fewer heavy images"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

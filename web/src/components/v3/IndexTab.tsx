@@ -1,7 +1,9 @@
+'use client';
+
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Skill } from '@/types';
-import { SKILL_CATEGORY_LABELS } from '@/lib/constants';
 import { pad2 } from '@/lib/v3-editorial';
 
 export type IndexTabTone = 'blue' | 'gray' | 'ink' | 'wash';
@@ -22,11 +24,12 @@ export function IndexTab({
   children?: ReactNode;
   onClick?: () => void;
 }) {
+  const i18n = useI18n();
   return (
     <Link href={`/skills/${skill.id}`} className={`v3-tab v3-tab--${tone}`} onClick={onClick}>
       <span className="v3-tab__idx">
         {prefix ? `${prefix} ` : ''}
-        {pad2(index)} · {SKILL_CATEGORY_LABELS[skill.category]}
+        {pad2(index)} · {i18n.stage(skill.category)}
       </span>
       <span className="v3-tab__shape">
         <strong className="v3-tab__name">{skill.name}</strong>

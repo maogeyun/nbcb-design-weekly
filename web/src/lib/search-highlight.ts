@@ -1,6 +1,10 @@
+import { expandSearchQuery } from '@/lib/i18n/enums';
+import type { Locale } from '@/lib/i18n/locale';
 import {
   escapeRegExp,
   isAsciiWordQuery,
+  localizedTokenPattern,
+  localizedTokens,
   queryTokens,
 } from '@/lib/search-match';
 
@@ -9,8 +13,14 @@ export interface HighlightPart {
   hit: boolean;
 }
 
-function buildHighlightPattern(query: string): RegExp {
+function buildHighlightPattern(query: string, locale: Locale): RegExp {
   const needle = query.trim();
+  if (locale !== 'zh') {
+    const tokens = Array.from(new Set(expandSearchQuery(needle, locale).flatMap(localizedTokens))).sort(
+      (a, b) => b.length - a.length,
+    );
+    if (tokens.length > 0) return new RegExp(tokens.map(localizedTokenPattern).join('|'), 'gi');
+  }
   if (isAsciiWordQuery(needle)) {
     const tokens = queryTokens(needle).map(escapeRegExp);
     return new RegExp(`\\b(?:${tokens.join('|')})\\b`, 'ig');
@@ -19,13 +29,13 @@ function buildHighlightPattern(query: string): RegExp {
 }
 
 /** 纯文本切分关键词，供 React 节点安全渲染，避免 HTML 注入。 */
-export function splitHighlight(text: string, query: string): HighlightPart[] {
+export function splitHighlight(text: string, query: string, locale: Locale = 'zh'): HighlightPart[] {
   const source = text ?? '';
   const needle = query.trim();
   if (!source) return [];
   if (!needle) return [{ text: source, hit: false }];
 
-  const pattern = buildHighlightPattern(needle);
+  const pattern = buildHighlightPattern(needle, locale);
   const parts: HighlightPart[] = [];
   let lastIndex = 0;
   let match = pattern.exec(source);

@@ -12,6 +12,7 @@ const STATIC_DATA_DIR = path.join(WEB_ROOT, 'public', 'static-data');
 const SKILLS_DIR = path.join(WEB_ROOT, 'public', 'skills');
 const APP_DIR = path.join(WEB_ROOT, 'src', 'app');
 const STASH_DIR = path.join(WEB_ROOT, '.static-export-stash');
+const I18N_CONTENT_DIR = path.join(WEB_ROOT, 'i18n-content');
 const HOME_PREVIEW_ARTICLE_COUNT = 3;
 
 const SKILL_CATEGORY_LABELS = {
@@ -130,6 +131,31 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`, 'utf-8');
 }
 
+/** 译文覆盖层：只导出已发布内容，没有译文时不生成文件。 */
+function bakeI18nOverlays(store, skills) {
+  const allowed = {
+    issues: new Set(store.issues.filter((i) => i.status === 'published').map((i) => i.id)),
+    articles: new Set(buildSearchIndex(store).map((hit) => hit.article.id)),
+    skills: new Set(skills.map((skill) => skill.id)),
+  };
+  for (const locale of ['en', 'ja']) {
+    for (const [collection, ids] of Object.entries(allowed)) {
+      const source = path.join(I18N_CONTENT_DIR, locale, `${collection}.json`);
+      if (!fs.existsSync(source)) continue;
+      let parsed;
+      try {
+        parsed = JSON.parse(fs.readFileSync(source, 'utf-8'));
+      } catch (error) {
+        console.error(`[static-export] 译文文件无法解析 ${source}: ${error.message}`);
+        process.exit(1);
+      }
+      const data = Object.fromEntries(Object.entries(parsed?.data ?? {}).filter(([id]) => ids.has(id)));
+      if (Object.keys(data).length === 0) continue;
+      writeJson(path.join(STATIC_DATA_DIR, 'i18n', locale, `${collection}.json`), { data });
+    }
+  }
+}
+
 function bakeStaticData() {
   const store = loadJson(STORE_PATH, loadJson(SEED_PATH, { issues: [], articles: [] }));
   const skillsData = loadJson(SKILLS_JSON_PATH, { skills: [] });
@@ -162,6 +188,8 @@ function bakeStaticData() {
     articles: buildSearchIndex(store),
     skills,
   });
+
+  bakeI18nOverlays(store, skills);
 
   for (const skill of skills) {
     const content = skill.file_path ? readSkillMarkdown(skill.file_path) : '';

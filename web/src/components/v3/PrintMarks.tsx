@@ -1,3 +1,6 @@
+'use client';
+
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { OCTOPUS_PATH } from './octopus-path';
@@ -57,10 +60,11 @@ export function SectionHead({
   en: string;
   extra?: ReactNode;
 }) {
+  const { locale } = useI18n();
   return (
     <div className="v2-section-head v3-section-head">
       <h2 className="v2-section-title v3-section-title">
-        {title} <em lang="en">{en}</em>
+        {title} {locale === 'en' ? null : <em lang="en">{en}</em>}
       </h2>
       {extra ? <div className="v3-section-extra">{extra}</div> : null}
     </div>
@@ -69,9 +73,22 @@ export function SectionHead({
 
 /** 正文区块标头：中文名 + 等宽英文副标。 */
 export function BlockTitle({ title, en, muted = false }: { title: string; en: string; muted?: boolean }) {
+  const { locale } = useI18n();
   return (
     <h2 className={`v2-article-block-title${muted ? ' v3-block-title--muted' : ''}`}>
-      {title} · <span lang="en">{en}</span>
+      {locale === 'en' ? (
+        title
+      ) : (
+        <>
+          {title} · <span lang="en">{en}</span>
+        </>
+      )}
     </h2>
   );
+}
+
+/** 页头标题旁的英文副标，英文界面不重复显示。 */
+export function TitleAside({ en }: { en: string }) {
+  const { locale } = useI18n();
+  return locale === 'en' ? null : <em lang="en">{en}</em>;
 }

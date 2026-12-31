@@ -1,3 +1,5 @@
+import { preserveLocaleQuery } from '@/lib/i18n/locale';
+
 /** 仅在客户端事件 / effect 中调用，避免静态导出 hydration mismatch。 */
 
 const searchListeners = new Set<() => void>();
@@ -24,7 +26,7 @@ export function subscribeWindowSearch(onStoreChange: () => void): () => void {
 }
 
 export function replaceWindowSearch(params: URLSearchParams): void {
-  const query = params.toString();
+  const query = preserveLocaleQuery(params, window.location.search).toString();
   const next = query
     ? `${window.location.pathname}?${query}`
     : window.location.pathname;

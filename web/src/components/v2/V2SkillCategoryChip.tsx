@@ -1,5 +1,7 @@
+'use client';
+
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { SkillCategory } from '@/types';
-import { SKILL_CATEGORY_LABELS } from '@/lib/constants';
 
 const CHIP_CLASS: Record<SkillCategory, string> = {
   requirements_analysis: 'v2-chip v2-chip--skill-req',
@@ -10,10 +12,11 @@ const CHIP_CLASS: Record<SkillCategory, string> = {
 };
 
 export function V2SkillCategoryChip({ category }: { category: SkillCategory }) {
+  const i18n = useI18n();
   return (
     <span className={CHIP_CLASS[category]}>
       <span className="v2-dot" />
-      {SKILL_CATEGORY_LABELS[category]}
+      {i18n.stage(category)}
     </span>
   );
 }

@@ -1,0 +1,361 @@
+{
+  "data": {
+    "issue-1": {
+      "title": "Issue 1, 2026",
+      "cover_summary": "Our first issue looks at design systems in practice, what teams learn from working across functions, and how AI is reshaping the design workflow. Ten hand-picked articles bring you up to speed on the week's design conversations in 15 minutes.",
+      "cover_copy": {
+        "headline": {
+          "lead": "Design systems level up,",
+          "turn": "AI rewrites the workflow."
+        }
+      }
+    },
+    "issue-2": {
+      "title": "Issue 2, 2026",
+      "cover_summary": "Five angles, one argument: AI is reshaping design, and design is reshaping AI. We go from turning design decisions into AI-readable infrastructure to giving always-on AI a “third screen” on your desk; from packaging experience and taste into reusable Skills to the Linear-style “antigravity design” that brings cognitive load close to zero; and on to understanding RAG and the new responsibility designers carry for trust and transparency. All five articles point to the same conclusion: AI can't replace your judgment, but it will faithfully amplify its quality.",
+      "cover_copy": {
+        "headline": {
+          "lead": "AI reshapes design,",
+          "turn": "design reshapes AI."
+        }
+      }
+    },
+    "issue-3": {
+      "title": "Issue 3, 2026",
+      "cover_summary": "This week we ask how AI can become a partner designers can actually direct. The Autonomy Dial looks at how finely human control over AI can be designed, and a plain-language guide to RAG reveals the experience problems behind retrieval. A piece on AI debt in design systems warns of the hidden cost of naming and documentation, while a guide to designing AI agents at scale unpacks the distributed thinking behind multi-agent work. Words of Type sharpens your typographic vocabulary, A Better Lou shows cognitive load being reduced in a real product, and a hands-on GPT Image 2 walkthrough covers everything from prototype to delivery. Whether you want AI in your daily routine or a sturdier design system, this issue helps you turn gut feeling into a method you can reuse.",
+      "cover_copy": {
+        "headline": {
+          "lead": "Put feeling into words,",
+          "turn": "make AI your partner."
+        }
+      }
+    },
+    "issue-4": {
+      "title": "Issue 4, 2026",
+      "cover_summary": "This issue is about systematic design in the age of AI collaboration. We cover the “Why?” layer that explains agentic AI, KYC checks that model real ownership, and the systems thinking that takes a community app to a community platform. We also look at how a Large Design Model rebuilds editable, on-brand assets, icon standards for AI-generated interfaces, and project structure in Claude Code. Together they point to one shift: designers no longer just produce screens. They define rules, organize context and build trust, so that AI becomes a more reliable design partner within clear constraints.",
+      "cover_copy": {
+        "headline": {
+          "lead": "Draw one less screen,",
+          "turn": "write one more rule."
+        }
+      }
+    },
+    "issue-5": {
+      "title": "Issue 5, 2026",
+      "cover_summary": "This issue travels from “debt” to “nudge.” At Config, Figma turned design system mess into numbers everyone can see, forcing teams to rethink who should pay down the debt. Meanwhile, AI is putting designers somewhere they have never been: they can turn a Figma file into a working product without writing a line of code. What stays scarce is judgment, not prompts.\n\nOne layer down, “memory” in AI products is growing from a clever prompt trick into a product design question about trust. How do users know what is remembered, why it is remembered, and whether they can delete it? And in the plainest of everyday settings, a shopping bag reminds us that design's greatest power often lies not in form but in a quietly changed default.\n\nFinally, we turn to the tools themselves. As AI agents start to run on hooks, workflows are moving from “waiting for you to ask” to “responding when something happens.” That may be the craft worth practicing in the next phase of human-AI collaboration.\n\nFive articles, five angles, for everyone looking for design answers somewhere between systems, habits and tools.",
+      "cover_copy": {
+        "headline": {
+          "lead": "From system debt",
+          "turn": "to a gentle nudge."
+        }
+      }
+    },
+    "issue-6": {
+      "title": "Issue 6, 2026",
+      "cover_summary": "For two years AI has been saving designers time: generating screens, reviewing assets, sorting interviews, even getting things done on people's behalf. The time saved is real, but every shortcut also pushes a judgment further down the line. In the end, if the person pressing Confirm can't see the reasoning, judgment is reduced to a nod.\n\nStart with the interface. ChatGPT's Intelligent UI no longer relies on a pre-made card for every kind of answer; the model assembles one on the spot from a set of basic components. Taobao Design broke its designers' experience of reviewing campaign assets into reusable criteria, so AI handles the repetitive checks and the final call stays with designers. Both make the same point: output can go to the machine, but rules and trade-offs have to be written down first.\n\nThen look at the moment a person decides. The article on friction design and Smashing Magazine's piece on AI recommendations care about the same kind of pause. It is not a pop-up at every step. It means that when consequences are hard to reverse or intent is still unclear, people can see the evidence, assumptions and impact, change them easily, and back out. The UX Collective article takes the problem further upstream: every sentence in an AI research summary may be true, yet the whole can still miss why a small group of people doesn't use a product.\n\nFinally, an interview from the world of finance. JPMorgan Chase's loan application platform handles billions in business every month, and its redesign did not treat compliance as the enemy of experience. The interviewee's view connects with the other articles: generation will keep getting cheaper, and the greater value lies in framing the problem, making the call and owning the result.",
+      "cover_copy": {
+        "headline": {
+          "lead": "Time gets saved,",
+          "turn": "judgment gets deferred."
+        },
+        "themes": {
+          "art-c489": "Intelligent UI: built per question",
+          "art-c490": "Design review: automate rechecks",
+          "art-c491": "Friction: pause before confirming"
+        }
+      }
+    },
+    "issue-7": {
+      "title": "Moyu Weekly · 2027 New Year Special",
+      "cover_summary": "As the year turns, design retrospectives are arriving one after another. Read alongside the six issues Moyu Weekly published in 2026, they circle around and end up in the same place: making a decent interface is far easier than it used to be, while explaining why it should be that way, and whom it will affect, is no easier at all.\n\nLook back at the weekly first. The opening issues in June moved from design systems to how AI enters the workflow. Issue 5 in July took on design system debt and defaults. Issue 6 in late December came down to one line: time gets saved, judgment gets deferred. Nearly half a year separates them, yet the conversation carries straight on.\n\nThen look at what others concluded. In December, NN/g listed its top ten UX articles of 2026, which describe compressed processes, practitioners with mixed feelings about AI speeding up their work, and UX entering a phase of cleaning up after AI. Its State of UX report from early in the year was blunter: UI is no longer a differentiator. An article on Uisdc about where designers go in 2027 reaches the same point from another side. Companies need as much design as ever; what is changing is their reason for hiring someone just to do it.\n\nFinally, several December articles cover taste converging, regulators fining infinite scroll, accessibility debt in AI-generated code, approval fatigue from confirmation dialogs, and how designers can put tools back in the service of their own judgment. Their question is not whether AI can do the work, but who judges it afterward, and on what basis.",
+      "special_badge": "New Year Special",
+      "special_sections": [
+        {
+          "title": "Year in Review"
+        },
+        {
+          "title": "Questions for 2027"
+        }
+      ],
+      "editorial_retrospective": {
+        "kicker": "SECTION 01 / REVIEW 2026",
+        "title": "2026 Review",
+        "source_title": "I · 2026 Review: six issues of Moyu Weekly",
+        "intro": "Moyu Weekly published six issues in 2026. In order of release:",
+        "issues": [
+          {
+            "issue_id": "issue-1",
+            "number": "01",
+            "theme": "Design systems level up, AI rewrites the workflow",
+            "source_label": "Issue 1",
+            "publish_date": "2026-06-13",
+            "article_count": 10
+          },
+          {
+            "issue_id": "issue-2",
+            "number": "02",
+            "theme": "AI reshapes design, design reshapes AI",
+            "source_label": "Issue 2",
+            "publish_date": "2026-06-20",
+            "article_count": 5
+          },
+          {
+            "issue_id": "issue-3",
+            "number": "03",
+            "theme": "Put feeling into words, make AI your partner",
+            "source_label": "Issue 3",
+            "publish_date": "2026-06-25",
+            "article_count": 5
+          },
+          {
+            "issue_id": "issue-4",
+            "number": "04",
+            "theme": "Draw one less screen, write one more rule",
+            "source_label": "Issue 4",
+            "publish_date": "2026-06-30",
+            "article_count": 9
+          },
+          {
+            "issue_id": "issue-5",
+            "number": "05",
+            "theme": "From system debt to a gentle nudge",
+            "source_label": "Issue 5",
+            "publish_date": "2026-07-09",
+            "article_count": 5
+          },
+          {
+            "issue_id": "issue-6",
+            "number": "06",
+            "theme": "Time gets saved, judgment gets deferred",
+            "source_label": "Issue 6",
+            "publish_date": "2026-12-29",
+            "article_count": 6
+          }
+        ],
+        "threads_intro": "Side by side, the six issues reveal three recurring threads.",
+        "threads": [
+          {
+            "code": "THREAD 01",
+            "title": "Design systems went from specs for people to rules for AI.",
+            "source_title": "Thread 1: Design systems went from specs for people to rules for AI.",
+            "summary": "When AI does a poor job, the model often isn't the problem. The team never wrote its design decisions down.",
+            "body": "In Issue 1, [Config 2025: Pushing past the limits of design systems](https://www.figma.com/blog/config-2025-design-systems/) described the design system as a semantic layer connecting product, engineering and brand. In Issue 2, [How To Make Your Design System AI-Ready](https://smashingmagazine.com/2026/06/how-make-design-system-ai-ready) took it a step further: when AI does a poor job, the model often isn't the problem. The team never wrote its design decisions down. In Issue 3, [Your Design System Has AI Debt. You Just Haven't Noticed Yet](https://designsystemscollective.com/your-design-system-has-ai-debt-you-just-havent-measured-it-yet-even-if-it-looks-fine-to-humans-545c74152902) gave this a name. AI can't read the unwritten rules that colleagues fill in by word of mouth, and it spreads its wrong guesses. By Issue 6, [a breakdown of ChatGPT's Intelligent UI](https://uisdc.com/openai-intelligent-ui) brought the same question to generated interfaces: a screen can be assembled on the fly, but components, default styles and composition rules have to be written beforehand.",
+            "links": [
+              {
+                "label": "Config 2025",
+                "href": "/article/art-001/"
+              },
+              {
+                "label": "AI-ready design systems",
+                "href": "/article/art-c8/"
+              },
+              {
+                "label": "Inside Intelligent UI",
+                "href": "/article/art-c489/"
+              }
+            ],
+            "source_links": [
+              {
+                "label": "Config 2025: Pushing past the limits of design systems",
+                "original_url": "https://www.figma.com/blog/config-2025-design-systems/",
+                "href": "/article/art-001/"
+              },
+              {
+                "label": "How To Make Your Design System AI-Ready",
+                "original_url": "https://smashingmagazine.com/2026/06/how-make-design-system-ai-ready",
+                "href": "/article/art-c8/"
+              },
+              {
+                "label": "Your Design System Has AI Debt. You Just Haven't Noticed Yet",
+                "original_url": "https://designsystemscollective.com/your-design-system-has-ai-debt-you-just-havent-measured-it-yet-even-if-it-looks-fine-to-humans-545c74152902",
+                "href": "/article/art-c156/"
+              },
+              {
+                "label": "a breakdown of ChatGPT's Intelligent UI",
+                "original_url": "https://uisdc.com/openai-intelligent-ui",
+                "href": "/article/art-c489/"
+              }
+            ]
+          },
+          {
+            "code": "THREAD 02",
+            "title": "The object of design moved from the interface to the decision.",
+            "source_title": "Thread 2: The object of design moved from the interface to the decision.",
+            "summary": "As agents start to judge and act for users, designers have to work out what can run automatically and what needs human confirmation.",
+            "body": "In Issue 4, [You don't design the interface anymore. You design the deciding.](https://uxdesign.cc/you-dont-design-the-interface-anymore-you-design-the-deciding-835c01982ead) put it right in the title: as agents start to judge and act for users, designers have to work out what can run automatically and what needs human confirmation. In the same issue, [Agentic AI Transparency](https://medium.com/@iizzathisharah/agentic-ai-transparency-why-every-ai-decision-now-needs-a-why-button-2d40947b619b) discussed adding a “Why?” to AI decisions. In Issue 5, [AI Memory Is Product State, Not a Prompting Trick](https://medium.com/@woshiliyana/ai-memory-is-not-a-prompt-trick-8a21b52efecd) argued that users must be able to view, pause and delete what AI remembers. In Issue 6, [Friction design](https://uisdc.com/ai-friction-design) and [Designing AI Recommendations Users Can Own](https://smashingmagazine.com/2026/12/designing-ai-recommendations-users-can-own) followed up: before pressing Confirm, can people see the evidence, change the assumptions and undo the action?",
+            "links": [
+              {
+                "label": "You design the deciding",
+                "href": "/article/art-c344/"
+              },
+              {
+                "label": "Friction design",
+                "href": "/article/art-c491/"
+              },
+              {
+                "label": "Owning AI advice",
+                "href": "/article/art-c492/"
+              }
+            ],
+            "source_links": [
+              {
+                "label": "You don't design the interface anymore. You design the deciding.",
+                "original_url": "https://uxdesign.cc/you-dont-design-the-interface-anymore-you-design-the-deciding-835c01982ead",
+                "href": "/article/art-c344/"
+              },
+              {
+                "label": "Agentic AI Transparency",
+                "original_url": "https://medium.com/@iizzathisharah/agentic-ai-transparency-why-every-ai-decision-now-needs-a-why-button-2d40947b619b",
+                "href": "/article/art-c302/"
+              },
+              {
+                "label": "AI Memory Is Product State, Not a Prompting Trick",
+                "original_url": "https://medium.com/@woshiliyana/ai-memory-is-not-a-prompt-trick-8a21b52efecd",
+                "href": "/article/art-c463/"
+              },
+              {
+                "label": "Friction design",
+                "original_url": "https://uisdc.com/ai-friction-design",
+                "href": "/article/art-c491/"
+              },
+              {
+                "label": "Designing AI Recommendations Users Can Own",
+                "original_url": "https://smashingmagazine.com/2026/12/designing-ai-recommendations-users-can-own",
+                "href": "/article/art-c492/"
+              }
+            ]
+          },
+          {
+            "code": "THREAD 03",
+            "title": "Defaults and details decide what a product quietly encourages.",
+            "source_title": "Thread 3: Defaults and details decide what a product quietly encourages.",
+            "summary": "Defaults can change behavior without preaching.",
+            "body": "In Issue 5, [The Design Story Your Shopping Bag Is Telling](https://medium.com/@azimah.najihah/what-your-grocery-bag-says-about-design-ccb6b1ac0618) used supermarket plastic bag charges to show that defaults can change behavior without preaching. In Issue 6, [The Risks of Handing User Research Synthesis to AI](https://uxdesign.cc/the-danger-of-delegating-ux-research-synthesis-to-ai-d743f4f0b51e) warned that every sentence in a summary may be true while the real reasons of a minority get merged away. This thread returns in the new articles below: defaults shape not only users, but also the AI output designers themselves receive.",
+            "links": [
+              {
+                "label": "Shopping bags and defaults",
+                "href": "/article/art-c467/"
+              },
+              {
+                "label": "Research synthesis by AI",
+                "href": "/article/art-c493/"
+              }
+            ],
+            "source_links": [
+              {
+                "label": "The Design Story Your Shopping Bag Is Telling",
+                "original_url": "https://medium.com/@azimah.najihah/what-your-grocery-bag-says-about-design-ccb6b1ac0618",
+                "href": "/article/art-c467/"
+              },
+              {
+                "label": "The Risks of Handing User Research Synthesis to AI",
+                "original_url": "https://uxdesign.cc/the-danger-of-delegating-ux-research-synthesis-to-ai-d743f4f0b51e",
+                "href": "/article/art-c493/"
+              }
+            ]
+          }
+        ]
+      },
+      "editorial_notes": {
+        "kicker": "SECTION 04 / NOTES",
+        "title": "Editor's Notes",
+        "source_title": "IV · Editor's Notes: four questions before work starts in 2027",
+        "intro": "These four questions are not conclusions. They are self-checks drawn from the articles above, suited to the first design review of the year or a personal retrospective.",
+        "questions": [
+          {
+            "title": "Next to similar products, is this still recognizably ours?",
+            "body": "On converging taste. AI's default output is rarely ugly. The hard part is noticing that it looks like everyone else's.",
+            "skills": [
+              {
+                "id": "critique",
+                "label": "UX Design Critique"
+              },
+              {
+                "id": "first-principles",
+                "label": "First Principles"
+              }
+            ]
+          },
+          {
+            "title": "Do users have a clear stopping point here?",
+            "body": "On the regulation of infinite scroll. Longer time on page doesn't necessarily mean a better experience.",
+            "skills": [
+              {
+                "id": "hook-model",
+                "label": "Hook Model"
+              },
+              {
+                "id": "fogg-behavior-model",
+                "label": "Fogg Behavior Model"
+              }
+            ]
+          },
+          {
+            "title": "Does this dialog support judgment or drain attention?",
+            "body": "On approval fatigue and friction design. Save confirmation for actions that are high-impact and hard to undo.",
+            "skills": [
+              {
+                "id": "daci",
+                "label": "DACI Framework"
+              },
+              {
+                "id": "ai-interaction-mode-selection",
+                "label": "AI Interaction Mode Selection"
+              }
+            ]
+          },
+          {
+            "title": "Can I explain why this design works the way it does?",
+            "body": "On the articles about designers' prospects and tool anxiety. Once anyone can generate options, explaining the trade-offs is worth more.",
+            "skills": [
+              {
+                "id": "critique",
+                "label": "UX Design Critique"
+              },
+              {
+                "id": "first-principles",
+                "label": "First Principles"
+              }
+            ]
+          }
+        ],
+        "skills_intro": "Pair these with entries from the skill library:",
+        "extra_skills": [
+          {
+            "title": "Revisiting design systems",
+            "skills": [
+              {
+                "id": "semantic-token-naming",
+                "label": "Semantic Token Naming"
+              }
+            ]
+          }
+        ],
+        "footer": "Pair these with entries from the skill library."
+      },
+      "banner_config": {
+        "stamp_text": "Special",
+        "header_label": "SPECIAL ED. · 2027",
+        "secondary_label": "RISO EDITION · 01–06 → SP",
+        "title": "2027",
+        "subtitle": "ANNUAL REVIEW · 6 ISSUES",
+        "card": {
+          "kicker": "SPECIAL EDITION INDEX",
+          "items": [
+            "2026 Review · 6 issues",
+            "Year in Review · 2 trends",
+            "Questions · AI & judgment",
+            "Editor's Notes · A letter"
+          ]
+        },
+        "alt": "Moyu Weekly 2027 New Year Special: a look back at 6 issues from 2026"
+      },
+      "cover_copy": {
+        "headline": {
+          "lead": "Screens get easier,",
+          "turn": "judgment stays with you."
+        }
+      }
+    }
+  }
+}

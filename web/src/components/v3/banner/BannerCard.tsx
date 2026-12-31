@@ -1,7 +1,11 @@
+'use client';
+
+import { localizeIndexItem } from '@/lib/i18n/banner';
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { ReactNode } from 'react';
 import type { BannerTemplate } from '@/types';
 import Link from 'next/link';
-import { cardItemsFitOneRow, parseIndexItem, type ResolvedBannerCard, type SpecialChapter } from '@/lib/banner-core.mjs';
+import { cardItemsFitOneRow, type ResolvedBannerCard, type SpecialChapter } from '@/lib/banner-core.mjs';
 import { CardCrosshairs } from './BrandVectors';
 
 export function BannerCard({
@@ -33,16 +37,17 @@ function CardLink({ href, className, children }: { href?: string; className: str
 
 /** 特刊章节导览：导览项按顺序对应详情页板块。 */
 function BannerIndexCard({ card, chapters, href }: { card: ResolvedBannerCard; chapters: SpecialChapter[]; href?: string }) {
+  const { t, locale } = useI18n();
   const linked = href && chapters.length === card.items.length;
   return (
-    <BannerCard label="特刊阅读主线" variant="index">
+    <BannerCard label={t('特刊阅读主线')} variant="index">
       <div className="mb-index__head">
         <h2 className="mb-index__kicker">{card.kicker}</h2>
         {card.count ? <span className="mb-index__count">{card.count}</span> : null}
       </div>
       <ul className="mb-index__items">
         {card.items.map((label, index) => {
-          const { numeral, name, note } = parseIndexItem(label);
+          const { numeral, name, note } = localizeIndexItem(label, index, locale);
           return (
             <li key={`${label}-${index}`}>
               <CardLink href={linked ? `${href}#${chapters[index].anchor}` : undefined} className="mb-index__item">
@@ -83,6 +88,7 @@ export function BannerSummaryCard({
   href?: string;
   fallbackTitle: string;
 }) {
+  const { t } = useI18n();
   if (template === 'special-2027') return <BannerIndexCard card={card} chapters={chapters} href={href} />;
   const items = card.items.map((label) => {
     const chapter = chapters.find((item) => item.label === label);
@@ -90,7 +96,7 @@ export function BannerSummaryCard({
   });
   const oneRow = cardItemsFitOneRow(items.map((item) => item.label));
   return (
-    <BannerCard label="本期阅读主线" variant={oneRow ? 'summary' : 'grid'}>
+    <BannerCard label={t('本期阅读主线')} variant={oneRow ? 'summary' : 'grid'}>
       <h2 className="mb-card__kicker">{card.kicker}</h2>
       <CardLink href={href} className="mb-card__title">
         {card.title || fallbackTitle}

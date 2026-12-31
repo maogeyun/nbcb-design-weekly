@@ -1,8 +1,9 @@
 'use client';
 
+import { useLocalizedIssue, useLocalizedSkills, useI18n } from '@/components/providers/I18nProvider';
 import { useEffect, useMemo, useState } from 'react';
 import type { ArticleCategory, IssueHomePreview, Skill } from '@/types';
-import { CATEGORY_LABELS, CATEGORY_ORDER, SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
+import { CATEGORY_ORDER } from '@/lib/constants';
 import { fetchLatestIssuePreview, fetchSkillsList } from '@/lib/public-data-client';
 import { buildAppHref } from '@/lib/app-link';
 import { isSpecialIssue } from '@/lib/v3-editorial';
@@ -19,8 +20,12 @@ import { HomePageSkeleton } from '@/components/home/HomePageSkeleton';
 import { FeaturedArticleCard } from '@/components/home/FeaturedArticleCard';
 
 export default function HomePage() {
-  const [latest, setLatest] = useState<IssueHomePreview | null>(null);
-  const [skills, setSkills] = useState<Skill[]>([]);
+  const i18n = useI18n();
+  const { t } = i18n;
+  const [rawLatest, setLatest] = useState<IssueHomePreview | null>(null);
+  const latest = useLocalizedIssue(rawLatest);
+  const [rawSkills, setSkills] = useState<Skill[]>([]);
+  const skills = useLocalizedSkills(rawSkills);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [category, setCategory] = useState<ArticleCategory | 'all'>('all');
@@ -65,14 +70,14 @@ export default function HomePage() {
   }
 
   if (error) {
-    return <div className="v2-empty">加载失败，请稍后刷新重试</div>;
+    return <div className="v2-empty">{t('加载失败，请稍后刷新重试')}</div>;
   }
 
   if (!latest) {
     return (
       <div className="v2-empty">
-        <p>首期周刊筹备中，敬请期待</p>
-        <p>{SITE_TAGLINE}</p>
+        <p>{t('首期周刊筹备中，敬请期待')}</p>
+        <p>{t('每周精选 UI 设计、设计经验与 AI 前沿')}</p>
       </div>
     );
   }
@@ -81,7 +86,7 @@ export default function HomePage() {
 
   return (
     <div className="v2-page v3-home">
-      <p className="v3-sr-only">{SITE_NAME}</p>
+      <p className="v3-sr-only">{i18n.siteName}</p>
       <HomeHeroBanner issue={latest} articles={articles} />
       <FeaturedArticlesSection
         issueId={latest.id}
@@ -93,7 +98,7 @@ export default function HomePage() {
 
       <section className="v3-more">
         <SectionHead
-          title={category === 'all' ? '本期其余文章' : `本期${CATEGORY_LABELS[category]}`}
+          title={category === 'all' ? t('本期其余文章') : t('本期{category}', { category: i18n.category(category) })}
           en="More in this issue"
           extra={
             <div className="v2-filter-row v3-filter-row--compact">
@@ -103,7 +108,7 @@ export default function HomePage() {
                 aria-pressed={category === 'all'}
                 onClick={() => setCategory('all')}
               >
-                全部 {remaining.length}
+                {t('全部')} {remaining.length}
               </button>
               {CATEGORY_ORDER.map((key) => (
                 <button
@@ -113,7 +118,7 @@ export default function HomePage() {
                   aria-pressed={category === key}
                   onClick={() => setCategory(key)}
                 >
-                  {CATEGORY_LABELS[key]} {latest.category_counts[key]}
+                  {i18n.category(key)} {latest.category_counts[key]}
                 </button>
               ))}
             </div>
@@ -121,7 +126,7 @@ export default function HomePage() {
         />
         {filtered.length === 0 ? (
           <div className="v2-empty">
-            {category === 'all' ? '本期文章已全部列入重点精读' : '本期暂无该分类文章'}
+            {category === 'all' ? t('本期文章已全部列入重点精读') : t('本期暂无该分类文章')}
           </div>
         ) : (
           <div className="v2-article-grid v3-entries">

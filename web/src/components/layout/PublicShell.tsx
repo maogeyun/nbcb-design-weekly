@@ -1,5 +1,6 @@
 'use client';
 
+import { I18nProvider } from '@/components/providers/I18nProvider';
 import { usePathname } from 'next/navigation';
 import type { ShellStats } from '@/lib/v3-editorial';
 import { AppShell } from './AppShell';
@@ -7,9 +8,11 @@ import { AppShell } from './AppShell';
 export function PublicShell({
   children,
   stats,
+  overlays,
 }: {
   children: React.ReactNode;
   stats: ShellStats;
+  overlays?: string[];
 }) {
   const pathname = usePathname();
 
@@ -29,5 +32,9 @@ export function PublicShell({
     );
   }
 
-  return <AppShell stats={stats}>{children}</AppShell>;
+  return (
+    <I18nProvider overlays={overlays}>
+      <AppShell stats={stats}>{children}</AppShell>
+    </I18nProvider>
+  );
 }

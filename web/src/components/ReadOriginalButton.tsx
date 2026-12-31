@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { LinkStatus } from '@/types';
 import { isStaticExportMode } from '@/lib/public-data-client';
 import { IconExternal } from '@/components/v2/PublicIcons';
@@ -21,9 +22,10 @@ export function ReadOriginalButton({
   articleId,
   size = 'middle',
   block = false,
-  label = '阅读原文',
+  label,
   showIcon = true,
 }: ReadOriginalButtonProps) {
+  const { t } = useI18n();
   const broken = linkStatus === 'link_broken' || !url.trim();
 
   const handleClick = async () => {
@@ -45,11 +47,11 @@ export function ReadOriginalButton({
         block ? ' v3-btn--block' : ''
       }`}
       disabled={broken}
-      title={broken ? '原文链接暂时无法访问' : undefined}
+      title={broken ? t('原文链接暂时无法访问') : undefined}
       onClick={handleClick}
     >
       {showIcon ? <IconExternal size={14} /> : null}
-      {label}
+      {label ?? t('阅读原文')}
       {showIcon ? null : <ArrowUpRight />}
     </button>
   );

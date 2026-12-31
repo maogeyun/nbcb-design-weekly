@@ -1,8 +1,9 @@
 'use client';
 
+import { useI18n, useLocaleOverlay } from '@/components/providers/I18nProvider';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { resolveBreadcrumbs } from '@/lib/breadcrumb-routes';
+import { localizeBreadcrumbData, resolveBreadcrumbs } from '@/lib/breadcrumb-routes';
 import { normalizePathname } from '@/lib/path';
 import { useBreadcrumbContextPageData } from './BreadcrumbProvider';
 import { SiteBreadcrumb } from './SiteBreadcrumb';
@@ -13,6 +14,7 @@ function isSkillDetailPath(pathname: string): boolean {
 
 /** 贴在吸顶面包屑底边上的阅读进度线。 */
 function ReadingProgress() {
+  const { t } = useI18n();
   const [percent, setPercent] = useState(0);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ function ReadingProgress() {
     <div
       className="v2-read-progress"
       role="progressbar"
-      aria-label="阅读进度"
+      aria-label={t('阅读进度')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
@@ -44,16 +46,19 @@ function ReadingProgress() {
 }
 
 function BreadcrumbBarContent() {
+  const { locale } = useI18n();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const pageData = useBreadcrumbContextPageData();
   const sticky = isSkillDetailPath(pathname);
   const barRef = useRef<HTMLDivElement>(null);
 
+  const overlay = useLocaleOverlay();
   const items = resolveBreadcrumbs({
     pathname,
     searchParams,
-    pageData,
+    pageData: localizeBreadcrumbData(pathname, pageData, overlay),
+    locale,
   });
   const hasItems = Boolean(items && items.length > 0);
 

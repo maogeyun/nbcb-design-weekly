@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/components/providers/I18nProvider';
 import Link from 'next/link';
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 
@@ -8,8 +9,9 @@ interface SiteBreadcrumbProps {
 }
 
 export function SiteBreadcrumb({ items }: SiteBreadcrumbProps) {
+  const { t } = useI18n();
   return (
-    <nav className="pc-public-breadcrumb__nav" aria-label="面包屑" suppressHydrationWarning>
+    <nav className="pc-public-breadcrumb__nav" aria-label={t('面包屑')} suppressHydrationWarning>
       <ol>
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`}>

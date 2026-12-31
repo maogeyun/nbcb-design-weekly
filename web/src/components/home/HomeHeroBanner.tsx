@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/components/providers/I18nProvider';
 import Link from 'next/link';
 import type { Article, IssueHomePreview } from '@/types';
 import { splitCoverSummaryParagraphs, truncateHomeSummary } from '@/lib/v2-content';
@@ -14,6 +15,7 @@ interface HomeHeroBannerProps {
 }
 
 export function HomeHeroBanner({ issue, articles }: HomeHeroBannerProps) {
+  const { t } = useI18n();
   const raw = issue.cover_summary?.trim() ?? '';
   const first = splitCoverSummaryParagraphs(raw)[0] ?? '';
   const summary = first.length >= 60 ? first : truncateHomeSummary(raw);
@@ -27,10 +29,10 @@ export function HomeHeroBanner({ issue, articles }: HomeHeroBannerProps) {
       actions={
         <>
           <a href={`#${READINGS_ANCHOR}`} className="v2-btn v3-btn-ink v3-btn-cover">
-            阅读本期内容<ArrowDown />
+            {t('阅读本期内容')}<ArrowDown />
           </a>
           <Link href="/archive" className="v2-btn v3-btn-line v3-btn-cover">
-            浏览往期归档<ArrowUpRight />
+            {t('浏览往期归档')}<ArrowUpRight />
           </Link>
         </>
       }

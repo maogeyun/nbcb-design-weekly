@@ -1,5 +1,9 @@
 import type { Article, ArticleInfographic, Skill, WeeklyIssue } from '@/types';
-import { CATEGORY_LABELS } from '@/lib/constants';
+import { FALLBACK_HEADLINE_I18N } from '@/lib/i18n/enums';
+import type { Locale } from '@/lib/i18n/locale';
+import type { IssueOverlayExtras } from '@/lib/i18n/overlay';
+import { hasCjk, hasKana, isLatinText, lengthScale } from '@/lib/i18n/text';
+import { getI18n } from '@/lib/i18n/translate';
 import type { SpineBadgeVariant } from '@/lib/spine-badge';
 import {
   pickHomeSkillChips,
@@ -78,18 +82,24 @@ const COVER_COPY: Record<string, CoverCopy> = {
   },
 };
 
-const FALLBACK_HEADLINE: CoverHeadline = { lead: '本周精选', turn: '设计与 AI 判断力' };
 const HEADLINE_MAX = 22;
 
 function cleanTitle(title: string): string {
   return title.replace(/[\u200b-\u200d\ufeff]/g, '').trim();
 }
 
-function splitHeadline(text: string): CoverHeadline | null {
+function splitHeadline(text: string, translated = false): CoverHeadline | null {
   const value = cleanTitle(text).replace(/[。！!？?]+$/, '');
-  if (!value || value.length > HEADLINE_MAX) return null;
+  const latin = translated && isLatinText(value);
+  const japanese = hasKana(value);
+  if (!value || value.length > HEADLINE_MAX * (latin ? lengthScale(value) : 1)) return null;
 
-  const marks = [...value.matchAll(/[，,：:！!？?；;]|——|与|和/g)]
+  const pattern = japanese
+    ? /[、，,：:！!？?；;]|——/
+    : latin
+      ? /[,:;!?](?=\s)|\s[—–-]\s|——/
+      : /[，,：:！!？?；;]|——|与|和/;
+  const marks = [...value.matchAll(new RegExp(pattern.source, 'g'))]
     .map((match) => ({ index: match.index ?? 0, mark: match[0] }))
     .filter(({ index }) => index >= 2 && index <= value.length - 3);
   if (marks.length > 0) {
@@ -107,8 +117,12 @@ function splitHeadline(text: string): CoverHeadline | null {
   }
 
   const words = value.split(' ');
-  if (words.length > 1 && !/[\u4e00-\u9fff]/.test(value)) {
-    const cut = Math.ceil(words.length / 2);
+  if (words.length > 1 && !hasCjk(value)) {
+    let cut = Math.ceil(words.length / 2);
+    if (latin) {
+      const joint = words.findIndex((word, i) => i >= 2 && i < words.length - 1 && /^(and|but|for|with|to|into|from)$/i.test(word));
+      if (joint > 0) cut = joint;
+    }
     return { lead: words.slice(0, cut).join(' '), turn: words.slice(cut).join(' ') };
   }
   return null;
@@ -116,30 +130,45 @@ function splitHeadline(text: string): CoverHeadline | null {
 
 /** 双色封面标题：专用短句 → 主推文章核心句 → 通用短句。 */
 export function resolveCoverHeadline(
-  issue: Pick<WeeklyIssue, 'id' | 'featured_article_ids'>,
+  issue: Pick<WeeklyIssue, 'id' | 'featured_article_ids'> & IssueOverlayExtras,
   articles: Article[],
+  locale: Locale = 'zh',
 ): CoverHeadline {
+  const fallback = FALLBACK_HEADLINE_I18N[locale];
   const copy = COVER_COPY[issue.id];
-  if (copy) return copy.headline;
+  const override = issue.cover_copy?.headline;
   const lead = resolveFeaturedArticles(issue, articles)[0];
-  if (!lead) return FALLBACK_HEADLINE;
-  const core = resolveInfographic(lead)?.title ?? '';
-  const split = splitHeadline(core) ?? splitHeadline(lead.title);
-  if (split) return split;
-  const point = lead.key_points?.[0]?.title?.trim();
-  return core && point && core.length <= HEADLINE_MAX
-    ? { lead: core, turn: point }
-    : FALLBACK_HEADLINE;
+  // 译文正文才启用放宽后的拆句，中文期次里的英文原题保持原规则。
+  const translated =
+    locale !== 'zh' && Boolean(lead && (isLatinText(lead.introduction) || hasKana(lead.introduction)));
+  const derived = ((): CoverHeadline => {
+    if (copy && !translated) return copy.headline;
+    if (!lead) return fallback;
+    const core = resolveInfographic(lead)?.title ?? '';
+    const split = splitHeadline(core, translated) ?? splitHeadline(lead.title, translated);
+    if (split) return split;
+    const point = lead.key_points?.[0]?.title?.trim();
+    return core && point && core.length <= HEADLINE_MAX * (translated ? lengthScale(core) : 1)
+      ? { lead: core, turn: point }
+      : fallback;
+  })();
+  if (!override) return derived;
+  const pick = (value: unknown, base: string) => (typeof value === 'string' && value.trim() ? value : base);
+  return { lead: pick(override.lead, derived.lead), turn: pick(override.turn, derived.turn) };
 }
 
 /** 单行封面短句，去掉句末标点。 */
 export function coverPhrase(headline: CoverHeadline): string {
-  const gap = /[\u4e00-\u9fff，：；！？—]$/.test(headline.lead) ? '' : ' ';
+  const gap = /[\u3041-\u30fc\u4e00-\u9fff、。，：；！？」』—]$/.test(headline.lead) ? '' : ' ';
   return `${headline.lead}${gap}${headline.turn}`.replace(/[。！!？?]+$/, '');
 }
 
-export function resolveStoredCoverPhrase(issueId: string): string | null {
+export function resolveStoredCoverPhrase(issueId: string, extras?: { id: string } & IssueOverlayExtras): string | null {
   const copy = COVER_COPY[issueId];
+  const override = extras?.cover_copy?.headline;
+  if (typeof override?.lead === 'string' && override.lead.trim()) {
+    return coverPhrase({ lead: override.lead, turn: override.turn?.trim() || copy?.headline.turn || '' });
+  }
   return copy ? coverPhrase(copy.headline) : null;
 }
 
@@ -151,27 +180,31 @@ export function isSpecialIssue(
 
 export function specialBadgeLabel(
   issue: Pick<WeeklyIssue, 'is_special' | 'special_badge'>,
+  locale: Locale = 'zh',
 ): string | null {
   if (!isSpecialIssue(issue)) return null;
   const badge = issue.special_badge?.trim();
-  return badge || '跨年特刊';
+  return getI18n(locale).issueText(badge || '跨年特刊');
 }
 
 /** 期次名：普通周刊为「2026 年第 N 期」，特刊用刊名。 */
 export function formatIssueYearLabel(
   issue: Pick<WeeklyIssue, 'publish_date' | 'issue_number' | 'title' | 'is_special'>,
+  locale: Locale = 'zh',
 ): string {
-  if (isSpecialIssue(issue) && issue.title?.trim()) return issue.title.trim();
-  return `${issueYear(issue)} 年第 ${issue.issue_number} 期`;
+  const i18n = getI18n(locale);
+  if (isSpecialIssue(issue) && issue.title?.trim()) return i18n.issueText(issue.title.trim());
+  return i18n.issueYear(issueYear(issue), issue.issue_number);
 }
 
 export function formatIssueNavLabel(
   issue: Pick<WeeklyIssue, 'publish_date' | 'issue_number' | 'title' | 'is_special' | 'special_badge'>,
+  locale: Locale = 'zh',
 ): string {
   if (isSpecialIssue(issue)) {
-    return specialBadgeLabel(issue) ?? formatIssueYearLabel(issue);
+    return specialBadgeLabel(issue, locale) ?? formatIssueYearLabel(issue, locale);
   }
-  return `第 ${issue.issue_number} 期`;
+  return getI18n(locale).issue(issue.issue_number);
 }
 
 export interface CoverTheme {
@@ -182,9 +215,11 @@ export interface CoverTheme {
 
 /** 目录签每条都落到一篇文章；后台填写的主线按顺序对应重点精读。 */
 export function resolveCoverThemes(
-  issue: Pick<WeeklyIssue, 'id' | 'featured_article_ids' | 'reading_themes'>,
+  issue: Pick<WeeklyIssue, 'id' | 'featured_article_ids' | 'reading_themes'> & IssueOverlayExtras,
   articles: Article[],
+  locale: Locale = 'zh',
 ): CoverTheme[] {
+  const i18n = getI18n(locale);
   const featured = resolveFeaturedArticles(issue, articles);
   const stored = resolveReadingThemes(issue);
   if (stored.length > 0) {
@@ -198,8 +233,10 @@ export function resolveCoverThemes(
     });
   }
   return featured.map((article) => ({
-    title: COVER_COPY[issue.id]?.themes?.[article.id] ?? cleanTitle(article.title),
-    meta: `${CATEGORY_LABELS[article.category]} · ${article.published_at}`,
+    title:
+      issue.cover_copy?.themes?.[article.id]?.trim() ||
+      (COVER_COPY[issue.id]?.themes?.[article.id] ?? cleanTitle(article.title)),
+    meta: `${i18n.category(article.category)} · ${i18n.date(article.published_at)}`,
     articleId: article.id,
   }));
 }

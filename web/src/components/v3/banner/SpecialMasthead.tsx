@@ -1,3 +1,6 @@
+'use client';
+
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { MouseEvent } from 'react';
 import type { ResolvedBanner, SpecialChapter } from '@/lib/banner-core.mjs';
 import { ArrowDown } from '@/components/v3/V3Arrows';
@@ -83,9 +86,10 @@ export function MastheadIndex({
   chapters: SpecialChapter[];
   onJump: (event: MouseEvent<HTMLAnchorElement>, chapter: SpecialChapter) => void;
 }) {
+  const { t } = useI18n();
   if (chapters.length === 0) return null;
   return (
-    <nav className="mb-mast__index" aria-label="特刊目录">
+    <nav className="mb-mast__index" aria-label={t('特刊目录')}>
       {chapters.map((chapter) => (
         <a key={chapter.anchor} href={`#${chapter.anchor}`} onClick={(event) => onJump(event, chapter)}>
           <span>{chapter.label}</span>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/components/providers/I18nProvider';
 import type { ArticleAttachment } from '@/types';
 import { downloadToastLabel, usePublicToast } from '@/components/v2/PublicToast';
 import { IconDownload } from '@/components/v2/PublicIcons';
@@ -15,6 +16,8 @@ export function ArticleAttachmentDownload({
   size = 'small',
   block = false,
 }: ArticleAttachmentDownloadProps) {
+  const i18n = useI18n();
+  const { t } = i18n;
   const { showToast } = usePublicToast();
   return (
     <a
@@ -23,10 +26,10 @@ export function ArticleAttachmentDownload({
       download={attachment.original_name}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => showToast(downloadToastLabel(attachment.original_name))}
+      onClick={() => showToast(downloadToastLabel(attachment.original_name, i18n.locale))}
     >
       <IconDownload size={14} />
-      下载附件
+      {t('下载附件')}
     </a>
   );
 }

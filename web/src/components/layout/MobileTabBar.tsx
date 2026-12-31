@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/components/providers/I18nProvider';
 import Link from 'next/link';
 import {
   BookOutlined,
@@ -16,11 +17,12 @@ const TABS = [
   { key: '/archive', label: '归档', icon: FolderOutlined },
   { key: '/skills', label: '技能', icon: ThunderboltOutlined },
   { key: '/about', label: '关于', icon: InfoCircleOutlined },
-];
+] as const;
 
 export function MobileTabBar({ selectedKey }: { selectedKey: NavKey | null }) {
+  const { t } = useI18n();
   return (
-    <nav className="mobile-tab-bar v3-tabbar" aria-label="底部导航">
+    <nav className="mobile-tab-bar v3-tabbar" aria-label={t('底部导航')}>
       {TABS.map((tab) => {
         const active = tab.key === selectedKey;
         const Icon = tab.icon;
@@ -32,7 +34,7 @@ export function MobileTabBar({ selectedKey }: { selectedKey: NavKey | null }) {
             aria-current={active ? 'page' : undefined}
           >
             <Icon aria-hidden="true" />
-            <span>{tab.label}</span>
+            <span>{t(tab.label)}</span>
           </Link>
         );
       })}
