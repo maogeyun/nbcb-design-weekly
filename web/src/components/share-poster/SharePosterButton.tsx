@@ -8,10 +8,16 @@ import { SharePosterDialog } from './SharePosterDialog';
 
 interface SharePosterButtonProps {
   className?: string;
+  variant?: 'cover' | 'ghost';
   buildModel: (shareUrl: string) => SharePosterModel;
 }
 
-export function SharePosterButton({ className, buildModel }: SharePosterButtonProps) {
+const VARIANT_CLASS = {
+  cover: 'v2-btn v3-btn-line v3-btn-cover',
+  ghost: 'v2-btn v2-btn--ghost v2-btn--small',
+} as const;
+
+export function SharePosterButton({ className, variant = 'ghost', buildModel }: SharePosterButtonProps) {
   const { locale } = useI18n();
   const copy = SHARE_POSTER_COPY[locale];
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -60,17 +66,24 @@ export function SharePosterButton({ className, buildModel }: SharePosterButtonPr
       <button
         ref={buttonRef}
         type="button"
-        className={`v3-share-poster-btn${className ? ` ${className}` : ''}`}
+        className={`${VARIANT_CLASS[variant]} v3-share-poster-btn${className ? ` ${className}` : ''}`}
         data-share-poster-open=""
         onClick={openDialog}
       >
-        <svg className="v3-share-poster-btn__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path
-            d="M8 1.5v8M5 4.2 8 1.5l3 2.7M3.5 7.5H3A1.5 1.5 0 0 0 1.5 9v4A1.5 1.5 0 0 0 3 14.5h10A1.5 1.5 0 0 0 14.5 13V9A1.5 1.5 0 0 0 13 7.5h-.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-          />
+        <svg
+          className="v3-arrow v3-share-poster-btn__icon"
+          viewBox="0 0 16 16"
+          width="1em"
+          height="1em"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M8 1.5v8M5 4.2 8 1.5l3 2.7M3.5 7.5H3A1.5 1.5 0 0 0 1.5 9v4A1.5 1.5 0 0 0 3 14.5h10A1.5 1.5 0 0 0 14.5 13V9A1.5 1.5 0 0 0 13 7.5h-.5" />
         </svg>
         {copy.button}
       </button>

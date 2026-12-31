@@ -1,4 +1,4 @@
 :HL["/_next/static/css/359f40a1945be750.css","style"]
 :HL["/_next/static/css/0474572207cf0b5b.css","style"]
-:HL["/_next/static/css/baada000aa0210a4.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"article","param":null,"prefetchHints":0,"slots":{"children":{"name":"id","param":{"type":"d","key":"art-c706","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"AlcaOgzLX5YAzK7Yn6gWW"}
+:HL["/_next/static/css/36abca1f766b7928.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"article","param":null,"prefetchHints":0,"slots":{"children":{"name":"id","param":{"type":"d","key":"art-c706","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"K4BkfhktkuS-58GVFvf5I"}

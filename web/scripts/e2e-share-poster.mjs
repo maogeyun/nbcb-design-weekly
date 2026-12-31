@@ -24,6 +24,20 @@ const VIEWPORTS = [
   [375, 812],
 ];
 
+const ALIGN_PAGES = [
+  { name: 'home', route: '/', selector: '.v3-cover__actions', shot: 'home' },
+  { name: 'weekly', route: '/weekly/issue-7/', selector: '.v3-facts .v3-actions', shot: 'weekly' },
+  { name: 'article', route: '/article/art-c701/', selector: '.v2-article-hero__top .v3-actions', shot: 'article' },
+  { name: 'skill', route: '/skills/empathy-map/', selector: '.v3-skill-hero .v3-actions', shot: 'skill' },
+];
+
+const ALIGN_LOCALES = ['en', 'zh', 'ja'];
+const ALIGN_VIEWPORTS = [
+  [1440, 900],
+  [375, 812],
+];
+const ALIGN_TOLERANCE = 0.5;
+
 const errors = [];
 let passed = 0;
 
@@ -123,6 +137,71 @@ async function shot(page, filename) {
   await page.screenshot({ path: path.join(ARTIFACT_DIR, filename), fullPage: false });
 }
 
+function localeRoute(route, locale) {
+  if (locale === 'en') return route;
+  return `${route}${route.includes('?') ? '&' : '?'}lang=${locale}`;
+}
+
+function round1(value) {
+  return Math.round(value * 10) / 10;
+}
+
+async function measureActionGroup(page, selector) {
+  return page.evaluate((sel) => {
+    const root = document.querySelector(sel);
+    if (!root) return [];
+    return [...root.querySelectorAll(':scope > a.v2-btn, :scope > button.v2-btn')].map((node) => {
+      const rect = node.getBoundingClientRect();
+      return {
+        label: (node.textContent || '').replace(/\s+/g, ' ').trim(),
+        height: rect.height,
+        top: rect.top,
+        bottom: rect.bottom,
+        left: rect.left,
+        right: rect.right,
+      };
+    });
+  }, selector);
+}
+
+function clusterRows(buttons) {
+  const rows = [];
+  for (const button of buttons) {
+    const row = rows.find((items) => Math.abs(items[0].top - button.top) <= ALIGN_TOLERANCE);
+    if (row) row.push(button);
+    else rows.push([button]);
+  }
+  return rows;
+}
+
+function assertAligned(pageName, locale, width, buttons) {
+  assert.ok(buttons.length >= 2, `${pageName} ${locale} ${width}: expected >=2 action buttons, got ${buttons.length}`);
+  const heights = buttons.map((item) => item.height);
+  const heightDelta = Math.max(...heights) - Math.min(...heights);
+  assert.ok(
+    heightDelta <= ALIGN_TOLERANCE,
+    `${pageName} ${locale} ${width}: height delta ${heightDelta} > ${ALIGN_TOLERANCE} (${heights.map(round1).join(', ')})`,
+  );
+  for (const row of clusterRows(buttons)) {
+    const tops = row.map((item) => item.top);
+    const bottoms = row.map((item) => item.bottom);
+    const topDelta = Math.max(...tops) - Math.min(...tops);
+    const bottomDelta = Math.max(...bottoms) - Math.min(...bottoms);
+    assert.ok(topDelta <= ALIGN_TOLERANCE, `${pageName} ${locale} ${width}: top delta ${topDelta} > ${ALIGN_TOLERANCE}`);
+    assert.ok(bottomDelta <= ALIGN_TOLERANCE, `${pageName} ${locale} ${width}: bottom delta ${bottomDelta} > ${ALIGN_TOLERANCE}`);
+  }
+}
+
+function logHeightTable(rows) {
+  console.log('\n同组按钮高度表');
+  console.log('page | locale | width | buttons | heights | heightΔ | topΔ | bottomΔ');
+  for (const row of rows) {
+    console.log(
+      `${row.page} | ${row.locale} | ${row.width} | ${row.labels} | ${row.heights} | ${row.heightDelta} | ${row.topDelta} | ${row.bottomDelta}`,
+    );
+  }
+}
+
 try {
   for (const item of CASES) {
     const page = await open(1440, 900);
@@ -199,6 +278,48 @@ try {
     });
     await page.context().close();
   }
+
+  const heightRows = [];
+  for (const [width, height] of ALIGN_VIEWPORTS) {
+    for (const locale of ALIGN_LOCALES) {
+      for (const item of ALIGN_PAGES) {
+        const page = await open(width, height);
+        await check(`${item.name} ${locale} ${width} 同组按钮齐平`, async () => {
+          await page.goto(BASE_URL + localeRoute(item.route, locale), { waitUntil: 'networkidle' });
+          await ready(page, locale);
+          const group = page.locator(item.selector).first();
+          await group.waitFor({ state: 'visible' });
+          await group.scrollIntoViewIfNeeded();
+          await noOverflow(page, width);
+          const buttons = await measureActionGroup(page, item.selector);
+          assertAligned(item.name, locale, width, buttons);
+          const heights = buttons.map((button) => button.height);
+          const rows = clusterRows(buttons);
+          const topDelta = Math.max(
+            ...rows.map((row) => Math.max(...row.map((button) => button.top)) - Math.min(...row.map((button) => button.top))),
+          );
+          const bottomDelta = Math.max(
+            ...rows.map((row) => Math.max(...row.map((button) => button.bottom)) - Math.min(...row.map((button) => button.bottom))),
+          );
+          heightRows.push({
+            page: item.name,
+            locale,
+            width,
+            labels: buttons.map((button) => button.label).join(' / '),
+            heights: heights.map((value) => value.toFixed(2)).join(', '),
+            heightDelta: (Math.max(...heights) - Math.min(...heights)).toFixed(2),
+            topDelta: topDelta.toFixed(2),
+            bottomDelta: bottomDelta.toFixed(2),
+          });
+          if (locale === 'en' && (width === 1440 || width === 375)) {
+            await shot(page, `${item.shot}-${width}.png`);
+          }
+        });
+        await page.context().close();
+      }
+    }
+  }
+  logHeightTable(heightRows);
 
   assert.equal(errors.length, 0, errors.join('\n'));
   console.log(`\n${passed} checks passed`);
