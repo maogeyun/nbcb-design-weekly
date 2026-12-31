@@ -351,6 +351,12 @@ export const MESSAGES = {
   '徽章图鉴试戴': ['Badge wardrobe', 'バッジ図鑑'],
   '关闭徽章图鉴': ['Close badge wardrobe', 'バッジ図鑑を閉じる'],
   '恢复自动规则': ['Back to auto', '自動に戻す'],
+
+  /* ---------- 跨年 Logo 彩蛋 ---------- */
+  '跨年快乐 · 2027 继续留住好判断': [
+    'Happy 2027 · Keep your judgment sharp',
+    '2027年も、いい判断を誌面に。',
+  ],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type MessageKey = keyof typeof MESSAGES;

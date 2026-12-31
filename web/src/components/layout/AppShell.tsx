@@ -16,7 +16,8 @@ import { pad2, type ShellIssue, type ShellStats } from '@/lib/v3-editorial';
 import { CommandSearchPanel } from '@/components/search/CommandSearchPanel';
 import { PublicToastProvider, PublicToastViewport } from '@/components/v2/PublicToast';
 import { IconSearch } from '@/components/v2/PublicIcons';
-import { BrandIcon, PaperGrain } from '@/components/v3/PrintMarks';
+import { PaperGrain } from '@/components/v3/PrintMarks';
+import { Nye2027Brand } from '@/components/v3/Nye2027Brand';
 import { SpineBadgeStamp } from '@/components/v3/SpineBadgeStamp';
 import {
   getShortcutLabelServerSnapshot,
@@ -228,22 +229,7 @@ export function AppShell({
             <div className="pc-public-header-wrap">
               <div className="v3-container">
                 <header className="pc-public-header">
-                  <Link
-                    href="/"
-                    aria-label={siteName}
-                    className="pc-public-header__brand"
-                    suppressHydrationWarning
-                  >
-                    <BrandIcon size={36} />
-                    <span className="v3-brand-name">{siteName}</span>
-                    {locale === 'en' ? null : (
-                      <span className="v3-brand-en" aria-hidden="true">
-                        MOYU
-                        <br />
-                        WEEKLY
-                      </span>
-                    )}
-                  </Link>
+                  <Nye2027Brand siteName={siteName} locale={locale} isHome={isHome} />
                   <div className="v3-header__side">
                     <Suspense
                       fallback={<HeaderNav selectedKey={fallbackKey} skillCount={stats.skillCount} />}

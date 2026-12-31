@@ -651,10 +651,260 @@
 }
 
 .pc-public-shell .pc-public-header__brand {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+}
+
+.pc-public-shell .nye-2027-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  transform-origin: 50% 50%;
+}
+
+.pc-public-shell .nye-2027-hover {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  color: #3276F9;
+  font-family: "JetBrains Mono", var(--font-v3-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+
+.pc-public-shell .nye-2027-hover__star {
+  display: block;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pc-public-shell .pc-public-header__brand:hover .nye-2027-icon,
+  .pc-public-shell .pc-public-header__brand:focus-visible .nye-2027-icon {
+    animation: nye-2027-wobble 260ms ease-out 1 both;
+  }
+
+  .pc-public-shell .pc-public-header__brand:hover .nye-2027-hover,
+  .pc-public-shell .pc-public-header__brand:focus-visible .nye-2027-hover {
+    opacity: 1;
+    transition: opacity 160ms ease-out;
+  }
+}
+
+@keyframes nye-2027-wobble {
+  0% { transform: rotate(0deg); }
+  38% { transform: rotate(-6deg); }
+  72% { transform: rotate(6deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.pc-public-shell .pc-public-header__brand.is-nye-burst .nye-2027-icon {
+  animation: nye-2027-stamp 220ms ease-out 1 both;
+}
+
+@keyframes nye-2027-stamp {
+  0% {
+    transform: scale(0.92);
+    filter: drop-shadow(3px 3px 0 #1A47B8);
+  }
+  55% {
+    transform: scale(1.06);
+    filter: drop-shadow(3px 3px 0 #1A47B8);
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+
+.pc-public-shell .nye-2027-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.pc-public-shell .nye-2027-card {
+  position: fixed;
+  z-index: 61;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 14px 12px 12px;
+  border: 2px solid #14171F;
+  border-radius: 0;
+  background: #FAF9F6;
+  box-shadow: 4px 4px 0 #14171F;
+  color: #14171F;
+  font-family: var(--font-v3-sans);
+  text-align: left;
+  cursor: pointer;
+  animation: nye-2027-card-in 180ms ease-out 1 both;
+}
+
+.pc-public-shell .nye-2027-card.is-leaving {
+  animation: nye-2027-card-out 160ms ease-in 1 both;
+}
+
+.pc-public-shell .nye-2027-card__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #3276F9;
+}
+
+.pc-public-shell .nye-2027-card__cross {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+}
+
+.pc-public-shell .nye-2027-card__cross::before,
+.pc-public-shell .nye-2027-card__cross::after {
+  content: "";
+  position: absolute;
+  background: #14171F;
+}
+
+.pc-public-shell .nye-2027-card__cross::before {
+  left: 3px;
+  top: 0;
+  width: 1px;
+  height: 7px;
+}
+
+.pc-public-shell .nye-2027-card__cross::after {
+  left: 0;
+  top: 3px;
+  width: 7px;
+  height: 1px;
+}
+
+.pc-public-shell .nye-2027-card__cross--tl { top: 6px; left: 6px; }
+.pc-public-shell .nye-2027-card__cross--tr { top: 6px; right: 6px; }
+.pc-public-shell .nye-2027-card__cross--bl { bottom: 6px; left: 6px; }
+.pc-public-shell .nye-2027-card__cross--br { bottom: 6px; right: 6px; }
+
+.pc-public-shell .nye-2027-card__year {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 4.2em;
+  color: #14171F;
+  font-family: "JetBrains Mono", var(--font-v3-mono);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.pc-public-shell .nye-2027-card__flip {
+  position: relative;
+  display: inline-block;
+  width: 0.72em;
+  height: 1em;
+  overflow: hidden;
+}
+
+.pc-public-shell .nye-2027-card__digit {
+  display: block;
+  line-height: 1;
+}
+
+.pc-public-shell .nye-2027-card__digit--old {
+  animation: nye-2027-digit-out 420ms ease-in 1 both;
+}
+
+.pc-public-shell .nye-2027-card__digit--now {
+  color: #3276F9;
+}
+
+.pc-public-shell .nye-2027-card__flip .nye-2027-card__digit--now {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: nye-2027-digit-in 420ms ease-out 1 both;
+}
+
+.pc-public-shell .nye-2027-card.is-static .nye-2027-card__digit--now {
+  position: static;
+  animation: none;
+}
+
+.pc-public-shell .nye-2027-card__copy {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.pc-public-shell .nye-2027-card__stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: #3276F9;
+  color: #FFFFFF;
+}
+
+.pc-public-shell .nye-2027-card__octopus {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+@keyframes nye-2027-card-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes nye-2027-card-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes nye-2027-digit-out {
+  from { transform: translateY(0); }
+  to { transform: translateY(-110%); }
+}
+
+@keyframes nye-2027-digit-in {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+  .pc-public-shell .nye-2027-card {
+    left: 16px !important;
+    right: 16px;
+    width: auto !important;
+    max-width: none;
+  }
+
+  .pc-public-shell .nye-2027-card__copy {
+    font-size: 12px;
+  }
+
+  .pc-public-shell .nye-2027-hover { display: none; }
 }
 
 .pc-public-shell .pc-public-header__brand .v3-brand-icon {
@@ -3718,6 +3968,7 @@
   }
 
   .pc-public-shell .pc-public-header__brand { gap: 8px; min-height: 44px; }
+  .pc-public-shell .nye-2027-hover { display: none; }
   .pc-public-shell .pc-public-header__brand .v3-brand-icon { width: 26px; height: 26px; }
   .pc-public-shell .v3-brand-name { font-size: 18px; letter-spacing: 0; }
   .pc-public-shell .v3-brand-en,
@@ -5037,6 +5288,16 @@
   .pc-public-shell .v3-spine-badge,
   .pc-public-shell .v3-spine-badge *,
   .pc-public-shell .v3-spine__stamp.is-shaking .v3-spine-badge [data-part="octopus"] {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pc-public-shell .pc-public-header__brand:hover .nye-2027-icon,
+  .pc-public-shell .pc-public-header__brand:focus-visible .nye-2027-icon,
+  .pc-public-shell .pc-public-header__brand.is-nye-burst .nye-2027-icon,
+  .pc-public-shell .nye-2027-card,
+  .pc-public-shell .nye-2027-card__digit--old,
+  .pc-public-shell .nye-2027-card__digit--now {
     animation: none !important;
     transition: none !important;
   }
