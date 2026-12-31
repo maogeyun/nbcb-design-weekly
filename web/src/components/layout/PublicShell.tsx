@@ -3,6 +3,7 @@
 import { I18nProvider } from '@/components/providers/I18nProvider';
 import { usePathname } from 'next/navigation';
 import { OG_WECHAT_SRC } from '@/lib/seo';
+import type { ZhDocumentTitles } from '@/lib/i18n/zh-document-titles';
 import type { ShellStats } from '@/lib/v3-editorial';
 import { AppShell } from './AppShell';
 
@@ -10,10 +11,12 @@ export function PublicShell({
   children,
   stats,
   overlays,
+  zhTitles,
 }: {
   children: React.ReactNode;
   stats: ShellStats;
   overlays?: string[];
+  zhTitles?: ZhDocumentTitles;
 }) {
   const pathname = usePathname();
 
@@ -47,7 +50,7 @@ export function PublicShell({
         decoding="async"
         className="wechat-share-thumb"
       />
-      <I18nProvider overlays={overlays}>
+      <I18nProvider overlays={overlays} zhTitles={zhTitles}>
         <AppShell stats={stats}>{children}</AppShell>
       </I18nProvider>
     </>

@@ -14,6 +14,8 @@ import {
   withLocaleQuery,
   type Locale,
 } from '@/lib/i18n/locale';
+import { DEFAULT_EN_OVERLAY } from '@/lib/i18n/default-en-overlay';
+import type { ZhDocumentTitles } from '@/lib/i18n/zh-document-titles';
 import {
   EMPTY_OVERLAY,
   localizeArticle,
@@ -33,13 +35,16 @@ interface LocaleState {
   overlay: LocaleOverlay;
 }
 
-const SERVER_STATE: LocaleState = { locale: DEFAULT_LOCALE, overlay: EMPTY_OVERLAY };
+const SERVER_STATE: LocaleState = { locale: 'en', overlay: DEFAULT_EN_OVERLAY };
+const ADMIN_STATE: LocaleState = { locale: 'zh', overlay: EMPTY_OVERLAY };
+const EMPTY_ZH_TITLES: ZhDocumentTitles = { issues: {}, articles: {}, skills: {} };
 
 let state: LocaleState = SERVER_STATE;
 let initialized = false;
 /** 访客带着 ?lang= 进入时，站内跳转后继续保留。 */
 let keepQuery = false;
 let chosen = false;
+let zhTitles: ZhDocumentTitles = EMPTY_ZH_TITLES;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -51,6 +56,7 @@ function subscribe(listener: () => void) {
 
 const getSnapshot = () => state;
 const getServerSnapshot = () => SERVER_STATE;
+const getAdminSnapshot = () => ADMIN_STATE;
 
 function setState(next: LocaleState) {
   state = next;
@@ -79,10 +85,15 @@ function replaceSearch(search: string) {
   window.history.replaceState(window.history.state, '', `${pathname}${search}${hash}`);
 }
 
+function overlayFor(locale: Locale): LocaleOverlay {
+  if (locale === 'en') return DEFAULT_EN_OVERLAY;
+  return EMPTY_OVERLAY;
+}
+
 function applyLocale(locale: Locale) {
-  if (state.locale === locale) return;
-  setState({ locale, overlay: EMPTY_OVERLAY });
-  if (locale === DEFAULT_LOCALE) return;
+  if (state.locale === locale && (locale !== 'ja' || state.overlay !== EMPTY_OVERLAY)) return;
+  setState({ locale, overlay: overlayFor(locale) });
+  if (locale !== 'ja') return;
   void overlayLoader.loadAll(locale).then((overlay) => {
     if (state.locale === locale && overlay !== EMPTY_OVERLAY) setState({ locale, overlay });
   });
@@ -95,7 +106,6 @@ function initLocale(overlays: readonly string[]) {
   const resolved = resolveLocale({
     query: readLocaleQuery(window.location.search),
     stored: readStored(),
-    navigatorLanguage: navigator.language,
   });
   keepQuery = resolved.source === 'query';
   applyLocale(resolved.locale);
@@ -120,7 +130,7 @@ function followQuery() {
   }
 }
 
-function titleOverride(pathname: string, overlay: LocaleOverlay): string | null {
+function overlayTitle(pathname: string, overlay: LocaleOverlay): string | null {
   if (overlay === EMPTY_OVERLAY) return null;
   const match = /^\/(weekly|article|skills)\/([^/]+)$/.exec(normalizePathname(pathname));
   if (!match) return null;
@@ -134,7 +144,20 @@ function titleOverride(pathname: string, overlay: LocaleOverlay): string | null 
   return typeof value === 'string' && value.trim() ? value : null;
 }
 
-/** 构建期标题是中文。Next 在路由切换时会重写 <title>，这里持续跟随。 */
+function titleOverride(pathname: string, locale: Locale, overlay: LocaleOverlay): string | null {
+  const match = /^\/(weekly|article|skills)\/([^/]+)$/.exec(normalizePathname(pathname));
+  if (!match) return null;
+  const [, kind, id] = match;
+  if (locale === 'zh') {
+    const table = kind === 'weekly' ? zhTitles.issues : kind === 'article' ? zhTitles.articles : zhTitles.skills;
+    const value = table[id];
+    return typeof value === 'string' && value.trim() ? value : null;
+  }
+  if (locale === 'en') return overlayTitle(pathname, DEFAULT_EN_OVERLAY);
+  return overlayTitle(pathname, overlay);
+}
+
+/** 构建期标题是英文。Next 在路由切换时会重写 <title>，这里持续跟随。 */
 function useDocumentLocale(pathname: string) {
   const { locale, overlay } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -142,7 +165,7 @@ function useDocumentLocale(pathname: string) {
     document.documentElement.lang = HTML_LANG[locale];
     let source = document.title;
     let applied = source;
-    const override = titleOverride(pathname, overlay);
+    const override = titleOverride(pathname, locale, overlay);
     const sync = () => {
       if (document.title !== applied) source = document.title;
       applied = localizeDocumentTitle(source, locale, override);
@@ -172,11 +195,14 @@ const NO_OVERLAYS: readonly string[] = [];
 export function I18nProvider({
   children,
   overlays = NO_OVERLAYS,
+  zhTitles: titles = EMPTY_ZH_TITLES,
 }: {
   children: ReactNode;
   overlays?: readonly string[];
+  zhTitles?: ZhDocumentTitles;
 }) {
   const pathname = usePathname();
+  zhTitles = titles;
 
   useEffect(() => {
     initLocale(overlays);
@@ -200,8 +226,8 @@ function useLocaleState(): LocaleState {
   const scoped = useContext(I18nScope);
   return useSyncExternalStore(
     scoped ? subscribe : noopSubscribe,
-    scoped ? getSnapshot : getServerSnapshot,
-    getServerSnapshot,
+    scoped ? getSnapshot : getAdminSnapshot,
+    scoped ? getServerSnapshot : getAdminSnapshot,
   );
 }
 

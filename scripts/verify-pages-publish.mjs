@@ -141,7 +141,7 @@ function verifyLegacyMobileRedirects(root, redirects, errors) {
   }
 }
 
-const SITE_NAME = '摸鱼周刊';
+const SITE_NAME = 'Moyu Weekly';
 
 // 旧品牌词与旧暖橙色以转义/数值形式保存，避免校验脚本本身成为残留。
 const LEGACY_BRAND_WORDS = ['\u5b81\u6ce2\u94f6\u884c', '\u4f53\u9a8c\u8bbe\u8ba1\u4e2d\u5fc3', ['bank', 'of', ['nin', 'gbo'].join('')].join(' ')];
@@ -1235,8 +1235,8 @@ async function selfTest() {
     };
     const shareHtml = (extraHead = '', extraBody = '') =>
       `<!DOCTYPE html><html><head>` +
-      `<meta property="og:title" content="摸鱼周刊"/>` +
-      `<meta property="og:description" content="每周精选"/>` +
+      `<meta property="og:title" content="Moyu Weekly"/>` +
+      `<meta property="og:description" content="Weekly picks"/>` +
       `<meta property="og:image" content="${OG_IMAGE_ABS}"/>` +
       `<meta name="twitter:card" content="summary"/>` +
       `<meta name="twitter:image" content="${OG_IMAGE_ABS}"/>` +

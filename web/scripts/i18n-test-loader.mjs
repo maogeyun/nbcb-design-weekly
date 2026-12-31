@@ -12,7 +12,7 @@ const nodeRequire = createRequire(import.meta.url);
 const cache = new Map();
 
 function resolveFile(base) {
-  for (const candidate of [base, `${base}.ts`, `${base}.mjs`, path.join(base, 'index.ts')]) {
+  for (const candidate of [base, `${base}.ts`, `${base}.tsx`, `${base}.mjs`, `${base}.json`, path.join(base, 'index.ts')]) {
     if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
   }
   throw new Error(`找不到模块 ${base}`);
@@ -21,6 +21,11 @@ function resolveFile(base) {
 function loadFile(file) {
   const hit = cache.get(file);
   if (hit) return hit.exports;
+  if (file.endsWith('.json')) {
+    const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+    cache.set(file, { exports: json });
+    return json;
+  }
   const mod = { exports: {} };
   cache.set(file, mod);
   const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), {

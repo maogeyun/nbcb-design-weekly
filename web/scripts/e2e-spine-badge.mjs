@@ -44,6 +44,9 @@ async function open({ time = WEEKDAY, width = 1440, height = 900, ...rest } = {}
     locale: 'zh-CN',
     ...rest,
   });
+  await context.addInitScript(() => {
+    localStorage.setItem('moyu-locale', 'zh');
+  });
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(time));
   page.on('pageerror', (error) => errors.push(`${page.url()} ${error.message}`));
