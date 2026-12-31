@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120" fill="none"><g id="Mark / Registration-Badge">
+<g id="Frame">
+<path id="Vector" d="M52 46C52 53.732 45.732 60 38 60C30.268 60 24 53.732 24 46C24 38.268 30.268 32 38 32C45.732 32 52 38.268 52 46Z" stroke-width="1.2" stroke="#14171F" />
+<path id="Vector_2" d="M44 46C44 49.3137 41.3137 52 38 52C34.6863 52 32 49.3137 32 46C32 42.6863 34.6863 40 38 40C41.3137 40 44 42.6863 44 46Z" stroke-width="1.2" stroke="#3276F9" />
+<path id="Vector_3" d="M18 46H58" stroke="#14171F" />
+<path id="Vector_4" d="M38 26V66" stroke="#14171F" />
+<path id="Vector_5" d="M96 34H74V56H96V34Z" fill="#14171F" />
+<path id="Vector_6" d="M120 34H98V56H120V34Z" fill="#1A47B8" />
+<path id="Vector_7" d="M144 34H122V56H144V34Z" fill="#3276F9" />
+<path id="Vector_8" d="M168 34H146V56H168V34Z" fill="#E1EAFC" stroke="#1A47B8" />
+<path id="Vector_9" d="M20 86H180" stroke="#14171F" />
+<path id="Vector_10" d="M20 78V86M40 82V86M60 78V86M80 82V86M100 76V86M120 82V86M140 78V86M160 82V86M180 78V86" stroke="#14171F" />
+</g>
+</g>
+</svg>

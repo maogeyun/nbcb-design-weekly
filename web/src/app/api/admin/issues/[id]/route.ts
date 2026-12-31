@@ -8,6 +8,7 @@ import {
   removeArticleFromIssue,
   reorderIssueArticles,
   updateIssue,
+  validateIssueBannerPatch,
   validateIssuePublish,
 } from '@/lib/store';
 
@@ -35,11 +36,20 @@ export async function PATCH(
   }
   const { id } = await params;
   const body = await request.json();
+  const banner = validateIssueBannerPatch(id, body);
+  if (banner && banner.errors.length > 0) {
+    return NextResponse.json(
+      { error: banner.errors.join('；'), errors: banner.errors, warnings: banner.warnings },
+      { status: 400 },
+    );
+  }
   const issue = updateIssue(id, body);
   if (!issue) {
     return NextResponse.json({ error: '周刊不存在' }, { status: 404 });
   }
-  return NextResponse.json({ data: issue });
+  return NextResponse.json(
+    banner ? { data: issue, warnings: banner.warnings } : { data: issue },
+  );
 }
 
 export async function POST(

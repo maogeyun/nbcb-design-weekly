@@ -30,6 +30,7 @@ import {
   sanitizeRelatedSkillIds,
   sanitizeUedTakeaway,
 } from './optional-fields';
+import { validateBanner, withPublicBanner, type BannerValidation } from './banner-core.mjs';
 import type { FeedFetchResult } from './rss-crawler';
 import type {
   Article,
@@ -152,7 +153,7 @@ export function getLatestPublishedIssue(): IssueSummary | null {
   if (!issue) return null;
   const articles = getIssueArticles(issue);
   return {
-    ...issue,
+    ...withPublicBanner(issue),
     article_count: articles.length,
     category_counts: countByCategory(articles),
   };
@@ -167,7 +168,7 @@ export function getLatestPublishedIssueHomePreview(): IssueHomePreview | null {
     (a) => a.status === 'published',
   );
   return {
-    ...issue,
+    ...withPublicBanner(issue),
     article_count: articles.length,
     category_counts: countByCategory(articles),
     preview_articles: articles.slice(0, HOME_PREVIEW_ARTICLE_COUNT),
@@ -182,7 +183,7 @@ export function getPublishedIssues(): IssueSummary[] {
     .map((issue) => {
       const articles = getIssueArticles(issue);
       return {
-        ...issue,
+        ...withPublicBanner(issue),
         article_count: articles.length,
         category_counts: countByCategory(articles),
       };
@@ -215,7 +216,7 @@ export function getIssueById(id: string): IssueDetail | null {
     (a) => a.status === 'published',
   );
   return {
-    ...issue,
+    ...withPublicBanner(issue),
     articles,
     article_count: articles.length,
     category_counts: countByCategory(articles),
@@ -383,6 +384,21 @@ export function createIssue(): WeeklyIssue {
   return issue;
 }
 
+/** 校验合并后的 Banner 配置；补丁不涉及 Banner 时返回 null。传 null 表示清除。 */
+export function validateIssueBannerPatch(
+  id: string,
+  patch: Partial<Record<'publish_date' | 'banner_template' | 'banner_config', unknown>>,
+): BannerValidation | null {
+  const issue = data.issues.find((i) => i.id === id);
+  if (!issue || !('banner_template' in patch || 'banner_config' in patch)) return null;
+  return validateBanner({
+    ...issue,
+    publish_date: typeof patch.publish_date === 'string' ? patch.publish_date : issue.publish_date,
+    banner_template: 'banner_template' in patch ? patch.banner_template : issue.banner_template,
+    banner_config: 'banner_config' in patch ? patch.banner_config : issue.banner_config,
+  });
+}
+
 export function updateIssue(
   id: string,
   patch: Partial<
@@ -393,11 +409,20 @@ export function updateIssue(
       | 'cover_summary'
       | 'reading_themes'
       | 'featured_article_ids'
+      | 'banner_template'
+      | 'banner_config'
     >
   >,
 ): WeeklyIssue | null {
   const issue = data.issues.find((i) => i.id === id);
   if (!issue) return null;
+
+  const banner = validateIssueBannerPatch(id, patch);
+  if (banner && banner.errors.length > 0) return null;
+  if (banner) {
+    applyOptionalField(issue, 'banner_template', banner.template);
+    applyOptionalField(issue, 'banner_config', banner.config);
+  }
 
   if (patch.title !== undefined) issue.title = patch.title;
   if (patch.publish_date !== undefined) issue.publish_date = patch.publish_date;
@@ -829,6 +854,10 @@ export function validateIssuePublish(issueId: string): PublishValidation {
       warnings.push(`「${a.title}」引言字数 ${len}（建议 ${INTRO_MIN}-${INTRO_MAX}）`);
     }
   }
+
+  const banner = validateBanner(issue);
+  errors.push(...banner.errors.map((error) => `Banner：${error}`));
+  warnings.push(...banner.warnings.map((warning) => `Banner：${warning}`));
 
   return { ok: errors.length === 0, errors, warnings };
 }

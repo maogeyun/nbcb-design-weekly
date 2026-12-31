@@ -4,6 +4,7 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import zlib from 'zlib';
+import { validateBanner } from '../web/src/lib/banner-core.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_PATH = path.join(REPO_ROOT, 'publish.config.json');
@@ -407,6 +408,25 @@ function verifyStaticArrows(root, errors) {
   });
 }
 
+/** 旧快照可以没有 Banner 字段；有字段时必须合法，且首页数据与期次列表一致。 */
+function verifyBanners(root, issues, errors) {
+  for (const issue of issues) {
+    for (const error of validateBanner(issue).errors) {
+      push(errors, 'INVALID_BANNER', `期次 ${issue.id} Banner 配置无效: ${error}`);
+    }
+  }
+  const latestPath = path.join(root, 'static-data', 'latest-issue.json');
+  if (!fs.existsSync(latestPath)) return;
+  const latest = readJson(latestPath).data;
+  const listed = latest && issues.find((issue) => issue.id === latest.id);
+  if (!listed) return;
+  for (const key of ['banner_template', 'banner_config']) {
+    if (JSON.stringify(latest[key]) !== JSON.stringify(listed[key])) {
+      push(errors, 'INVALID_BANNER', `latest-issue.json 与 issues.json 的 ${key} 不一致`);
+    }
+  }
+}
+
 function verifyPublishDir(dir) {
   const errors = [];
   const resolved = path.resolve(dir);
@@ -476,6 +496,8 @@ function verifyPublishDir(dir) {
       push(errors, 'UNPUBLISHED', `文章 ${article.id} 状态为 ${article.status}，不能进入发布目录`);
     }
   }
+
+  verifyBanners(resolved, issues, errors);
 
   const issueIds = issues.map((issue) => issue.id);
   const articleIds = articles.map((article) => article.id);
@@ -979,6 +1001,38 @@ async function selfTest() {
     writeFixture(arrowRoot, 'index.html', `<a>${ne}</a>`);
     if (!verifyPublishDir(arrowRoot).errors.some((error) => error.code === 'EMOJI_ARROW')) {
       failures.push('发布目录校验应包含斜向箭头门禁');
+    }
+    const bannerRoot = path.join(temp, 'banner');
+    const bannerCodes = (issue, latest = issue) => {
+      writeJson(path.join(bannerRoot, 'static-data', 'latest-issue.json'), { data: latest });
+      const errors = [];
+      verifyBanners(bannerRoot, [issue], errors);
+      return errors.map((error) => error.code);
+    };
+    const bannerIssue = { id: 'issue-7', issue_number: 7, publish_date: '2026-12-31' };
+    const specialIssue = { ...bannerIssue, banner_template: 'special-2027', banner_config: { year: 2027 } };
+    if (bannerCodes(bannerIssue).length) failures.push('没有 Banner 字段的旧期次应通过');
+    if (bannerCodes(specialIssue).length) failures.push('合法的 Banner 配置应通过');
+    for (const alias of ['special', 'topic_ai', 'topic_system']) {
+      if (bannerCodes({ ...bannerIssue, banner_template: alias }).length) {
+        failures.push(`兼容写法 ${alias} 应通过`);
+      }
+    }
+    const guideIssue = (items) => ({
+      ...specialIssue,
+      editorial_retrospective: { title: '壹 · 回看' },
+      editorial_notes: { title: '贰 · 手记' },
+      banner_config: { year: 2027, card: { items } },
+    });
+    if (bannerCodes(guideIssue(['壹 回看 · 复盘', '贰 手记 · 来信'])).length) failures.push('按序对应板块的特刊导览应通过');
+    if (!bannerCodes(guideIssue(['贰 手记', '壹 回看'])).includes('INVALID_BANNER')) {
+      failures.push('与板块顺序不符的特刊导览应被拒绝');
+    }
+    if (!bannerCodes({ ...bannerIssue, banner_template: 'unknown' }).includes('INVALID_BANNER')) {
+      failures.push('未知 Banner 模板应被拒绝');
+    }
+    if (!bannerCodes(specialIssue, bannerIssue).includes('INVALID_BANNER')) {
+      failures.push('首页数据丢失 Banner 配置应被拒绝');
     }
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });

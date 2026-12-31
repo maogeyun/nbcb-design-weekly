@@ -38,6 +38,7 @@ import { CandidatePickerModal } from '@/components/admin/CandidatePickerModal';
 import { ArticleAttachmentEditor } from '@/components/admin/ArticleAttachmentEditor';
 import { ArticleV2FieldsEditor } from '@/components/admin/ArticleV2FieldsEditor';
 import { IntroductionEditor } from '@/components/admin/IntroductionEditor';
+import { IssueBannerEditor } from '@/components/admin/IssueBannerEditor';
 
 const { Title, Text, Link: TextLink } = Typography;
 const { TextArea } = Input;
@@ -465,6 +466,18 @@ export default function AdminIssueEditPage() {
         </div>
         <Button onClick={saveIssueMeta}>保存周刊信息</Button>
       </Space>
+
+      <IssueBannerEditor
+        key={issue.id}
+        issue={issue}
+        onSaved={(saved) =>
+          setIssue((current) =>
+            current
+              ? { ...current, banner_template: saved.banner_template, banner_config: saved.banner_config }
+              : current,
+          )
+        }
+      />
 
       <div
         style={{
