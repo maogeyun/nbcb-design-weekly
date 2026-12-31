@@ -1,6 +1,6 @@
 1:"$Sreact.fragment"
-2:I[3816,["756","static/chunks/756-d83598f614a506ae.js","772","static/chunks/772-b2886118de234e3a.js","112","static/chunks/112-2b76e43dced97a4b.js","195","static/chunks/195-e71f75e2d855f289.js","220","static/chunks/app/about/page-083573fa610c7c2a.js"],"AboutPageClient"]
+2:I[3134,["112","static/chunks/112-6f3e5e7e573cc14f.js","195","static/chunks/195-a1c88d50ccda9953.js","220","static/chunks/app/about/page-f0e31226bdbe3089.js"],"AboutPageClient"]
 3:I[484,[],"OutletBoundary"]
 4:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"latest":{"id":"issue-7","title":"摸鱼周刊 · 2027 跨年特刊","issue_number":7},"issueCount":7,"articleTotal":49,"skillCount":138}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"5Sqo7rrE1UzNhx8TsUxIf"}
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"issueCount":7,"articleTotal":49,"skillCount":138}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"Um37McQB0dUEIwL_-KGUE"}
 5:null

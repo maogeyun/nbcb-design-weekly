@@ -304,6 +304,22 @@ test('译文与源码不含 U+2196–2199', () => {
   }
 });
 
+test('关于页英日译文齐全且英文无汉字', () => {
+  const keys = Object.keys(ABOUT_I18N.zh);
+  for (const locale of ['en', 'ja']) {
+    assert.deepEqual(Object.keys(ABOUT_I18N[locale]).sort(), keys.slice().sort());
+  }
+  const flatten = (copy) => JSON.stringify({
+    ...copy,
+    leadSkills: copy.leadSkills(138),
+    publishItems: copy.publishItems(138),
+  });
+  assert.doesNotMatch(flatten(ABOUT_I18N.en), HAN);
+  assert.match(ABOUT_I18N.zh.copied, /已复制/);
+  assert.equal(ABOUT_I18N.en.copied, 'Copied');
+  assert.equal(ABOUT_I18N.ja.copied, 'コピー済み');
+});
+
 test('三语字栈，且 i18n.css 只作用于公开站', () => {
   const css = fs.readFileSync(path.join(SRC, 'app/i18n.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(css.includes('"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif'));

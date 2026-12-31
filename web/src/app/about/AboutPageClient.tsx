@@ -1,177 +1,149 @@
 'use client';
 
-import Link from 'next/link';
-import { useI18n, useLocaleOverlay } from '@/components/providers/I18nProvider';
-import { formatIssueLabel, padIssueNumber } from '@/lib/v2-content';
-import { SectionHead, TitleAside } from '@/components/v3/PrintMarks';
-import { ArrowRight } from '@/components/v3/V3Arrows';
+import { useI18n } from '@/components/providers/I18nProvider';
+import { ArrowUpRight } from '@/components/v3/V3Arrows';
+import { ABOUT_EMAIL } from '@/lib/i18n/about';
+import { AboutCopyButton } from './AboutCopyButton';
+import { AboutPoster } from './AboutPoster';
 
-const COLUMNS = [
-  { key: 'ui_design', tone: 'ui', en: 'Interface' },
-  { key: 'design_experience', tone: 'exp', en: 'Practice' },
-  { key: 'ai_frontier', tone: 'ai', en: 'Frontier' },
-] as const;
+const MAILTO = `mailto:${ABOUT_EMAIL}`;
+
+function SectionKicker({ index, title }: { index: string; title: string }) {
+  const { locale } = useI18n();
+  return (
+    <h2 className="v3-about-kicker">
+      <span>{index}</span>
+      {locale === 'en' ? null : <em lang="en">{title}</em>}
+    </h2>
+  );
+}
+
+function InboxBar({
+  label,
+  sendMail,
+  copyIdle,
+  copiedLabel,
+}: {
+  label: string;
+  sendMail: string;
+  copyIdle: string;
+  copiedLabel: string;
+}) {
+  return (
+    <div className="v3-about-inbox" data-about-inbox="hero">
+      <div className="v3-about-inbox__meta">
+        <p className="v3-about-inbox__label">{label}</p>
+        <a className="v3-about-inbox__email" href={MAILTO}>
+          {ABOUT_EMAIL}
+        </a>
+      </div>
+      <div className="v3-about-inbox__actions">
+        <a className="v2-btn v3-btn-ink" href={MAILTO}>
+          {sendMail}
+          <ArrowUpRight />
+        </a>
+        <AboutCopyButton idle={copyIdle} copiedLabel={copiedLabel} />
+      </div>
+    </div>
+  );
+}
 
 export function AboutPageClient({
-  latest,
   issueCount,
   articleTotal,
   skillCount,
 }: {
-  latest: { id: string; title: string; issue_number: number } | null;
   issueCount: number;
   articleTotal: number;
   skillCount: number;
 }) {
-  const i18n = useI18n();
-  const copy = i18n.about;
-  const overlay = useLocaleOverlay();
-  const translated = latest ? overlay.issues[latest.id]?.title : undefined;
-  const latestLabel = latest
-    ? formatIssueLabel(
-        typeof translated === 'string' && translated.trim() ? { ...latest, title: translated } : latest,
-        i18n.locale,
-      )
-    : '';
-  const steps = copy.steps(skillCount);
+  const copy = useI18n().about;
+  const publishItems = copy.publishItems(skillCount);
+  const scenes = copy.scenes.map((item) => ({
+    ...item,
+    desc: item.desc.replace('{n}', String(skillCount)),
+  }));
 
   return (
     <div className="v2-page v3-about">
-      <section className="v2-about-hero">
-        <div className="v3-about__intro">
-          <p className="v3-meta">COLOPHON / ABOUT MOYU WEEKLY</p>
-          <h1 className="v2-page-title">
-            {copy.title} <TitleAside en="About" />
-          </h1>
-          <p className="v2-page-desc">
-            {copy.intro}
+      <section className="v3-about-hero">
+        <div className="v3-about-hero__copy">
+          <p className="v3-about-hero__kicker">
+            <i aria-hidden="true" />
+            {copy.kicker}
           </p>
+          <h1 className="v3-about-hero__title">
+            <span>{copy.titleLead}</span>
+            <span>{copy.titleTurn}</span>
+          </h1>
+          <p className="v3-about-hero__lead">{copy.lead}</p>
+          <p className="v3-about-hero__lead">{copy.leadSkills(skillCount)}</p>
+          <InboxBar
+            label={copy.inboxLabel}
+            sendMail={copy.sendMail}
+            copyIdle={copy.copyEmail}
+            copiedLabel={copy.copied}
+          />
         </div>
-        <ol className="v3-about__steps">
-          {steps.map((step, index) => (
-            <li key={step.title}>
-              <span>{padIssueNumber(index + 1)}</span>
+        <AboutPoster copy={copy} issueCount={issueCount} articleTotal={articleTotal} skillCount={skillCount} />
+      </section>
+
+      <section className="v3-about-block">
+        <SectionKicker index={copy.publishIndex} title={copy.publishTitle} />
+        <div className="v3-about-publish">
+          {publishItems.map((item, index) => (
+            <article key={item.title}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="v3-about-block v3-about-criteria">
+        <SectionKicker index={copy.criteriaIndex} title={copy.criteriaTitle} />
+        <ol className="v3-about-principles">
+          {copy.criteria.map((item, index) => (
+            <li key={item.title}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
               <div>
-                <strong>{step.title}</strong>
-                <p>{step.desc}</p>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
               </div>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="v2-about-card">
-        <SectionHead
-          title={copy.sections}
-          en="Sections"
-          extra={<span className="v2-section-meta">{copy.sectionsMeta}</span>}
-        />
-        <div className="v2-about-columns">
-          {COLUMNS.map((column, index) => (
-            <Link
-              key={column.key}
-              href={`/archive?category=${column.key}`}
-              className={`v2-about-column v2-about-column--${column.tone}`}
-            >
-              <span className="v3-about-col__top">
-                <i aria-hidden="true" />
-                {padIssueNumber(index + 1)} / {column.en}
-              </span>
-              <strong>{i18n.category(column.key)}</strong>
-              <p>{copy.columns[column.key]}</p>
-              <span className="v2-about-column__more">{copy.columnLink(i18n.category(column.key))} <ArrowRight /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="v2-about-card">
-        <SectionHead title={copy.numbers} en="By the numbers" />
-        <div className="v2-stat-row v3-about-stats">
-          <div className="v2-stat-card">
-            <strong>{copy.issueStat(padIssueNumber(issueCount))}</strong>
-            <span>{copy.statIssues}</span>
-          </div>
-          <div className="v2-stat-card">
-            <strong>{articleTotal}</strong>
-            <span>{copy.statArticles}</span>
-          </div>
-          <div className="v2-stat-card">
-            <strong>{skillCount}</strong>
-            <span>{copy.statSkills}</span>
-          </div>
-          <div className="v2-stat-card">
-            <strong>{copy.cadence}</strong>
-            <span>{copy.cadenceLabel}</span>
-          </div>
-        </div>
-      </section>
-
-      <div className="v2-about-layout">
-        <section className="v2-about-card">
-          <SectionHead title={copy.sources} en="Sources" />
-          <p className="v2-page-desc">
-            {copy.sourcesIntro}
-          </p>
-          <table className="v2-source-grid v3-source-table">
-            <thead>
-              <tr>
-                {copy.sourceHead.map((label) => (
-                  <th scope="col" key={label}>
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {copy.sourceRows.map(([name, note], index) => (
-                <tr className="v2-source-card" key={name}>
-                  <td>{padIssueNumber(index + 1)}</td>
-                  <td>{name}</td>
-                  <td>{note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <aside className="v2-about-side">
-          <section className="v2-side-card">
-            <h2>{copy.publishing}</h2>
-            <div className="v2-meta-list">
-              {copy.publishingRows.map(([label, value]) => (
-                <div key={label}>
-                  <span>{label}</span>
-                  <span>{value}</span>
-                </div>
-              ))}
+      <section className="v3-about-block">
+        <SectionKicker index={copy.contactIndex} title={copy.contactTitle} />
+        <div className="v3-about-contact">
+          <div className="v3-about-contact__main">
+            <p className="v3-about-inbox__label">{copy.inboxSectionLabel}</p>
+            <i className="v3-about-contact__rule" aria-hidden="true" />
+            <a className="v3-about-contact__email" href={MAILTO}>
+              {ABOUT_EMAIL}
+            </a>
+            <p>{copy.contactBody}</p>
+            <div className="v3-about-inbox__actions">
+              <a className="v2-btn v3-btn-ink" href={MAILTO}>
+                {copy.sendMail}
+                <ArrowUpRight />
+              </a>
+              <AboutCopyButton idle={copy.copyEmailLong} copiedLabel={copy.copied} />
             </div>
-          </section>
-          <section className="v2-side-card v3-about-feedback">
-            <h2>{copy.feedback}</h2>
-            <p className="v2-page-desc">
-              {copy.feedbackIntro}
-            </p>
-            <Link href="/search" className="v2-about-feedback v3-text-link">
-              <span>{copy.feedbackLink}&nbsp;<ArrowRight /></span>
-            </Link>
-            {latest ? (
-              <Link href={`/weekly/${latest.id}`} className="v2-btn v2-btn--primary">
-                {copy.latest(latestLabel)}
-              </Link>
-            ) : null}
-            <Link href="/skills" className="v2-btn v2-btn--ghost">
-              {copy.explore(skillCount)}
-            </Link>
-          </section>
-        </aside>
-      </div>
-
-      <section className="v2-about-copyright">
-        <h2>{copy.copyright}</h2>
-        <p>
-          {copy.copyrightBody}
-        </p>
+          </div>
+          <ol className="v3-about-scenes">
+            {scenes.map((item, index) => (
+              <li key={item.title}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
     </div>
   );

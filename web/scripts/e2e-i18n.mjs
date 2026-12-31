@@ -296,6 +296,27 @@ async function main() {
           if (route === ZH_SKILL) {
             assert.ok((await page.locator('.pc-public-breadcrumb__nav').textContent()).includes(i18n.t('首页')));
           }
+          if (route === '/about/') {
+            const copy = i18n.about;
+            assert.equal(await page.locator('[data-about-skills]').textContent(), '138');
+            assert.equal(await page.locator('[data-about-issues]').textContent(), '07');
+            assert.equal(await page.locator('[data-about-articles]').textContent(), '49');
+            assert.ok((await page.locator('[data-about-inbox="hero"]').textContent()).includes('yunduan@mail.grokbot.com'));
+            assert.equal(await page.locator('[data-about-inbox="hero"] a[href="mailto:yunduan@mail.grokbot.com"]').count() >= 1, true);
+            const aboutText = await page.locator('.v3-about').textContent();
+            assert.doesNotMatch(aboutText, /[\u2196-\u2199]/);
+            if (locale === 'en') assert.doesNotMatch(aboutText, /[\u3400-\u9fff]/);
+            if (locale === 'ja') {
+              for (const leftover of ['编辑部手记', '发送邮件', '复制邮箱', '选稿口径', '已复制']) {
+                assert.equal(aboutText.includes(leftover), false, leftover);
+              }
+            }
+            assert.ok((await page.locator('footer').textContent()).includes('yunduan@mail.grokbot.com'));
+            if (width === 375 && height === 812) {
+              const box = await page.locator('[data-about-inbox="hero"]').boundingBox();
+              assert.ok(box && box.y >= 0 && box.y + box.height <= 812, `375 联络条未完整露出 ${JSON.stringify(box)}`);
+            }
+          }
         });
       }
 
@@ -430,6 +451,20 @@ async function main() {
       await admin.context().close();
     });
   }
+
+  console.log('[i18n] 关于页复制');
+  const aboutPage = await open({ stored: 'zh' });
+  await go(aboutPage, '/about/', 'zh');
+  await aboutPage.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await check('复制邮箱后显示已复制并恢复', async () => {
+    const heroCopy = aboutPage.locator('[data-about-inbox="hero"] .v3-about-copy');
+    await heroCopy.click();
+    await aboutPage.waitForFunction(() => document.querySelector('[data-about-inbox="hero"] .v3-about-copy')?.textContent?.includes('已复制'));
+    assert.equal(await aboutPage.locator('[data-about-inbox="hero"] [aria-live="polite"]').textContent(), '已复制');
+    await aboutPage.waitForTimeout(2100);
+    assert.ok((await heroCopy.textContent()).includes('复制邮箱'));
+  });
+  await aboutPage.context().close();
 
   await check('控制台无报错、无 hydration 警告', async () => assert.deepEqual(errors, []));
   if (ARTIFACT_DIR) await capture();

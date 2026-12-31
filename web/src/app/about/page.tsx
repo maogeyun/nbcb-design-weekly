@@ -10,11 +10,9 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   const issues = getPublishedIssues().filter((issue) => issue.status === 'published');
-  const latest = issues[0];
 
   return (
     <AboutPageClient
-      latest={latest ? { id: latest.id, title: latest.title, issue_number: latest.issue_number } : null}
       issueCount={issues.length}
       articleTotal={issues.reduce((sum, issue) => sum + issue.article_count, 0)}
       skillCount={getSkills().length}
