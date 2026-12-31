@@ -2739,23 +2739,28 @@
         "infographic": {
           "type": "checklist",
           "title": "NN/g 2026 年度十篇里的几条线索",
-          "caption": "榜单反映读者关注点，不等于行业结论。把 AI 拟人化是陷阱。",
+          "caption": "榜单反映读者关注点，不等于行业结论。",
+          "verbatim": true,
           "items": [
             {
-              "title": "流程被压缩",
-              "desc": "设计流程被压缩，但没有消失"
+              "title": "设计流程被压缩，但没有消失",
+              "desc": ""
             },
             {
-              "title": "产出变上下文",
-              "desc": "研究产出变成给 AI 的上下文"
+              "title": "研究产出变成给 AI 的上下文",
+              "desc": ""
             },
             {
-              "title": "工作更快",
-              "desc": "工作更快，从业者感受复杂"
+              "title": "工作更快，从业者感受复杂",
+              "desc": ""
             },
             {
-              "title": "模拟用户",
-              "desc": "模拟用户结论相同，差异更少"
+              "title": "模拟用户结论相同，差异更少",
+              "desc": ""
+            },
+            {
+              "title": "把 AI 拟人化是陷阱",
+              "desc": ""
             }
           ]
         },
@@ -2768,7 +2773,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -2803,22 +2809,23 @@
           "type": "flow",
           "title": "从年初判断回看 2026",
           "caption": "这是 1 月的判断，年底可以拿团队自己的经历逐条对照。",
+          "verbatim": true,
           "steps": [
             {
               "title": "就业市场趋稳",
-              "desc": "裁员冻结后开始稳定"
+              "desc": ""
             },
             {
-              "title": "AI走向疲劳",
-              "desc": "从业者和用户开始厌倦"
+              "title": "AI 从炒作走向疲劳",
+              "desc": ""
             },
             {
-              "title": "UI不再是差异点",
-              "desc": "界面更便宜，交互被代劳"
+              "title": "UI 不再是差异点",
+              "desc": ""
             },
             {
-              "title": "价值转向判断",
-              "desc": "深度思考更难被替代"
+              "title": "价值转向深度思考与判断",
+              "desc": ""
             }
           ]
         },
@@ -2831,7 +2838,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -2854,7 +2862,7 @@
             "summary": "十项都落在平均区间的人是零。"
           },
           {
-            "title": "单篇变好整体变像",
+            "title": "单篇变好，整体变像",
             "summary": "AI 辅助让个人产出更好，彼此却更相似。"
           },
           {
@@ -2866,6 +2874,7 @@
           "type": "compare",
           "title": "单篇更好，与整体更像",
           "caption": "判断 AI 输出时，除了和自己过去比，也要和同类产品比。",
+          "verbatim": true,
           "left": {
             "title": "从自己身上看",
             "items": [
@@ -2892,7 +2901,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -2906,8 +2916,8 @@
         "language": "en",
         "focus_tags": [
           "视觉风格",
-          "功能层",
-          "内容层"
+          "Liquid Glass",
+          "功能层"
         ],
         "key_points": [
           {
@@ -2919,7 +2929,7 @@
             "summary": "清晰、克制、层次，内容成为主角。"
           },
           {
-            "title": "限定使用层级",
+            "title": "Liquid Glass 限定层级",
             "summary": "用于控件和导航，不用于内容层。"
           }
         ],
@@ -2927,18 +2937,19 @@
           "type": "flow",
           "title": "iPhone 界面风格的三次转向",
           "caption": "每一轮变化都在重新划分界面装饰和内容之间的关系。",
+          "verbatim": true,
           "steps": [
             {
-              "title": "早期高光拟物",
-              "desc": "圆角反光多由系统加上"
+              "title": "早期高光与拟物",
+              "desc": ""
             },
             {
-              "title": "iOS 7 扁平化",
-              "desc": "清晰克制，内容成为主角"
+              "title": "2013 年 iOS 7 扁平化",
+              "desc": ""
             },
             {
-              "title": "液态玻璃",
-              "desc": "用于控件导航功能层"
+              "title": "2025 年 iOS 26 Liquid Glass",
+              "desc": ""
             }
           ]
         },
@@ -2951,7 +2962,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -2986,22 +2998,23 @@
           "type": "checklist",
           "title": "检查产品里的停留设计",
           "caption": "停留时长上升，不一定代表体验变好。",
+          "verbatim": true,
           "items": [
             {
-              "title": "自然停止点",
-              "desc": "信息流有没有自然的停止点"
+              "title": "信息流有没有自然的停止点",
+              "desc": ""
             },
             {
-              "title": "自动播放",
-              "desc": "自动播放是否默认开启"
+              "title": "自动播放是否默认开启",
+              "desc": ""
             },
             {
-              "title": "看见结尾",
-              "desc": "用户能否看到内容的结尾"
+              "title": "用户能否看到内容的结尾",
+              "desc": ""
             },
             {
-              "title": "核心指标",
-              "desc": "核心指标是否只看停留时长"
+              "title": "核心指标是否只看停留时长",
+              "desc": ""
             }
           ]
         },
@@ -3014,7 +3027,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -3028,7 +3042,7 @@
         "language": "en",
         "focus_tags": [
           "无障碍",
-          "生成代码",
+          "AI 生成代码",
           "规范前置"
         ],
         "key_points": [
@@ -3049,22 +3063,23 @@
           "type": "flow",
           "title": "把无障碍放进 AI 生成流程",
           "caption": "自动检测能发现一部分问题，不能代替键盘和读屏的实际使用。",
+          "verbatim": true,
           "steps": [
             {
               "title": "写明无障碍要求",
-              "desc": "写进提示词和项目规范"
+              "desc": ""
             },
             {
               "title": "生成代码",
-              "desc": "按要求生成页面或组件"
+              "desc": ""
             },
             {
-              "title": "检测加人工检查",
-              "desc": "自动检测不能代替实测"
+              "title": "自动检测加人工检查",
+              "desc": ""
             },
             {
               "title": "修复后再交付",
-              "desc": "不要因出码更快而跳过"
+              "desc": ""
             }
           ]
         },
@@ -3077,7 +3092,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -3112,17 +3128,13 @@
           "type": "architecture",
           "title": "按影响范围安排智能体的停顿",
           "caption": "确认框越少出现在小事上，出现在大事上时越容易被认真对待。",
+          "verbatim": true,
           "layers": [
             {
               "name": "低风险",
               "blocks": [
                 {
-                  "name": "直接执行",
-                  "note": "保留记录"
-                },
-                {
-                  "name": "一键撤销",
-                  "note": "可撤回操作"
+                  "name": "直接执行，保留记录和撤销"
                 }
               ]
             },
@@ -3130,12 +3142,7 @@
               "name": "中风险",
               "blocks": [
                 {
-                  "name": "差异预览",
-                  "note": "先看改动"
-                },
-                {
-                  "name": "批量确认",
-                  "note": "由用户确认"
+                  "name": "差异预览，批量确认"
                 }
               ]
             },
@@ -3143,12 +3150,7 @@
               "name": "高风险",
               "blocks": [
                 {
-                  "name": "资金发布",
-                  "note": "不可绕过"
-                },
-                {
-                  "name": "删除权限",
-                  "note": "硬性确认"
+                  "name": "不可绕过的确认关卡"
                 }
               ]
             }
@@ -3163,7 +3165,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -3182,7 +3185,7 @@
         ],
         "key_points": [
           {
-            "title": "需求多不等于岗多",
+            "title": "需求多不等于岗位多",
             "summary": "有设计需求，不等于要专门招设计师。"
           },
           {
@@ -3198,6 +3201,7 @@
           "type": "compare",
           "title": "75 分和 95 分，差别由谁来判断",
           "caption": "作者认为，企业的利润空间和设计的商业价值，决定了它愿不愿意为好设计付费。",
+          "verbatim": true,
           "left": {
             "title": "只看够不够用",
             "items": [
@@ -3207,7 +3211,7 @@
             ]
           },
           "right": {
-            "title": "设计本身是价值",
+            "title": "设计本身就是价值",
             "items": [
               "设计影响购买和品牌识别",
               "竞争对手都能做到 75 分",
@@ -3224,7 +3228,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -3259,12 +3264,13 @@
           "type": "compare",
           "title": "追工具，与练判断",
           "caption": "作者并不反对学新工具，而是反对把学工具本身当成目标。",
+          "verbatim": true,
           "left": {
             "title": "追工具",
             "items": [
               "新模型一出就想换",
               "担心落后而付费",
-              "工具闲置后不知用来做什么"
+              "工具闲置后不知道用来做什么"
             ]
           },
           "right": {
@@ -3285,7 +3291,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     },
     {
       "article": {
@@ -3304,7 +3311,7 @@
         ],
         "key_points": [
           {
-            "title": "推理漂亮不等于对",
+            "title": "推理漂亮不等于方向对",
             "summary": "方案无懈可击，也可能只是取悦多数人。"
           },
           {
@@ -3320,22 +3327,23 @@
           "type": "flow",
           "title": "用 AI 做决策前的顺序",
           "caption": "顺序反过来，容易被一个看起来很合理的平均答案带走。",
+          "verbatim": true,
           "steps": [
             {
-              "title": "收集整理信息",
-              "desc": "先让 AI 收集和整理"
+              "title": "让 AI 收集和整理信息",
+              "desc": ""
             },
             {
-              "title": "自己简化问题",
-              "desc": "把问题收成可判断的句子"
+              "title": "自己把问题简化",
+              "desc": ""
             },
             {
-              "title": "形成自己看法",
-              "desc": "先写下判断和理由"
+              "title": "形成自己的看法",
+              "desc": ""
             },
             {
-              "title": "再听取意见",
-              "desc": "再看 AI 和他人建议"
+              "title": "再听取 AI 和他人的意见",
+              "desc": ""
             }
           ]
         },
@@ -3348,7 +3356,8 @@
         "click_count": 0
       },
       "issue_number": 7,
-      "issue_id": "issue-7"
+      "issue_id": "issue-7",
+      "special_badge": "跨年特刊"
     }
   ],
   "skills": [

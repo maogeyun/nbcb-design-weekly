@@ -99,6 +99,7 @@ function sanitizeTitledDescList(
   input: unknown,
   min: number,
   max: number,
+  descOptional = false,
 ): Array<{ title: string; desc: string }> | undefined {
   if (!Array.isArray(input)) return undefined;
   const items: Array<{ title: string; desc: string }> = [];
@@ -107,7 +108,7 @@ function sanitizeTitledDescList(
     const record = item as { title?: unknown; desc?: unknown };
     const title = asTrimmedString(record.title);
     const desc = asTrimmedString(record.desc);
-    if (!title || !desc) continue;
+    if (!title || (!desc && !descOptional)) continue;
     items.push({ title, desc });
     if (items.length >= max) break;
   }
@@ -143,6 +144,7 @@ function sanitizeCompareSide(
 
 function sanitizeArchitectureLayers(
   input: unknown,
+  minBlocks = 2,
 ): ArticleInfographicArchitecture['layers'] | undefined {
   if (!Array.isArray(input)) return undefined;
   const layers: ArticleInfographicArchitecture['layers'] = [];
@@ -161,7 +163,7 @@ function sanitizeArchitectureLayers(
       blocks.push(note ? { name: blockName, note } : { name: blockName });
       if (blocks.length >= 4) break;
     }
-    if (blocks.length < 2) continue;
+    if (blocks.length < minBlocks) continue;
     layers.push({ name, blocks });
     if (layers.length >= 4) break;
   }
@@ -170,6 +172,15 @@ function sanitizeArchitectureLayers(
 
 export function sanitizeInfographic(
   input: unknown,
+): ArticleInfographic | undefined {
+  const verbatim = (input as { verbatim?: unknown } | null)?.verbatim === true;
+  const infographic = sanitizeInfographicBody(input, verbatim);
+  return infographic && verbatim ? { ...infographic, verbatim: true } : infographic;
+}
+
+function sanitizeInfographicBody(
+  input: unknown,
+  verbatim: boolean,
 ): ArticleInfographic | undefined {
   if (!input || typeof input !== 'object') return undefined;
   const record = input as {
@@ -189,7 +200,7 @@ export function sanitizeInfographic(
 
   switch (type) {
     case 'flow': {
-      const steps = sanitizeTitledDescList(record.steps, 3, 4);
+      const steps = sanitizeTitledDescList(record.steps, 3, 4, verbatim);
       if (!steps) return undefined;
       const infographic: ArticleInfographicFlow = { type: 'flow', title, steps };
       if (caption) infographic.caption = caption;
@@ -209,7 +220,7 @@ export function sanitizeInfographic(
       return infographic;
     }
     case 'checklist': {
-      const items = sanitizeTitledDescList(record.items, 4, 4);
+      const items = sanitizeTitledDescList(record.items, 4, verbatim ? 5 : 4, verbatim);
       if (!items) return undefined;
       const infographic: ArticleInfographicChecklist = {
         type: 'checklist',
@@ -220,7 +231,7 @@ export function sanitizeInfographic(
       return infographic;
     }
     case 'architecture': {
-      const layers = sanitizeArchitectureLayers(record.layers);
+      const layers = sanitizeArchitectureLayers(record.layers, verbatim ? 1 : 2);
       if (!layers) return undefined;
       const infographic: ArticleInfographicArchitecture = {
         type: 'architecture',

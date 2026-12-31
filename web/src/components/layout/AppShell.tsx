@@ -111,7 +111,9 @@ function Spine({ stats, path }: { stats: ShellStats; path: string }) {
 function HeaderIssue({ stats, path }: { stats: ShellStats; path: string }) {
   const issue = useCurrentIssue(stats, path);
   if (!issue) return null;
-  return <span className="v3-header__issue">NO.{pad2(issue.number)}</span>;
+  return (
+    <span className="v3-header__issue">{issue.special ? 'SP' : `NO.${pad2(issue.number)}`}</span>
+  );
 }
 
 export function AppShell({

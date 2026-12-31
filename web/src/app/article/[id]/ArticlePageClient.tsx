@@ -31,15 +31,18 @@ export function ArticlePageClient({
   issueId,
   issueNumber,
   issueTitle,
+  specialLabel,
   issueArticles,
 }: {
   article: Article;
   issueId: string;
   issueNumber: number;
   issueTitle: string;
+  specialLabel?: string;
   issueArticles: Article[];
 }) {
   const searchParams = useSearchParams();
+  const backLabel = specialLabel ? `返回${specialLabel}` : `返回第 ${issueNumber} 期`;
   const ctx = parseBreadcrumbContext(searchParams);
   const weeklyFrom =
     ctx.from === 'weekly' && ctx.weeklyFrom === 'archive'
@@ -231,7 +234,7 @@ export function ArticlePageClient({
           </Link>
         ) : (
           <Link href={issueHref}>
-            <span><ArrowLeft /> 返回第 {issueNumber} 期</span>
+            <span><ArrowLeft /> {backLabel}</span>
             <strong>{issueTitle}</strong>
           </Link>
         )}
@@ -253,7 +256,7 @@ export function ArticlePageClient({
             extra={
               prev ? (
                 <Link href={issueHref} className="v3-text-link">
-                  返回第 {issueNumber} 期<ArrowRight />
+                  {backLabel}<ArrowRight />
                 </Link>
               ) : null
             }
@@ -274,7 +277,7 @@ export function ArticlePageClient({
       {prev && relatedReading.length === 0 ? (
         <div>
           <Link href={issueHref} className="v2-btn v2-btn--ghost">
-            返回第 {issueNumber} 期
+            {backLabel}
           </Link>
         </div>
       ) : null}

@@ -764,6 +764,7 @@ export interface SearchResult {
   article: Article;
   issue_number: number;
   issue_id: string;
+  special_badge?: string;
 }
 
 export function listPublishedSearchHits(): SearchResult[] {
@@ -775,6 +776,7 @@ export function listPublishedSearchHits(): SearchResult[] {
         article,
         issue_number: issue.issue_number,
         issue_id: issue.id,
+        ...(issue.is_special ? { special_badge: issue.special_badge?.trim() || '跨年特刊' } : {}),
       });
     }
   }

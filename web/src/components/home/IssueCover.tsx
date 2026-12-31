@@ -43,11 +43,21 @@ const BANNER_ART = plateArtSrc(
   '16 14',
 );
 
-function PlateArt({ banner = false }: { banner?: boolean }) {
+/** 特刊移动版：章鱼缩小下移，给左上角单行标注留出纯色底。 */
+const SPECIAL_BANNER_ART = plateArtSrc(
+  [360, 160],
+  'xMaxYMid slice',
+  `${rings(290, 100, [70, 100, 130])}<path d="M290 -10V170M0 100H360" stroke-dasharray="3 5"/>`,
+  'translate(236 30) rotate(6 100 100) scale(0.23)',
+  '16 14',
+);
+
+function PlateArt({ banner = false, special = false }: { banner?: boolean; special?: boolean }) {
+  const art = banner ? (special ? SPECIAL_BANNER_ART : BANNER_ART) : PLATE_ART;
   return (
     <span
       className={`v3-plate__art${banner ? ' v3-plate__art--banner' : ''}`}
-      style={{ backgroundImage: `url("${banner ? BANNER_ART : PLATE_ART}")` }}
+      style={{ backgroundImage: `url("${art}")` }}
     />
   );
 }
@@ -75,7 +85,7 @@ export function IssueCover({
       <div className="v3-cover__copy">
         <div className="v3-cover__top v3-only-desk">
           <p className="v3-meta v3-cover__meta">
-            VOL.{number} / {issue.publish_date} / {pad2(issue.article_count)} ESSAYS
+            {special ? 'SP' : `VOL.${number}`} / {issue.publish_date} / {pad2(issue.article_count)} ESSAYS
           </p>
           <p className="v3-cover__kicker">
             <i aria-hidden="true" />
@@ -123,13 +133,14 @@ export function IssueCover({
       <div className={`v3-cover__art${themes.length === 0 ? ' v3-cover__art--solo' : ''}`}>
         <div className="v3-plate" aria-hidden="true">
           <PlateArt />
-          <PlateArt banner />
+          <PlateArt banner special={special} />
           <span className="v3-plate__grid" />
           <span className="v3-plate__label">
             {special ? (
               <>
-                <span>SPECIAL ED.</span>
-                <span>2027</span>
+                <span className="v3-only-desk">SPECIAL ED.</span>
+                <span className="v3-only-desk">2027</span>
+                <span className="v3-only-mob">SPECIAL ED. · 2027</span>
               </>
             ) : (
               <>
@@ -143,7 +154,7 @@ export function IssueCover({
           <aside className="v2-theme-panel v3-vellum" aria-label="本期阅读主线">
             <RegisterMarks />
             <div className="v3-vellum__head">
-              <h2>本期阅读主线 · ISSUE {number} INDEX</h2>
+              <h2>本期阅读主线 · {special ? 'SPECIAL EDITION INDEX' : `ISSUE ${number} INDEX`}</h2>
               <span className="v3-vellum__count v3-only-desk">{issue.article_count} 篇精读</span>
             </div>
             {themes.map((theme, index) => (

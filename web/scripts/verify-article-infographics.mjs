@@ -72,6 +72,13 @@ function checkProtected(article, baseline, source, errors) {
   }
 }
 
+// 特刊按原稿逐字入库，放宽字数与结构限制；其余期次沿用原规则。
+const VERBATIM_ISSUES = new Set(['issue-7']);
+const VERBATIM_MAX = 32;
+const isVerbatim = (article, source) =>
+  source === 'store.json' && VERBATIM_ISSUES.has(article.issue_id) && article.infographic?.verbatim === true;
+const limitFor = (article, source, max) => (isVerbatim(article, source) ? Math.max(max, VERBATIM_MAX) : max);
+
 function checkFocusTags(article, source, errors) {
   const tags = article.focus_tags;
   if (!Array.isArray(tags) || tags.length < 2 || tags.length > 4) {
@@ -79,7 +86,7 @@ function checkFocusTags(article, source, errors) {
     return;
   }
   for (const tag of tags) {
-    if (typeof tag !== 'string' || charLen(tag) === 0 || charLen(tag) > 8) {
+    if (typeof tag !== 'string' || charLen(tag) === 0 || charLen(tag) > limitFor(article, source, 8)) {
       fail(errors, `${source} ${article.id} focus_tags 单项须 ≤ 8 字：${tag}`);
     }
   }
@@ -92,7 +99,7 @@ function checkKeyPoints(article, source, errors) {
     return;
   }
   for (const point of points) {
-    if (!point || charLen(point.title) === 0 || charLen(point.title) > 12) {
+    if (!point || charLen(point.title) === 0 || charLen(point.title) > limitFor(article, source, 12)) {
       fail(errors, `${source} ${article.id} key_points.title 须 ≤ 12 字`);
     }
     if (!point || charLen(point.summary) === 0 || charLen(point.summary) > 36) {
@@ -115,6 +122,9 @@ function checkInfographic(article, source, errors) {
     fail(errors, `${source} ${article.id} infographic.title 不能为空`);
   }
 
+  const verbatim = isVerbatim(article, source);
+  const max = (limit) => limitFor(article, source, limit);
+
   switch (info.type) {
     case 'flow': {
       const steps = info.steps;
@@ -123,10 +133,10 @@ function checkInfographic(article, source, errors) {
         break;
       }
       for (const step of steps) {
-        if (charLen(step?.title) === 0 || charLen(step.title) > 10) {
+        if (charLen(step?.title) === 0 || charLen(step.title) > max(10)) {
           fail(errors, `${source} ${article.id} flow.step.title 须 ≤ 10 字`);
         }
-        if (charLen(step?.desc) === 0 || charLen(step.desc) > 24) {
+        if ((!verbatim && charLen(step?.desc) === 0) || charLen(step.desc) > 24) {
           fail(errors, `${source} ${article.id} flow.step.desc 须 ≤ 24 字`);
         }
       }
@@ -135,7 +145,7 @@ function checkInfographic(article, source, errors) {
     case 'compare': {
       for (const sideName of ['left', 'right']) {
         const side = info[sideName];
-        if (!side || charLen(side.title) === 0 || charLen(side.title) > 10) {
+        if (!side || charLen(side.title) === 0 || charLen(side.title) > max(10)) {
           fail(errors, `${source} ${article.id} compare.${sideName}.title 须 ≤ 10 字`);
         }
         const items = side?.items;
@@ -153,15 +163,15 @@ function checkInfographic(article, source, errors) {
     }
     case 'checklist': {
       const items = info.items;
-      if (!Array.isArray(items) || items.length !== 4) {
+      if (!Array.isArray(items) || (items.length !== 4 && !(verbatim && items.length === 5))) {
         fail(errors, `${source} ${article.id} checklist.items 须为 4 项`);
         break;
       }
       for (const item of items) {
-        if (charLen(item?.title) === 0 || charLen(item.title) > 12) {
+        if (charLen(item?.title) === 0 || charLen(item.title) > max(12)) {
           fail(errors, `${source} ${article.id} checklist.title 须 ≤ 12 字`);
         }
-        if (charLen(item?.desc) === 0 || charLen(item.desc) > 34) {
+        if ((!verbatim && charLen(item?.desc) === 0) || charLen(item.desc) > 34) {
           fail(errors, `${source} ${article.id} checklist.desc 须 ≤ 34 字`);
         }
       }
@@ -178,12 +188,12 @@ function checkInfographic(article, source, errors) {
           fail(errors, `${source} ${article.id} architecture.layer.name 须 ≤ 6 字`);
         }
         const blocks = layer?.blocks;
-        if (!Array.isArray(blocks) || blocks.length < 2 || blocks.length > 4) {
+        if (!Array.isArray(blocks) || blocks.length < (verbatim ? 1 : 2) || blocks.length > 4) {
           fail(errors, `${source} ${article.id} architecture.layer.blocks 须为 2–4 块`);
           continue;
         }
         for (const block of blocks) {
-          if (charLen(block?.name) === 0 || charLen(block.name) > 10) {
+          if (charLen(block?.name) === 0 || charLen(block.name) > max(10)) {
             fail(errors, `${source} ${article.id} architecture.block.name 须 ≤ 10 字`);
           }
           if (block?.note != null && charLen(block.note) > 16) {
@@ -333,7 +343,7 @@ function main() {
     }
   }
 
-  console.log('40 篇信息图分布统计：');
+  console.log(`${storePublished.length} 篇信息图分布统计：`);
   console.log(`  flow: ${distribution.flow}`);
   console.log(`  compare: ${distribution.compare}`);
   console.log(`  checklist: ${distribution.checklist}`);

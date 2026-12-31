@@ -269,7 +269,7 @@ function SearchContent() {
             }
           />
           <div className="v2-search-article-grid">
-            {visibleArticles.map(({ article, issue_number, issue_id }) => (
+            {visibleArticles.map(({ article, issue_number, issue_id, special_badge }) => (
               <Link
                 key={`${issue_id}-${article.id}`}
                 href={buildAppHref(`/article/${article.id}`, { from: 'search' })}
@@ -278,7 +278,7 @@ function SearchContent() {
                 <div className="v2-article-card__meta">
                   <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
                     <V2CategoryChip category={article.category} />
-                    <span>{issue_id === 'issue-7' ? '跨年特刊' : `第 ${issue_number} 期`}</span>
+                    <span>{special_badge ?? `第 ${issue_number} 期`}</span>
                   </span>
                   <span>{article.published_at}</span>
                 </div>

@@ -3970,7 +3970,7 @@
 
 .pc-public-shell .v3-review__grid {
   display: grid;
-  grid-template-columns: minmax(0, 55%) minmax(0, 45%);
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
   gap: 24px;
   align-items: start;
 }
@@ -4092,8 +4092,52 @@
   line-height: 20px;
 }
 
+.pc-public-shell .v3-review__threads-intro {
+  color: #333843;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.pc-public-shell .v3-thread__chip:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pc-public-shell .v3-thread__body {
+  margin-top: 6px;
+  color: #333843;
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.pc-public-shell .v3-thread__body[hidden] {
+  display: none;
+}
+
+.pc-public-shell .v3-thread__body a {
+  color: #1A47B8;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #3276F9;
+  text-underline-offset: 3px;
+}
+
+.pc-public-shell .v3-thread__toggle {
+  display: flex;
+  margin-top: 10px;
+  padding: 8px 0 0;
+  width: 100%;
+  border: 0;
+  border-top: 1px dashed #A9AEB6;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 .pc-public-shell .v3-special-essays {
-  margin-top: 48px;
+  margin-top: 16px;
   padding-top: 20px;
   border-top: 1.5px solid #14171F;
 }
@@ -4111,34 +4155,29 @@
 }
 
 .pc-public-shell .v3-notes {
-  margin-top: 48px;
+  margin-top: 16px;
   padding-top: 24px;
   border-top: 1.5px solid #14171F;
 }
 
 .pc-public-shell .v3-notes__sheet {
-  position: relative;
-  padding: 24px 22px 0;
   border: 1px dashed #1A47B8;
   background: #E1EAFC;
 }
 
-.pc-public-shell .v3-notes__crop {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 18px;
-  height: 18px;
-  border-bottom: 1px solid #1A47B8;
-  border-left: 1px solid #1A47B8;
-  background: #F4F3EF;
+/* 四角十字都落在浅蓝底上，避开下方墨黑收口条。 */
+.pc-public-shell .v3-notes__inner {
+  position: relative;
+  padding: 24px 22px;
 }
 
 .pc-public-shell .v3-notes__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin: 18px 0;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .pc-public-shell .v3-notes__card {
@@ -4176,14 +4215,49 @@
   line-height: 1.7;
 }
 
+.pc-public-shell .v3-notes__skills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 16px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
 .pc-public-shell .v3-notes__skill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: auto;
-  align-self: flex-end;
   color: #1A47B8;
   font-size: 13px;
+}
+
+.pc-public-shell .v3-notes__skill:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pc-public-shell .v3-notes__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding: 14px 20px;
+  border: 1px solid #C7C9CC;
+  background: #FAF9F6;
+}
+
+.pc-public-shell .v3-notes__extra strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.pc-public-shell .v3-notes__extra .v3-notes__skills {
+  margin: 0 0 0 auto;
+  padding-top: 0;
 }
 
 .pc-public-shell .v3-notes__bar {
@@ -4191,7 +4265,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin: 0 -22px;
   padding: 16px 22px;
   background: #14171F;
   color: #FAF9F6;
@@ -4213,6 +4286,19 @@
   color: #FAF9F6;
   font-size: 13px;
   white-space: nowrap;
+}
+
+.pc-public-shell .v3-infographic--verbatim .v2-infographic-flow__step.is-last {
+  flex-grow: 1;
+}
+
+.pc-public-shell .v3-infographic--verbatim .v2-infographic-check__item:nth-last-child(2):nth-child(even) {
+  border-bottom: 1px dashed var(--v3-rule-dashed);
+}
+
+.pc-public-shell .v3-infographic--verbatim .v2-infographic-arch__block {
+  display: flex;
+  align-items: center;
 }
 
 @media (max-width: 900px) {
@@ -4240,8 +4326,25 @@
     font-size: 12px;
   }
 
+  .pc-public-shell .v3-notes__inner {
+    padding: 22px 14px;
+  }
+
+  .pc-public-shell .v3-thread__toggle {
+    min-height: 36px;
+  }
+
   .pc-public-shell .v3-notes__bar {
     flex-direction: column;
     align-items: stretch;
+    padding: 16px 14px;
   }
+
+  .pc-public-shell .v3-notes__cta {
+    justify-content: center;
+  }
+}
+
+.pc-public-shell .v3-infographic--verbatim .v2-infographic-flow__card strong {
+  text-wrap: balance;
 }

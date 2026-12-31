@@ -46,6 +46,7 @@ function resolveArticleBreadcrumbs(
   issueNumber: number,
   issueId: string,
   title: string,
+  issueLabel?: string,
 ): BreadcrumbItem[] {
   const titleCrumb: BreadcrumbItem = {
     label: truncateBreadcrumbLabel(title),
@@ -58,7 +59,7 @@ function resolveArticleBreadcrumbs(
 
   const weeklyFrom = ctx.weeklyFrom ?? (ctx.from === 'archive' ? 'archive' : 'home');
   const issueCrumb: BreadcrumbItem = {
-    label: `第 ${issueNumber} 期`,
+    label: issueLabel?.trim() || `第 ${issueNumber} 期`,
     href: buildAppHref(`/weekly/${issueId}`, {
       from: weeklyFrom === 'archive' ? 'archive' : 'home',
     }),
@@ -128,7 +129,7 @@ export function resolveBreadcrumbs({
     if (issueNumber == null || !issueId || !title) {
       return null;
     }
-    return resolveArticleBreadcrumbs(ctx, issueNumber, issueId, title);
+    return resolveArticleBreadcrumbs(ctx, issueNumber, issueId, title, pageData?.issueLabel);
   }
 
   return null;

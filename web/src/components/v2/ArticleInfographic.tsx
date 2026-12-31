@@ -43,7 +43,7 @@ function FlowInfographic({
             <span className="v2-infographic-flow__index">STEP {pad2(index + 1)}</span>
             <div className="v3-flow__text">
               <strong>{step.title}</strong>
-              <p>{step.desc}</p>
+              {step.desc ? <p>{step.desc}</p> : null}
             </div>
           </article>
           {index < data.steps.length - 1 ? <FlowArrow /> : null}
@@ -95,7 +95,7 @@ function ChecklistInfographic({
               <span className="v3-check__index">{pad2(index + 1)}</span>
               {item.title}
             </strong>
-            <p>{item.desc}</p>
+            {item.desc ? <p>{item.desc}</p> : null}
           </div>
         </li>
       ))}
@@ -157,7 +157,9 @@ function renderInfographicBody(data: ArticleInfographicData) {
 
 export function ArticleInfographic({ data }: { data: ArticleInfographicData }) {
   return (
-    <section className="v2-infographic" aria-label={data.title} data-infographic={data.type}>
+    <section
+      className={`v2-infographic${data.verbatim ? ' v3-infographic--verbatim' : ''}`}
+      aria-label={data.title} data-infographic={data.type}>
       <RegisterMarks />
       <div className="v2-infographic__head">
         <h2>

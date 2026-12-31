@@ -122,6 +122,13 @@ export function WeeklyPageClient({
     0,
   );
   const special = isSpecialIssue(issue);
+  const sections = (issue.special_sections ?? []).map((section) => ({
+    ...section,
+    articles: filtered.filter((article) => section.article_ids.includes(article.id)),
+  }));
+  const grouped = new Set(sections.flatMap((section) => section.article_ids));
+  // 后台后来加入、未归入分区的文章也要出现在「全部」里。
+  const ungrouped = filtered.filter((article) => !grouped.has(article.id));
 
   return (
     <div className="v2-page v3-weekly">
@@ -131,7 +138,7 @@ export function WeeklyPageClient({
             <i aria-hidden="true" />
             {special ? <SpecialBadge issue={issue} variant="detail" /> : <b>ISSUE NO.{pad2(issue.issue_number)}</b>}
             {special ? (
-              <span>10 篇新选文 · 2026 年度回顾</span>
+              <span>{issue.article_count} 篇新选文 · 2026 年度回顾</span>
             ) : (
               <span>· {issue.publish_date} 发布</span>
             )}
@@ -194,7 +201,7 @@ export function WeeklyPageClient({
 
       {special ? (
         <div className="v3-special-essays">
-          <SectionHead title="本期 10 篇新选文" en="NEW ESSAYS" />
+          <SectionHead title={`本期 ${issue.article_count} 篇新选文`} en="NEW ESSAYS" />
         </div>
       ) : null}
 
@@ -235,18 +242,20 @@ export function WeeklyPageClient({
         </div>
       ) : !category && (issue.special_sections?.length ?? 0) > 0 ? (
         <div className="v3-special-sections" key="sections">
-          {issue.special_sections?.map((section) => {
-            const sectionArticles = filtered.filter((article) =>
-              section.article_ids.includes(article.id),
-            );
-            if (sectionArticles.length === 0) return null;
-            return (
+          {sections.map((section) =>
+            section.articles.length === 0 ? null : (
               <section key={section.id} className="v3-special-section">
                 <h2 className="v3-special-section__title">{section.title}</h2>
-                <ArticleGrid articles={sectionArticles} issue={issue} weeklyFrom={weeklyFrom} />
+                <ArticleGrid articles={section.articles} issue={issue} weeklyFrom={weeklyFrom} />
               </section>
-            );
-          })}
+            ),
+          )}
+          {ungrouped.length > 0 ? (
+            <section className="v3-special-section">
+              <h2 className="v3-special-section__title">其他文章</h2>
+              <ArticleGrid articles={ungrouped} issue={issue} weeklyFrom={weeklyFrom} />
+            </section>
+          ) : null}
         </div>
       ) : (
         <ArticleGrid

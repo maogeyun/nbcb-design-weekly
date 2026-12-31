@@ -16,6 +16,7 @@ interface FeaturedArticlesSectionProps {
   issueNumber: number;
   issueArticleCount: number;
   articles: Article[];
+  special?: boolean;
 }
 
 function SecondaryReading({
@@ -71,6 +72,7 @@ export function FeaturedArticlesSection({
   issueNumber,
   issueArticleCount,
   articles,
+  special = false,
 }: FeaturedArticlesSectionProps) {
   if (articles.length === 0) return null;
   const [lead, ...rest] = articles;
@@ -82,12 +84,17 @@ export function FeaturedArticlesSection({
         en="Selected readings"
         extra={
           <Link href={buildAppHref(`/weekly/${issueId}`, { from: 'home' })} className="v3-text-link v3-meta">
-            VOL.{pad2(issueNumber)} · 共 {issueArticleCount} 篇深度导读
+            {special ? 'SP' : `VOL.${pad2(issueNumber)}`} · 共 {issueArticleCount} 篇深度导读
           </Link>
         }
       />
       <div className={`v2-featured-grid v3-spread${rest.length === 0 ? ' v3-spread--solo' : ''}`}>
-        <FeaturedLeadCard article={lead} issueId={issueId} issueNumber={issueNumber} />
+        <FeaturedLeadCard
+          article={lead}
+          issueId={issueId}
+          issueNumber={issueNumber}
+          special={special}
+        />
         {rest.length > 0 ? (
           <div className="v2-featured-stack v3-spread__side" data-featured-stack="true">
             {rest.map((article, index) => (

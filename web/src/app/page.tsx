@@ -5,6 +5,7 @@ import type { ArticleCategory, IssueHomePreview, Skill } from '@/types';
 import { CATEGORY_LABELS, CATEGORY_ORDER, SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
 import { fetchLatestIssuePreview, fetchSkillsList } from '@/lib/public-data-client';
 import { buildAppHref } from '@/lib/app-link';
+import { isSpecialIssue } from '@/lib/v3-editorial';
 import { SectionHead } from '@/components/v3/PrintMarks';
 import {
   resolveFeaturedArticles,
@@ -85,6 +86,7 @@ export default function HomePage() {
         issueNumber={latest.issue_number}
         issueArticleCount={latest.article_count}
         articles={featured}
+        special={isSpecialIssue(latest)}
       />
 
       <section className="v3-more">

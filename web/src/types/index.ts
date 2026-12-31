@@ -54,11 +54,15 @@ export interface ArticleInfographicArchitecture {
   }>;
 }
 
-export type ArticleInfographic =
+export type ArticleInfographic = (
   | ArticleInfographicFlow
   | ArticleInfographicCompare
   | ArticleInfographicChecklist
-  | ArticleInfographicArchitecture;
+  | ArticleInfographicArchitecture
+) & {
+  /** 按原稿逐字保留：允许省略 desc、清单 5 项、每层 1 块；缺省时沿用常规校验 */
+  verbatim?: boolean;
+};
 
 export interface Article {
   id: string;
@@ -102,35 +106,59 @@ export interface EditorialRetrospectiveIssue {
   issue_id: string;
   number: string;
   theme: string;
+  /** 以下为原稿表格的原始取值 */
+  source_label?: string;
+  publish_date?: string;
+  article_count?: number;
+}
+
+/** 原稿正文里的链接与站内文章的对应关系 */
+export interface EditorialSourceLink extends EditorialLink {
+  original_url: string;
 }
 
 export interface EditorialRetrospectiveThread {
   code: string;
   title: string;
+  source_title?: string;
+  /** 收起时展示的短述与链接 */
   summary: string;
   links: EditorialLink[];
+  /** 原稿全文（Markdown 链接写法）；有值时可展开阅读 */
+  body?: string;
+  source_links?: EditorialSourceLink[];
 }
 
 export interface EditorialRetrospective {
   kicker: string;
   title: string;
+  source_title?: string;
   intro: string;
   issues: EditorialRetrospectiveIssue[];
+  threads_intro?: string;
   threads: EditorialRetrospectiveThread[];
+}
+
+export interface EditorialSkillRef {
+  id: string;
+  label: string;
 }
 
 export interface EditorialNotesQuestion {
   title: string;
   body: string;
-  skill_id: string;
-  skill_label: string;
+  skills: EditorialSkillRef[];
 }
 
 export interface EditorialNotes {
   kicker: string;
   title: string;
+  source_title?: string;
   intro: string;
   questions: EditorialNotesQuestion[];
+  skills_intro?: string;
+  /** 不属于单个问题的对照技能 */
+  extra_skills?: Array<{ title: string; skills: EditorialSkillRef[] }>;
   footer: string;
 }
 
