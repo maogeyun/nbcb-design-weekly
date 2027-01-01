@@ -159,11 +159,45 @@
 }
 
 .share-poster-dialog__hint,
-.share-poster-dialog__error {
+.share-poster-dialog__error,
+.share-poster-dialog__banner {
   margin: 12px 16px 0;
   color: #4b505b;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.share-poster-dialog__banner {
+  padding: 10px 12px;
+  border: 1px solid #1a47b8;
+  background: #e1eafc;
+  color: #14171f;
+  font-weight: 600;
+}
+
+.share-poster-dialog__stage[data-poster-highlight='true'] {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.share-poster-dialog__stage[data-poster-highlight='true'] .share-poster-dialog__image {
+  border-color: #3276f9;
+  outline: 3px solid #3276f9;
+  outline-offset: 3px;
+  animation: share-poster-highlight 1.8s ease-out;
+}
+
+@keyframes share-poster-highlight {
+  0%,
+  100% {
+    outline-color: #3276f9;
+  }
+  35% {
+    outline-color: #1a47b8;
+  }
+  70% {
+    outline-color: #3276f9;
+  }
 }
 
 .share-poster-dialog__error {
@@ -213,6 +247,11 @@
 .share-poster-dialog__download:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.share-poster-dialog__download[data-poster-action='wechat'] {
+  border-color: #1a47b8;
+  background: #1a47b8;
 }
 
 .share-poster-dialog__copy {
@@ -277,7 +316,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .share-poster-skeleton i {
+  .share-poster-skeleton i,
+  .share-poster-dialog__stage[data-poster-highlight='true'] .share-poster-dialog__image {
     animation: none;
   }
 }

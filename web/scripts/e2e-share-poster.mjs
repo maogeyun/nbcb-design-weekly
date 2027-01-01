@@ -38,6 +38,28 @@ const ALIGN_VIEWPORTS = [
 ];
 const ALIGN_TOLERANCE = 0.5;
 
+const IPHONE_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
+const WECHAT_UA = `${IPHONE_UA} MicroMessenger/8.0.49`;
+
+const SHARE_COPY = {
+  en: {
+    wechatSave: 'Press and hold the poster above to save it to Photos or send it to friends',
+    downloadStarted: 'Download started',
+    mobileDownloadHint: "If the download didn't appear, press and hold the poster above to save it",
+  },
+  zh: {
+    wechatSave: '长按上方海报即可保存相册或转发好友',
+    downloadStarted: '已开始下载',
+    mobileDownloadHint: '若未弹出下载，可长按上方海报保存',
+  },
+  ja: {
+    wechatSave: '上のポスターを長押しすると、写真への保存や友だちへの送信ができます',
+    downloadStarted: 'ダウンロードを開始しました',
+    mobileDownloadHint: 'ダウンロードが表示されない場合は、上のポスターを長押しして保存できます',
+  },
+};
+
 const errors = [];
 let passed = 0;
 
@@ -71,22 +93,65 @@ function attach(page) {
   });
 }
 
-async function open(width, height) {
+async function open(width, height, extras = {}) {
   const mobile = width < 1024;
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 1,
     timezoneId: 'Asia/Shanghai',
     locale: 'en-US',
-    isMobile: mobile,
-    hasTouch: mobile,
+    isMobile: extras.isMobile ?? mobile,
+    hasTouch: extras.hasTouch ?? mobile,
     permissions: ['clipboard-read', 'clipboard-write'],
     acceptDownloads: true,
+    ...(extras.userAgent ? { userAgent: extras.userAgent } : {}),
   });
+  if (extras.initScript) await context.addInitScript(extras.initScript);
   context.setDefaultTimeout(15000);
   const page = await context.newPage();
   attach(page);
   return page;
+}
+
+function shareInitScript(mode) {
+  return `(() => {
+    window.__posterShareCalls = [];
+    window.__posterDownloads = 0;
+    const originalClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function patchedClick() {
+      if (this.download) window.__posterDownloads += 1;
+      return originalClick.apply(this, arguments);
+    };
+    const canShare = function canShare(data) {
+      return Boolean(data && Array.isArray(data.files) && data.files.length > 0);
+    };
+    const share = async function share(data) {
+      window.__posterShareCalls.push({
+        fileCount: Array.isArray(data && data.files) ? data.files.length : 0,
+        name: data && data.files && data.files[0] ? data.files[0].name : '',
+        type: data && data.files && data.files[0] ? data.files[0].type : '',
+        size: data && data.files && data.files[0] ? data.files[0].size : 0,
+        title: data && data.title ? data.title : '',
+      });
+      ${mode === 'abort' ? "const error = new Error('cancelled'); error.name = 'AbortError'; throw error;" : ''}
+      ${mode === 'fail' ? "throw new Error('share-failed');" : ''}
+    };
+    Object.defineProperty(Navigator.prototype, 'canShare', { configurable: true, writable: true, value: canShare });
+    Object.defineProperty(Navigator.prototype, 'share', { configurable: true, writable: true, value: share });
+  })();`;
+}
+
+function assertPng900x1440(buffer, label) {
+  assert.ok(Buffer.isBuffer(buffer) && buffer.length > 24, `${label}: empty png`);
+  assert.deepEqual([...buffer.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], `${label}: not png`);
+  assert.equal(buffer.readUInt32BE(16), 900, `${label}: width`);
+  assert.equal(buffer.readUInt32BE(20), 1440, `${label}: height`);
+}
+
+async function readDownloadPng(download) {
+  const filePath = await download.path();
+  assert.ok(filePath, 'download path missing');
+  return fs.readFileSync(filePath);
 }
 
 async function ready(page, locale) {
@@ -227,18 +292,21 @@ try {
         (label) => document.body.innerText.includes(label) || document.querySelector('.share-poster-live')?.textContent?.includes(label),
         item.locale === 'en' ? 'Link copied' : item.locale === 'zh' ? '链接已复制' : 'リンクをコピーしました',
       );
-      const downloadLink = dialog.locator('a.share-poster-dialog__download');
-      assert.equal(await downloadLink.count(), 1);
-      const href = await downloadLink.getAttribute('href');
-      assert.ok(href?.startsWith('data:image/png'));
+      const downloadButton = dialog.getByRole('button', { name: item.download });
+      assert.equal(await downloadButton.count(), 1);
+      assert.equal(await dialog.locator('a.share-poster-dialog__download').count(), 0);
       const [download] = await Promise.all([
-        page.waitForEvent('download', { timeout: 8000 }).catch(() => null),
-        downloadLink.click(),
+        page.waitForEvent('download', { timeout: 8000 }),
+        downloadButton.click(),
       ]);
-      if (download) {
-        const suggested = download.suggestedFilename();
-        assert.match(suggested, /^moyu-weekly-.+-(en|zh|ja)\.png$/);
-      }
+      const suggested = download.suggestedFilename();
+      assert.match(suggested, /^moyu-weekly-.+-(en|zh|ja)\.png$/);
+      const png = await readDownloadPng(download);
+      assertPng900x1440(png, `${item.name} desktop download`);
+      await page.waitForFunction(
+        (label) => document.body.innerText.includes(label) || document.querySelector('.share-poster-live')?.textContent?.includes(label),
+        SHARE_COPY[item.locale].downloadStarted,
+      );
     });
 
     await check(`${item.name} Esc 关闭`, async () => {
@@ -320,6 +388,128 @@ try {
     }
   }
   logHeightTable(heightRows);
+
+  {
+    const page = await open(375, 812, { userAgent: IPHONE_UA, initScript: shareInitScript('ok') });
+    await check('移动端 Web Share 成功不降级', async () => {
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
+      await ready(page, 'en');
+      await page.getByRole('button', { name: 'Share poster' }).first().click();
+      await waitPoster(page);
+      const dialog = page.locator('.share-poster-dialog');
+      let downloaded = false;
+      page.once('download', () => {
+        downloaded = true;
+      });
+      await dialog.getByRole('button', { name: 'Download PNG' }).click();
+      await page.waitForFunction(() => (window.__posterShareCalls || []).length === 1);
+      await page.waitForTimeout(600);
+      const calls = await page.evaluate(() => window.__posterShareCalls);
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].fileCount, 1);
+      assert.match(calls[0].name, /^moyu-weekly-.+-en\.png$/);
+      assert.equal(calls[0].type, 'image/png');
+      assert.ok(calls[0].size > 1000, `share file size ${calls[0].size}`);
+      assert.equal(downloaded, false);
+      assert.equal(await page.evaluate(() => window.__posterDownloads), 0);
+    });
+    await page.context().close();
+  }
+
+  {
+    const page = await open(375, 812, { userAgent: IPHONE_UA, initScript: shareInitScript('abort') });
+    await check('移动端 AbortError 不降级', async () => {
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
+      await ready(page, 'en');
+      await page.getByRole('button', { name: 'Share poster' }).first().click();
+      await waitPoster(page);
+      let downloaded = false;
+      page.once('download', () => {
+        downloaded = true;
+      });
+      await page.locator('.share-poster-dialog').getByRole('button', { name: 'Download PNG' }).click();
+      await page.waitForFunction(() => (window.__posterShareCalls || []).length === 1);
+      await page.waitForTimeout(700);
+      assert.equal(downloaded, false);
+      assert.equal(await page.evaluate(() => window.__posterDownloads), 0);
+      assert.equal(await page.locator('.share-poster-dialog__banner').count(), 0);
+    });
+    await page.context().close();
+  }
+
+  {
+    const page = await open(375, 812, { userAgent: IPHONE_UA, initScript: shareInitScript('fail') });
+    await check('移动端非 AbortError 降级 Blob 下载', async () => {
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
+      await ready(page, 'en');
+      await page.getByRole('button', { name: 'Share poster' }).first().click();
+      await waitPoster(page);
+      const [download] = await Promise.all([
+        page.waitForEvent('download', { timeout: 8000 }),
+        page.locator('.share-poster-dialog').getByRole('button', { name: 'Download PNG' }).click(),
+      ]);
+      await page.waitForFunction(() => (window.__posterShareCalls || []).length === 1);
+      const png = await readDownloadPng(download);
+      assertPng900x1440(png, 'mobile fallback download');
+      const dialog = page.locator('.share-poster-dialog');
+      const banner = dialog.locator('.share-poster-dialog__banner');
+      await banner.waitFor({ state: 'visible' });
+      assert.equal(await banner.innerText(), SHARE_COPY.en.mobileDownloadHint);
+      assert.equal(await dialog.locator('.share-poster-dialog__hint').count(), 0);
+      assert.equal(
+        await dialog.locator(`text=${SHARE_COPY.en.mobileDownloadHint}`).count(),
+        1,
+        'mobile fallback hint should appear once',
+      );
+      assert.equal(await page.locator('.share-poster-dialog__stage').getAttribute('data-poster-highlight'), 'true');
+    });
+    await page.context().close();
+  }
+
+  {
+    const page = await open(375, 812);
+    await check('375 默认弹窗实拍', async () => {
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
+      await ready(page, 'en');
+      await page.getByRole('button', { name: 'Share poster' }).first().click();
+      await waitPoster(page);
+      await noOverflow(page, 375);
+      await shot(page, 'modal-375-default.png');
+    });
+    await page.context().close();
+  }
+
+  {
+    const page = await open(375, 812, { userAgent: WECHAT_UA, isMobile: true, hasTouch: true });
+    await check('微信 UA 点击高亮且不下载', async () => {
+      await page.goto(`${BASE_URL}/?lang=zh`, { waitUntil: 'networkidle' });
+      await ready(page, 'zh');
+      await page.getByRole('button', { name: '分享海报' }).first().click();
+      await waitPoster(page);
+      let downloaded = false;
+      page.once('download', () => {
+        downloaded = true;
+      });
+      await page.locator('.share-poster-dialog').getByRole('button', { name: '下载 PNG' }).click();
+      await page.waitForFunction(() => document.querySelector('.share-poster-dialog__stage')?.getAttribute('data-poster-highlight') === 'true');
+      const dialog = page.locator('.share-poster-dialog');
+      const banner = dialog.locator('.share-poster-dialog__banner');
+      await banner.waitFor({ state: 'visible' });
+      assert.equal(await banner.innerText(), SHARE_COPY.zh.wechatSave);
+      assert.equal(await dialog.locator('.share-poster-dialog__hint').count(), 0);
+      assert.equal(
+        await dialog.locator(`text=${SHARE_COPY.zh.wechatSave}`).count(),
+        1,
+        'wechat hint should appear once',
+      );
+      assert.equal(await page.locator('.share-poster-dialog__stage').getAttribute('data-poster-highlight'), 'true');
+      await page.waitForTimeout(400);
+      assert.equal(downloaded, false);
+      await noOverflow(page, 375);
+      await shot(page, 'modal-375-wechat-highlight.png');
+    });
+    await page.context().close();
+  }
 
   assert.equal(errors.length, 0, errors.join('\n'));
   console.log(`\n${passed} checks passed`);
