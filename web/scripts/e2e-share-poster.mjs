@@ -451,8 +451,16 @@ try {
       await page.waitForFunction(() => (window.__posterShareCalls || []).length === 1);
       const png = await readDownloadPng(download);
       assertPng900x1440(png, 'mobile fallback download');
-      await page.locator('.share-poster-dialog__banner').waitFor({ state: 'visible' });
-      assert.equal(await page.locator('.share-poster-dialog__banner').innerText(), SHARE_COPY.en.mobileDownloadHint);
+      const dialog = page.locator('.share-poster-dialog');
+      const banner = dialog.locator('.share-poster-dialog__banner');
+      await banner.waitFor({ state: 'visible' });
+      assert.equal(await banner.innerText(), SHARE_COPY.en.mobileDownloadHint);
+      assert.equal(await dialog.locator('.share-poster-dialog__hint').count(), 0);
+      assert.equal(
+        await dialog.locator(`text=${SHARE_COPY.en.mobileDownloadHint}`).count(),
+        1,
+        'mobile fallback hint should appear once',
+      );
       assert.equal(await page.locator('.share-poster-dialog__stage').getAttribute('data-poster-highlight'), 'true');
     });
     await page.context().close();
@@ -484,9 +492,16 @@ try {
       });
       await page.locator('.share-poster-dialog').getByRole('button', { name: '下载 PNG' }).click();
       await page.waitForFunction(() => document.querySelector('.share-poster-dialog__stage')?.getAttribute('data-poster-highlight') === 'true');
-      const banner = page.locator('.share-poster-dialog__banner');
+      const dialog = page.locator('.share-poster-dialog');
+      const banner = dialog.locator('.share-poster-dialog__banner');
       await banner.waitFor({ state: 'visible' });
       assert.equal(await banner.innerText(), SHARE_COPY.zh.wechatSave);
+      assert.equal(await dialog.locator('.share-poster-dialog__hint').count(), 0);
+      assert.equal(
+        await dialog.locator(`text=${SHARE_COPY.zh.wechatSave}`).count(),
+        1,
+        'wechat hint should appear once',
+      );
       assert.equal(await page.locator('.share-poster-dialog__stage').getAttribute('data-poster-highlight'), 'true');
       await page.waitForTimeout(400);
       assert.equal(downloaded, false);

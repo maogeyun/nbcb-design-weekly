@@ -175,9 +175,9 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
   const savePoster = async () => {
     if (status !== 'success' || !dataUrl) return;
     if (wechat) {
-      setHint(copy.wechatSave);
+      setHint('');
       setBanner(copy.wechatSave);
-      setLive(copy.wechatSave);
+      setLive('');
       setActionLabel('');
       pulseHighlight();
       return;
@@ -210,9 +210,9 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
 
     downloadPosterBlob(blob, fileName);
     if (mobile) {
-      setHint(copy.mobileDownloadHint);
+      setHint('');
       setBanner(copy.mobileDownloadHint);
-      setLive(copy.mobileDownloadHint);
+      setLive('');
       setActionLabel('');
       pulseHighlight();
       return;
@@ -269,12 +269,12 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
           {status === 'error' ? <p className="share-poster-dialog__error">{copy.failed}</p> : null}
         </div>
         {status === 'loading' ? <p className="share-poster-dialog__hint">{copy.creating}</p> : null}
-        {status !== 'loading' ? <p className="share-poster-dialog__hint">{hint || defaultHint}</p> : null}
-        {banner ? (
+        {status !== 'loading' && banner ? (
           <p className="share-poster-dialog__banner" role="status">
             {banner}
           </p>
         ) : null}
+        {status !== 'loading' && !banner ? <p className="share-poster-dialog__hint">{hint || defaultHint}</p> : null}
         {status === 'error' ? (
           <button type="button" className="share-poster-dialog__retry" onClick={() => model && void run(model)}>
             {copy.retry}
