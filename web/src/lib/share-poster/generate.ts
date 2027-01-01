@@ -1,5 +1,6 @@
 import { OG_WECHAT_SRC } from '@/lib/seo';
 import { drawSharePoster } from './draw';
+import { blobFromCanvas, type SharePosterAsset } from './save';
 import { POSTER_HEIGHT, POSTER_WIDTH, type QrMatrix, type SharePosterModel } from './types';
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
@@ -49,7 +50,7 @@ async function loadQr(shareUrl: string): Promise<QrMatrix> {
   };
 }
 
-export async function generateSharePoster(model: SharePosterModel, timeoutMs = 10_000): Promise<string> {
+export async function generateSharePoster(model: SharePosterModel, timeoutMs = 10_000): Promise<SharePosterAsset> {
   const work = (async () => {
     const [artwork, qr] = await Promise.all([loadArtwork(), loadQr(model.shareUrl), loadFonts(model.locale)]).then(
       ([image, matrix]) => [image, matrix] as const,
@@ -61,7 +62,9 @@ export async function generateSharePoster(model: SharePosterModel, timeoutMs = 1
     if (!ctx) throw new Error('canvas');
     ctx.shadowBlur = 0;
     drawSharePoster(ctx, model, artwork, qr);
-    return canvas.toDataURL('image/png');
+    const dataUrl = canvas.toDataURL('image/png');
+    const blob = await blobFromCanvas(canvas, dataUrl);
+    return { dataUrl, blob };
   })();
   return withTimeout(work, timeoutMs, 'timeout');
 }

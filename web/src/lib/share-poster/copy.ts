@@ -21,6 +21,9 @@ export interface SharePosterCopy {
   close: string;
   alt: (title: string) => string;
   wechatSave: string;
+  downloadStarted: string;
+  mobileDownloadHint: string;
+  sharing: string;
 }
 
 export const SHARE_POSTER_COPY: Record<Locale, SharePosterCopy> = {
@@ -44,7 +47,10 @@ export const SHARE_POSTER_COPY: Record<Locale, SharePosterCopy> = {
     retry: 'Retry',
     close: 'Close',
     alt: (title) => `Moyu Weekly sharing poster: ${title}`,
-    wechatSave: 'In WeChat, press and hold the image to save it',
+    wechatSave: 'Press and hold the poster above to save it to Photos or send it to friends',
+    downloadStarted: 'Download started',
+    mobileDownloadHint: "If the download didn't appear, press and hold the poster above to save it",
+    sharing: 'Opening share sheet…',
   },
   zh: {
     button: '分享海报',
@@ -66,7 +72,10 @@ export const SHARE_POSTER_COPY: Record<Locale, SharePosterCopy> = {
     retry: '重试',
     close: '关闭',
     alt: (title) => `Moyu Weekly 分享海报：${title}`,
-    wechatSave: '微信内请长按图片保存',
+    wechatSave: '长按上方海报即可保存相册或转发好友',
+    downloadStarted: '已开始下载',
+    mobileDownloadHint: '若未弹出下载，可长按上方海报保存',
+    sharing: '正在打开分享…',
   },
   ja: {
     button: 'ポスター共有',
@@ -88,6 +97,9 @@ export const SHARE_POSTER_COPY: Record<Locale, SharePosterCopy> = {
     retry: '再試行',
     close: '閉じる',
     alt: (title) => `Moyu Weekly 共有ポスター：${title}`,
-    wechatSave: 'WeChatでは画像を長押しして保存してください',
+    wechatSave: '上のポスターを長押しすると、写真への保存や友だちへの送信ができます',
+    downloadStarted: 'ダウンロードを開始しました',
+    mobileDownloadHint: 'ダウンロードが表示されない場合は、上のポスターを長押しして保存できます',
+    sharing: '共有メニューを開いています…',
   },
 };

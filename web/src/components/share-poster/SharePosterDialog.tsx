@@ -1,7 +1,17 @@
 'use client';
 
 import { useI18n } from '@/components/providers/I18nProvider';
-import { SHARE_POSTER_COPY, generateSharePoster, isMobileBrowser, isWeChatBrowser } from '@/lib/share-poster';
+import {
+  SHARE_POSTER_COPY,
+  canSharePosterFile,
+  createPosterFile,
+  dataUrlToPngBlob,
+  downloadPosterBlob,
+  generateSharePoster,
+  isAbortError,
+  isMobileBrowser,
+  isWeChatBrowser,
+} from '@/lib/share-poster';
 import type { SharePosterModel } from '@/lib/share-poster';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,10 +25,16 @@ interface SharePosterDialogProps {
   onClose: () => void;
 }
 
+const HIGHLIGHT_MS = 1800;
+
 function focusable(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
     (node) => !node.hasAttribute('disabled') && node.tabIndex !== -1,
   );
+}
+
+function posterFileName(fileId: string | undefined, locale: string): string {
+  return `moyu-weekly-${fileId ?? 'poster'}-${locale}.png`;
 }
 
 export function SharePosterDialog({ open, model, trigger, onClose }: SharePosterDialogProps) {
@@ -27,9 +43,15 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef(0);
+  const blobRef = useRef<Blob | null>(null);
+  const fileRef = useRef<File | null>(null);
+  const highlightTimerRef = useRef(0);
   const [status, setStatus] = useState<Status>('loading');
   const [dataUrl, setDataUrl] = useState('');
   const [hint, setHint] = useState('');
+  const [banner, setBanner] = useState('');
+  const [highlight, setHighlight] = useState(false);
+  const [actionLabel, setActionLabel] = useState('');
   const [live, setLive] = useState('');
   const [manualUrl, setManualUrl] = useState('');
   const [copied, setCopied] = useState(false);
@@ -37,19 +59,37 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
   const mobile = typeof navigator !== 'undefined' && isMobileBrowser();
 
   const shareUrl = model?.shareUrl ?? '';
-
+  const fileName = posterFileName(model?.fileId, locale);
   const defaultHint = wechat ? copy.wechatHint : mobile ? copy.mobileHint : copy.desktopHint;
+
+  const clearAsset = () => {
+    blobRef.current = null;
+    fileRef.current = null;
+  };
+
+  const pulseHighlight = () => {
+    setHighlight(true);
+    window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => setHighlight(false), HIGHLIGHT_MS);
+  };
 
   const run = async (next: SharePosterModel) => {
     const ticket = ++requestRef.current;
     setStatus('loading');
     setDataUrl('');
     setHint(defaultHint);
+    setBanner('');
+    setHighlight(false);
+    setActionLabel('');
     setManualUrl('');
+    clearAsset();
     try {
-      const url = await generateSharePoster(next, 10_000);
+      const asset = await generateSharePoster(next, 10_000);
       if (ticket !== requestRef.current) return;
-      setDataUrl(url);
+      const file = createPosterFile(asset.blob, posterFileName(next.fileId, next.locale));
+      blobRef.current = asset.blob;
+      fileRef.current = file;
+      setDataUrl(asset.dataUrl);
       setStatus('success');
     } catch {
       if (ticket !== requestRef.current) return;
@@ -61,16 +101,23 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
     if (!open) {
       requestRef.current += 1;
       setDataUrl('');
+      setBanner('');
+      setHighlight(false);
+      setActionLabel('');
+      clearAsset();
+      window.clearTimeout(highlightTimerRef.current);
       return;
     }
     if (!model) {
       setStatus('error');
       setDataUrl('');
+      clearAsset();
       return;
     }
     void run(model);
     return () => {
       requestRef.current += 1;
+      window.clearTimeout(highlightTimerRef.current);
     };
     // regenerate when the snapshot identity or locale changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -125,6 +172,61 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
     setManualUrl(shareUrl);
   };
 
+  const savePoster = async () => {
+    if (status !== 'success' || !dataUrl) return;
+    if (wechat) {
+      setHint(copy.wechatSave);
+      setBanner(copy.wechatSave);
+      setLive(copy.wechatSave);
+      setActionLabel('');
+      pulseHighlight();
+      return;
+    }
+
+    let blob = blobRef.current;
+    if (!blob) {
+      blob = dataUrlToPngBlob(dataUrl);
+      blobRef.current = blob;
+    }
+    const file = fileRef.current ?? createPosterFile(blob, fileName);
+    fileRef.current = file;
+
+    if (mobile && canSharePosterFile(file) && typeof navigator.share === 'function') {
+      setActionLabel(copy.sharing);
+      setLive(copy.sharing);
+      try {
+        await navigator.share({ files: [file], title: copy.button });
+        setActionLabel('');
+        setLive('');
+        return;
+      } catch (error) {
+        if (isAbortError(error)) {
+          setActionLabel('');
+          setLive('');
+          return;
+        }
+      }
+    }
+
+    downloadPosterBlob(blob, fileName);
+    if (mobile) {
+      setHint(copy.mobileDownloadHint);
+      setBanner(copy.mobileDownloadHint);
+      setLive(copy.mobileDownloadHint);
+      setActionLabel('');
+      pulseHighlight();
+      return;
+    }
+    setHint(copy.downloadStarted);
+    setBanner('');
+    setLive(copy.downloadStarted);
+    setActionLabel(copy.downloadStarted);
+    window.setTimeout(() => {
+      setActionLabel('');
+      setLive('');
+    }, 2000);
+  };
+
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
@@ -145,7 +247,7 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
             ×
           </button>
         </div>
-        <div className="share-poster-dialog__stage">
+        <div className="share-poster-dialog__stage" data-poster-highlight={highlight ? 'true' : undefined}>
           {status === 'loading' ? (
             <div className="share-poster-skeleton" aria-hidden="true">
               <i />
@@ -168,32 +270,26 @@ export function SharePosterDialog({ open, model, trigger, onClose }: SharePoster
         </div>
         {status === 'loading' ? <p className="share-poster-dialog__hint">{copy.creating}</p> : null}
         {status !== 'loading' ? <p className="share-poster-dialog__hint">{hint || defaultHint}</p> : null}
+        {banner ? (
+          <p className="share-poster-dialog__banner" role="status">
+            {banner}
+          </p>
+        ) : null}
         {status === 'error' ? (
           <button type="button" className="share-poster-dialog__retry" onClick={() => model && void run(model)}>
             {copy.retry}
           </button>
         ) : null}
         <div className="share-poster-dialog__actions">
-          {status === 'success' && dataUrl && !wechat ? (
-            <a
-              className="share-poster-dialog__download"
-              href={dataUrl}
-              download={`moyu-weekly-${model?.fileId ?? 'poster'}-${locale}.png`}
-            >
-              {copy.download}
-            </a>
-          ) : (
-            <button
-              type="button"
-              className="share-poster-dialog__download"
-              disabled={status !== 'success'}
-              onClick={() => {
-                if (wechat) setHint(copy.wechatSave);
-              }}
-            >
-              {copy.download}
-            </button>
-          )}
+          <button
+            type="button"
+            className="share-poster-dialog__download"
+            disabled={status !== 'success'}
+            data-poster-action={wechat && highlight ? 'wechat' : undefined}
+            onClick={() => void savePoster()}
+          >
+            {actionLabel || copy.download}
+          </button>
           <button type="button" className="share-poster-dialog__copy" onClick={() => void copyLink()}>
             {copied ? copy.copied : copy.copy}
           </button>
